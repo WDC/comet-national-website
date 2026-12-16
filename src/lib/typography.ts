@@ -55,7 +55,8 @@ export function smallCapsAcronyms(input: string): string {
  * CloudCannon editor offers on those inputs) to HTML for use inside an
  * existing block element, with acronyms small-capped. Line breaks collapse
  * to spaces; there is no paragraph or block syntax. Safe for set:html: text is
- * escaped first, and link URLs are escaped and never small-capped.
+ * escaped first, link URLs are escaped and never small-capped, and a link
+ * whose URL isn't http(s), mailto, tel or site-relative keeps only its text.
  */
 export function inlineMarkdown(input: string): string {
   const source = input.replace(/\s*\n\s*/g, " ").trim();
@@ -65,10 +66,23 @@ export function inlineMarkdown(input: string): string {
   let m: RegExpExecArray | null;
   while ((m = LINK.exec(source)) !== null) {
     html += inlineEmphasis(source.slice(last, m.index));
-    html += `<a href="${escapeHtml(m[2] ?? "")}">${inlineEmphasis(m[1] ?? "")}</a>`;
+    const href = m[2] ?? "";
+    html += isSafeHref(href)
+      ? `<a href="${escapeHtml(href)}">${inlineEmphasis(m[1] ?? "")}</a>`
+      : inlineEmphasis(m[1] ?? "");
     last = m.index + m[0].length;
   }
   return html + inlineEmphasis(source.slice(last));
+}
+
+/**
+ * Link targets an editor may set: http(s), mailto, tel, and site-relative
+ * (`/path`, `#anchor`) URLs. Anything else — `javascript:`, `data:`,
+ * `vbscript:`, protocol-relative `//host` or `/\host` — renders as plain text instead.
+ */
+function isSafeHref(href: string): boolean {
+  if (/^(https?:|mailto:|tel:)/i.test(href)) return true;
+  return (href.startsWith("/") && !/^\/[\/\\]/.test(href)) || href.startsWith("#");
 }
 
 function inlineEmphasis(text: string): string {

@@ -115,3 +115,47 @@ No industries, pages, visual-editing, `cloudcannon.config.yml`, `astro.config.mj
 4. **Visual-editing re-render of blocks (chunk 8)** — registered block components re-rendered in the browser get only block data, not the route's `look`; a live preview would show default widths/list style until save. Default: chunk 8 passes `look` through (e.g. from the route via a data attribute) or accepts the preview-only difference.
 5. **CLAUDE.md "Add a mode here first" for `src/lib/services.ts`** is now "add `src/content/services/<slug>.md`, a route file and a photo". Default: orchestrator's docs pass (as C2 open question 3).
 6. **All four block components' CSS ships on every service page** (one dispatcher imports all four). Scoped, so no visual effect; a few hundred bytes. Default: accept.
+
+## Industries (chunk 4)
+
+Scope: plan.md chunk 4 — the `industries` collection (4 entries), its Zod schema, the
+`INDUSTRIES` singleton rebuilt on the entries, and the 4 per-slug route files as thin
+readers. Industries are editable, not creatable (user decision), so every route file
+stays. Plus one cross-phase fix: `inlineMarkdown()` link URLs. No pages, visual-editing,
+`cloudcannon.config.yml`, `astro.config.mjs` or `vercel.json` changes.
+
+### Files
+
+| File | What |
+| --- | --- |
+| `src/content/industries/<slug>.md` (4) | Front matter only, no `_schema`, keys exactly as configuration.md's contract and `.cloudcannon/schemas/industry.md`, in that order. `order` 1–4 = old `INDUSTRIES` order; `challengesSection`/`cargoSection`/`whySection` eyebrow, heading, lede from each route file (inline `<span class="sc">` stripped to plain acronyms, line breaks collapsed); `whySection.lede` = old `whyComet`; `pageTitle`/`description` from each route file; `animation` = the scene each route slots |
+| `src/content.config.ts` | `industries` collection (glob loader); section intros are `{ eyebrow, heading, lede }` objects; optional fields `.nullish()` |
+| `src/lib/services.ts` | `INDUSTRIES` built synchronously from `import.meta.glob("/src/content/industries/*.md", { eager: true })`, sorted by `order`; nulls → `undefined`; `whyComet` ← `whySection.lede`. `IndustryItem`, `getIndustriesForService` and every consumer (nav, home band, hub, OG registry, schema, layout) unchanged |
+| `src/components/industry/IndustryPage.astro` | Entry → `IndustryLayout` + the three body sections; owns the CSS the four routes each carried (identical except the heading measure) |
+| `src/pages/industries/<slug>.astro` (4) | Thin readers: `prerender = true` on line 1, import the hero-art scene, `<IndustryPage slug headingWidth>` |
+| `src/lib/typography.ts` | `inlineMarkdown()`: a link renders as `<a>` only for `http:`/`https:`/`mailto:`/`tel:` or site-relative (`/path`, `#anchor`) URLs; anything else (`javascript:`, `data:`, `vbscript:`, `//host`, `/\host`, bare relative) renders the link text only |
+
+`src/pages/industries/index.astro` (the hub) is untouched — it is chunk 5's `pages` entry.
+
+### Verification
+
+- `rm -rf dist .vercel .astro && pnpm build` passes; `pnpm check` 0 errors (4 pre-existing hints); `pnpm prerender:verify` 29/29; `pnpm sitemap:verify` 67/67; `npx @cloudcannon/cli validate .` passes.
+- Field completeness (scripted): every file has exactly the schema file's 15 keys in order, every challenge `{challenge, answer}`, every section intro `{eyebrow, heading, lede}`; every `serviceSlugs` value names a services entry; no body; no `{"` artifacts. URL `/industries/<slug>/` ↔ `industries/<slug>/index.html` for all 4.
+- HTML parity vs the pre-migration baseline (norm2): 52 pages identical, including `/`, `/industries` and every other page that reads `INDUSTRIES` (menu, footer, OG, 404); the 12 service pages are identical to the chunk-3 build. The 4 industry pages differ only in (a) the scoped CSS now ships from the shared component's stylesheet instead of each route's inline `<style>`, (b) `ind-h2--w28|w30` modifier classes on manufacturing/machinery headings, (c) `&` → `&amp;` in one eyebrow (same character). Visible text, links, images, `<title>` and meta description unchanged.
+- Screenshots at 1280px (reduced motion, reveals forced), baseline vs new: `/`, `/industries`, the 4 industry pages and `/services/hotshot` **0.000 %**; `/services/flatbed-open-deck` 0.004 % (the accepted chunk-3 RGN tile). Page heights identical.
+
+### Decisions and why
+
+- **C4-1 — Same pattern as chunk 3 (C3-1/C3-2/C3-3):** eager `import.meta.glob` keeps `INDUSTRIES` synchronous for its module-scope consumers; the route reads its entry with `getEntry()` so Zod validates every file on each build; hero-art scenes stay imported per route (no name → component map), so `animation` is record-only and stays `hidden: true` (already set in chunk 1's config).
+- **C4-2 — Heading measure is a per-page prop in code** (`headingWidth`: 26 default, 28 manufacturing, 30 machinery), as C3-4. Presentation, not content; reproduces 0 % pixel diff.
+- **C4-3 — Small caps per field, matching what the hand-written pages did:** section headings and the problems/cargo paragraphs go through `smallCapsAcronyms`; eyebrows, challenge/answer tiles, cargo tags and the why-Comet paragraph stay plain text (they were plain before — "GCs" and "BOL" in the why paragraphs, "RGN", "POD", "QA", "DCs" in tiles). Keeps production identical.
+- **C4-4 — A section renders only when it has a heading, paragraph or items**; eyebrow/heading/paragraph/list each render only when set (fields arrive as `null`). Today all four entries fill every field, so nothing changes.
+- **C4-5 — Every editor-visible key renders:** `title` (heading, menu, hub, OG), `order` (menu/listing order), `blurb` (home band, menu), `serviceSlugs` (services manifest, hub, JSON-LD), `equityLine`, `heroLede`, `buyer` (hero), `cargoExamples`, `challenges`, the three section intros (body), `pageTitle`, `description` (head). `animation` is the only developer-only key and is hidden.
+- **C4-6 — `inlineMarkdown()` allow-list** rather than a block-list, so new schemes (`file:`, `blob:`) are refused by default. Bare relative links (`foo.html`) are refused too — on a site with no trailing slash they resolve unpredictably; editors use `/path`. No existing content has a Markdown link, so output is unchanged.
+
+### Open questions (default taken)
+
+1. **Why-Comet paragraph is not small-capped** while the other two section paragraphs are (C4-3). Default: keep (identical output). Alternative: small-cap it too — changes "GCs" (construction) and "BOL" (manufacturing) to small caps, a two-word visual diff.
+2. **`headingWidth` is invisible to editors** (as C3 open question 1). Default: accept.
+3. **Visual-editing re-render (chunk 8)** gets entry data, not the route's `headingWidth`; a live preview of a section heading would show 26 ch until save on two pages. Default: chunk 8 passes it through or accepts the preview-only difference.
+4. **`IndustryPage` lives in `src/components/industry/`**, not a `*-blocks` folder, since industries have no block array. Default: keep; chunk 8 registers it there if needed.

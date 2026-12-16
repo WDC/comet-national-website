@@ -7,6 +7,7 @@
  * keeps the exported names and shapes, so call sites at module scope need no
  * async refactor. The same files are the `services` content collection (Zod
  * schema in src/content.config.ts) that the per-slug route files read.
+ * INDUSTRIES below follows the same pattern over src/content/industries/.
  *
  * Categories drive the mega-menu groupings (PLAN.md §2):
  *   - trailer:  By trailer type
@@ -114,145 +115,45 @@ export interface IndustryItem {
   whyComet?: string;
 }
 
-export const INDUSTRIES: IndustryItem[] = [
-  {
-    slug: "construction",
-    title: "Construction",
-    blurb: "Flatbed LTL, full flatbed, and jobsite delivery for builders.",
-    serviceSlugs: ["flatbed-ltl", "flatbed-open-deck", "hotshot", "warehousing-fulfillment"],
-    equityLine: "Built around the way GCs and superintendents actually order freight.",
-    heroLede:
-      "Steel by the bundle. Pre-cast on a Tuesday. A generator that has to be on-site before the inspection at 7 a.m. Construction freight breaks every assumption commodity LTL carriers make — so we built our flatbed and jobsite service around the way the schedule actually moves.",
-    buyer: "General contractors · superintendents · jobsite logistics managers",
-    cargoExamples: [
-      "Structural steel",
-      "Rebar bundles",
-      "Pre-cast concrete",
-      "Pipe & conduit",
-      "Generators",
-      "HVAC rooftop units",
-      "Scaffolding",
-      "Lumber & treated wood",
-      "Roofing materials",
-      "Site trailers",
-      "Heavy tools",
-      "Materials for inspection windows",
-    ],
-    challenges: [
-      { challenge: "Jobsite access is tight", answer: "Flatbed with hand-unload, hotshot for back-lot drops, pup-trailer splits where a 53′ won’t fit." },
-      { challenge: "Inspection or pour deadlines", answer: "Hotshot dispatch typically within 2 hours · direct origin-to-destination · no consolidation stops." },
-      { challenge: "Material delivered too early", answer: "Lilburn warehouse staging · release to site on your draw schedule." },
-      { challenge: "Oversize or over-height load", answer: "Step-deck, double-drop, RGN · permits and pilot routes handled in-house." },
-      { challenge: "Partial flatbed cost trap", answer: "Flatbed LTL billed by linear feet · no phantom density or accessorial surprises." },
-      { challenge: "POD friction with the office", answer: "Same-day digital POD · driver phone shared on every dispatch." },
-    ],
-    animation: "ConstructionRise",
-    whyComet:
-      "Construction logistics is a sequencing problem dressed up as a shipping problem. We’ve been the carrier behind the schedules of GCs across the southeast since 1995 — we know the difference between a permit you can route around and one you can’t, between a foreman who’ll hand-unload and one who won’t.",
-  },
-  {
-    slug: "manufacturing-industrial",
-    title: "Manufacturing & Industrial",
-    blurb: "Volume LTL, FTL, warehousing, and cross-docking for plant logistics.",
-    serviceSlugs: ["volume-ltl", "full-truckload", "warehousing-fulfillment", "cross-docking"],
-    equityLine: "Plant logistics that respect the production schedule.",
-    heroLede:
-      "When the line stops, the freight stops paying for itself. We move the inbound parts, the outbound finished goods, and the in-process WIP that keeps the plant running — with the dock-side scheduling and clean paperwork that production planners actually need.",
-    buyer: "Plant managers · production planners · supply chain leads",
-    cargoExamples: [
-      "Raw materials",
-      "Stamped components",
-      "Castings & forgings",
-      "Sub-assemblies",
-      "Production tooling",
-      "MRO supplies",
-      "Packaging stock",
-      "Finished goods",
-      "Pallets of WIP",
-      "Drums & totes",
-      "Returnable dunnage",
-      "Spare-part kits",
-    ],
-    challenges: [
-      { challenge: "Line-down emergency", answer: "Hotshot dispatch · 24/7 phone · driver often rolling within the hour." },
-      { challenge: "JIT inbound windows", answer: "Scheduled-arrival LTL · dock-time confirmed before the truck rolls." },
-      { challenge: "Multiple suppliers, one inbound trailer", answer: "Inbound consolidation at our Lilburn cross-dock." },
-      { challenge: "Outbound to regional DCs", answer: "Pool distribution · one inbound load, fanned-out outbound LTL." },
-      { challenge: "Inventory overflow at the plant", answer: "Short- and long-term pallet storage two miles off I-85." },
-      { challenge: "Inbound QA hold", answer: "Inspection-hold staging · counted, photographed, released on your approval." },
-    ],
-    animation: "PlantFlow",
-    whyComet:
-      "Plant logistics rewards the carrier who picks up the phone and knows the part number. We’re an asset-based carrier with a brokerage arm and a warehouse — so the answer to ‘can you also do X’ is almost always yes, from the same dispatcher, on the same BOL.",
-  },
-  {
-    slug: "building-materials",
-    title: "Building Materials",
-    blurb: "Flatbed, LTL consolidation, and storage for distributors.",
-    serviceSlugs: ["flatbed-ltl", "dry-van-ltl", "volume-ltl", "warehousing-fulfillment"],
-    equityLine: "Distribution freight that respects the dealer’s calendar.",
-    heroLede:
-      "A pallet of fasteners doesn’t move the same way a pre-hung door does. We carry building-materials freight the way distributors actually buy it — partial flatbed for the long stuff, dry van for the boxed, and warehouse staging for the seasonal swings.",
-    buyer: "Building-materials distributors · branch managers · purchasing leads",
-    cargoExamples: [
-      "Pre-hung doors",
-      "Windows & glazing",
-      "Drywall & wallboard",
-      "Insulation",
-      "Plumbing fixtures",
-      "Electrical supply",
-      "Fasteners & hardware",
-      "Adhesives & sealants",
-      "Tile & stone",
-      "Cabinetry",
-      "Trim & moulding",
-      "Roofing & siding",
-    ],
-    challenges: [
-      { challenge: "Long product, partial load", answer: "Flatbed LTL · billed by linear feet · no phantom density charges." },
-      { challenge: "Branch replenishment cycles", answer: "Scheduled weekly lanes · single-touchpoint dispatch out of Atlanta." },
-      { challenge: "Pre-season buy, off-season storage", answer: "Short- and long-term warehousing · release on your sell-through." },
-      { challenge: "Yard-to-yard rebalancing", answer: "Volume LTL or pool distribution between branches." },
-      { challenge: "Damage claims on glazing & doors", answer: "Cargo-specific securement · photograph in / photograph out." },
-      { challenge: "Special-order rush", answer: "Hotshot dispatch when a contractor walk-in becomes a same-day need." },
-    ],
-    animation: "MaterialsStack",
-    whyComet:
-      "Building-materials distribution is a relationship business — and so is freight. The same dispatcher learns your branches, your seasonal swings, and the products that always need extra care. That continuity is the difference between freight as overhead and freight as a competitive edge.",
-  },
-  {
-    slug: "machinery-equipment",
-    title: "Machinery & Equipment",
-    blurb: "Open deck, oversized, and distressed load recovery.",
-    serviceSlugs: ["flatbed-open-deck", "distressed-load-recovery", "hotshot", "transloading"],
-    equityLine: "Heavy iron, handled by people who’ve been around heavy iron.",
-    heroLede:
-      "A piece of machinery in the wrong hands becomes a freight claim. We’ve moved presses, gensets, transformers, and yellow iron since long before the routing software existed — with the equipment, the securement, and the permitting know-how that protects the asset and the timeline.",
-    buyer: "Equipment dealers · OEM logistics teams · industrial buyers",
-    cargoExamples: [
-      "Industrial pumps",
-      "Generators",
-      "Transformers",
-      "Construction equipment",
-      "Machine tools",
-      "Compressors",
-      "HVAC chillers",
-      "Hydraulic presses",
-      "Yellow iron",
-      "Skid-mount packages",
-      "Process tanks",
-      "Conveyor lines",
-    ],
-    challenges: [
-      { challenge: "Over-dimensional load", answer: "Step-deck, double-drop, RGN · permits and pilots routed in-house." },
-      { challenge: "Load damaged in transit", answer: "Same-day distressed-load recovery · restack, rewrap, document." },
-      { challenge: "Driver-load vs. roll-on", answer: "RGN drive-on, crane-loaded flatbed, or forklift drop — your dock or ours." },
-      { challenge: "Port to inland delivery", answer: "Transload at our Lilburn dock · container to flatbed in the same shift." },
-      { challenge: "Time-critical down-machine part", answer: "Hotshot dispatch · driver typically moving within 2 hours of confirmation." },
-      { challenge: "Multi-piece project freight", answer: "Sequenced delivery with staging at our warehouse between drops." },
-    ],
-    animation: "HeavyHaul",
-    whyComet:
-      "Machinery freight has consequences. A misrouted permit costs days; a mis-set chain costs the asset. We’ve spent three decades earning the calls that other brokers pass on — because the carrier who’s done it before is the one who actually finishes the job.",
-  },
-];
+/** Front matter of a src/content/industries/*.md file, as parsed (nulls included). */
+interface IndustryFrontmatter {
+  title: string;
+  order: number;
+  blurb: string;
+  serviceSlugs: string[];
+  equityLine?: string | null;
+  heroLede?: string | null;
+  buyer?: string | null;
+  cargoExamples?: string[] | null;
+  challenges?: Array<{ challenge: string; answer: string }> | null;
+  whySection?: { lede?: string | null } | null;
+  animation?: string | null;
+}
+
+const industryFiles = import.meta.glob<{ frontmatter: IndustryFrontmatter }>(
+  "/src/content/industries/*.md",
+  { eager: true },
+);
+
+/**
+ * Industries, read synchronously from src/content/industries/<slug>.md (the
+ * `industries` content collection) and sorted by `order`. The page-only section
+ * copy (eyebrows, headings, ledes) is read by the route through getEntry();
+ * `whySection.lede` maps back to `whyComet`.
+ */
+export const INDUSTRIES: IndustryItem[] = Object.entries(industryFiles)
+  .map(([path, mod]) => ({ slug: path.slice(path.lastIndexOf("/") + 1, -".md".length), data: mod.frontmatter }))
+  .sort((a, b) => a.data.order - b.data.order || a.slug.localeCompare(b.slug))
+  .map(({ slug, data }) => ({
+    slug,
+    title: data.title,
+    blurb: data.blurb,
+    serviceSlugs: data.serviceSlugs ?? [],
+    equityLine: data.equityLine ?? undefined,
+    heroLede: data.heroLede ?? undefined,
+    buyer: data.buyer ?? undefined,
+    cargoExamples: data.cargoExamples ?? undefined,
+    challenges: data.challenges ?? undefined,
+    animation: data.animation ?? undefined,
+    whyComet: data.whySection?.lede ?? undefined,
+  }));

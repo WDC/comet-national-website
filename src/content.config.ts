@@ -119,4 +119,39 @@ const services = defineCollection({
   }),
 });
 
-export const collections = { posts, services };
+/**
+ * Industry pages — one file per industry, front matter only. Same shape rules
+ * as services: the filename is the URL slug (/industries/<slug>), the per-slug
+ * route files read their entry, and src/lib/services.ts builds the INDUSTRIES
+ * singleton (menu, home band, hub, OG cards) from the same files.
+ */
+const sectionIntro = z
+  .object({ eyebrow: text, heading: text, lede: text })
+  .nullish();
+
+const industries = defineCollection({
+  loader: glob({ pattern: "*.md", base: "./src/content/industries" }),
+  schema: z.object({
+    title: z.string(),
+    /** Position in menus and listings (INDUSTRIES order). */
+    order: z.number(),
+    blurb: z.string(),
+    serviceSlugs: z.array(z.string()),
+    equityLine: text,
+    heroLede: text,
+    buyer: text,
+    cargoExamples: z.array(z.string()).nullish(),
+    challenges: z.array(z.object({ challenge: z.string(), answer: z.string() })).nullish(),
+    challengesSection: sectionIntro,
+    cargoSection: sectionIntro,
+    /** `lede` is also INDUSTRIES' `whyComet`. */
+    whySection: sectionIntro,
+    /** Hero-art component name from src/components/animations/ (developer-owned). */
+    animation: text,
+    /** Full <title>; falls back to "<title> Freight | Comet National". */
+    pageTitle: text,
+    description: z.string(),
+  }),
+});
+
+export const collections = { posts, services, industries };
