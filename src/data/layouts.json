@@ -1,0 +1,41 @@
+{
+  "service": {
+    "facilityFacts": [
+      { "value": "1995", "label": "On the dock since" },
+      { "value": "ATL", "label": "Home facility" },
+      { "value": "US + CA", "label": "Coverage" },
+      { "value": "1", "label": "Call to place it" }
+    ],
+    "howEyebrow": "How it works",
+    "howHeading": "Quote. Schedule. Rest easy.",
+    "faqEyebrow": "Common questions",
+    "faqHeading": "Before you call, in case it helps.",
+    "relatedEyebrow": "Related services",
+    "industriesEyebrow": "Common industries",
+    "industriesHeading": "Who moves freight this way.",
+    "closers": {
+      "trailer": {
+        "title": "Tell us about the load.",
+        "body": "Dimensions, weight, where it’s going, and when it has to be there. We’ll put the right trailer under it."
+      },
+      "facility": {
+        "title": "Tell us what the dock needs to do.",
+        "body": "Transload, cross-dock, recover, or store — describe the freight and the deadline, and we’ll handle it from our dock."
+      },
+      "managed": {
+        "title": "Tell us about the problem.",
+        "body": "One call, every mode. Describe the freight and we’ll figure out how it moves — and move it."
+      }
+    }
+  },
+  "industry": {
+    "eyebrow": "Industry · Built around how you buy",
+    "servicesHeading": "The modes this industry actually buys.",
+    "howEyebrow": "How it works",
+    "howHeading": "Quote. Schedule. Rest easy.",
+    "closer": {
+      "title": "Tell us about the freight.",
+      "body": "The quote form takes a minute. The right answer often takes less."
+    }
+  }
+}

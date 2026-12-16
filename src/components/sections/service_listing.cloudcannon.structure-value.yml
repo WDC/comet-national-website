@@ -1,0 +1,30 @@
+label: Services by category
+icon: local_shipping
+description: Every service, grouped by trailer, facility and managed, with a heading for each group.
+picker_preview:
+  text:
+    - Services by category
+  icon:
+    - local_shipping
+preview:
+  text:
+    - Services by category
+  subtext:
+    - key: trailerHeading
+  icon:
+    - local_shipping
+value:
+  _type: service_listing
+  trailerHeading:
+  facilityHeading:
+  managedHeading:
+_inputs:
+  trailerHeading:
+    type: text
+    label: Trailer group heading
+  facilityHeading:
+    type: text
+    label: Facility group heading
+  managedHeading:
+    type: text
+    label: Managed group heading

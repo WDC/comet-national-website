@@ -1,0 +1,22 @@
+label: Blog posts
+icon: newspaper
+description: The latest post, then every other published post.
+picker_preview:
+  text:
+    - Blog posts
+  icon:
+    - newspaper
+preview:
+  text:
+    - Blog posts
+  subtext:
+    - key: emptyMessage
+  icon:
+    - newspaper
+value:
+  _type: post_list
+  emptyMessage:
+_inputs:
+  emptyMessage:
+    type: text
+    label: Message when there are no posts

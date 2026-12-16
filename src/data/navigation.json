@@ -1,0 +1,58 @@
+{
+  "services": {
+    "label": "Services",
+    "overviewLabel": "All services",
+    "cta": {
+      "eyebrow": "Need a partner?",
+      "line": "One call, every mode. We solve the whole problem.",
+      "label": "Get a Quote",
+      "href": "/get-a-quote"
+    }
+  },
+  "industries": {
+    "label": "Industries",
+    "overviewLabel": "All industries",
+    "groupLabel": "Who we ship for",
+    "cta": {
+      "eyebrow": "Don't see yours?",
+      "line": "Tell us the freight and we'll build the lane.",
+      "label": "Get a Quote",
+      "href": "/get-a-quote"
+    }
+  },
+  "company": {
+    "label": "Company",
+    "href": "/why-comet",
+    "overviewLabel": "Why Comet",
+    "groupLabel": "Comet National",
+    "links": [
+      {
+        "title": "Why Comet",
+        "href": "/why-comet",
+        "blurb": "One team, every mode out of Atlanta since 1995 — our mission and values."
+      },
+      {
+        "title": "Atlanta Facility",
+        "href": "/locations/atlanta",
+        "blurb": "Our Lilburn dock and warehouse on the metro-Atlanta I-85 corridor."
+      },
+      {
+        "title": "Carriers",
+        "href": "/carriers",
+        "blurb": "Haul for Comet — steady lanes, fair rates, dispatchers who answer."
+      },
+      {
+        "title": "Contact",
+        "href": "/contact",
+        "blurb": "Reach sales and dispatch by phone, email, or the quote form."
+      }
+    ],
+    "cta": {
+      "eyebrow": "Talk to a person",
+      "line": "A dispatcher answers the phone — no phone tree, no ticket queue."
+    }
+  },
+  "blog": {
+    "label": "Blog"
+  }
+}

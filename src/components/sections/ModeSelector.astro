@@ -2,21 +2,27 @@
 import TrailerMorph from "@components/animations/TrailerMorph.astro";
 import { SERVICES } from "@lib/services";
 import Caps from "@components/ui/Caps.astro";
+import { smallCapsAcronyms } from "@lib/typography";
 
-// Card grid of every service — the "self-qualify fast" device from PLAN.md.
-// Show all modes so signature services (e.g. distressed-load recovery) aren't
-// cut off; the count drives the "see all" affordance below.
+// `mode_selector` block. Card grid of every service (from the Services
+// collection) — the "self-qualify fast" device from PLAN.md. Show all modes so
+// signature services (e.g. distressed-load recovery) aren't cut off; the count
+// drives the "see all" affordance below.
+interface Props {
+  eyebrow?: string | null;
+  heading?: string | null;
+  sub?: string | null;
+}
+const { eyebrow, heading, sub } = Astro.props;
 const featured = SERVICES;
 ---
 <section class="modes section">
   <div class="container-content">
     <header class="modes__head">
       <div>
-        <p class="eyebrow">02 · Modes</p>
-        <h2 class="modes__title display">Pick your freight. We do the rest.</h2>
-        <p class="modes__sub">
-          Every trailer, every facility service — under one roof. Hover a tile to see what fits.
-        </p>
+        {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+        {heading && <h2 class="modes__title display" set:html={smallCapsAcronyms(heading)} />}
+        {sub && <p class="modes__sub" set:html={smallCapsAcronyms(sub)} />}
       </div>
       <div class="modes__visual">
         <TrailerMorph />

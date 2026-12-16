@@ -1,0 +1,459 @@
+---
+/**
+ * `page_hero` block — the opening section of an inner page.
+ *
+ * Renders the section shell (optional background photo, watermark word) and
+ * the copy: eyebrow, headline (accent spans and line breaks), intro, facts,
+ * buttons, the Answer relay animation, the services ticker, breadcrumbs and
+ * the blog post count — each only when its field asks for it. Inset blocks
+ * that follow the hero in `content_blocks` (contact cards, checklist panel, …)
+ * arrive in the default slot and sit inside the hero's container, on its
+ * photo, as the hand-built pages had them (see PageBlocks.astro).
+ *
+ * `look` picks the page's hand-tuned proportions; class names keep each
+ * page's original prefix so its CSS carries over unchanged.
+ */
+import Button from "@components/ui/Button.astro";
+import HeroPhoto from "@components/ui/HeroPhoto.astro";
+import AnswerRelay from "@components/animations/AnswerRelay.astro";
+import { SITE } from "@lib/site";
+import { SERVICES } from "@lib/services";
+import { getPublishedPosts } from "@lib/posts";
+import { accentHtml, smallCapsAcronyms, escapeHtml } from "@lib/typography";
+import { mailHref, type PageLook } from "./looks";
+import Wrap from "./Wrap.astro";
+
+interface Fact {
+  value?: string | null;
+  label?: string | null;
+}
+interface Props {
+  eyebrow?: string | null;
+  title?: string | null;
+  lede?: string | null;
+  photo?: string | null;
+  tone?: "light" | "dark" | null;
+  watermark?: string | null;
+  actions?: "none" | "quote_phone" | "call_email" | null;
+  visual?: "none" | "answer_relay" | null;
+  ticker?: boolean | null;
+  breadcrumbs?: boolean | null;
+  postCount?: boolean | null;
+  facts?: Fact[] | null;
+  look?: PageLook;
+  /** The page's title, for the last breadcrumb. */
+  pageTitle?: string;
+}
+const p = Astro.props;
+
+/**
+ * How each page laid out its hero copy:
+ *   wrap  — copy in one staggered-reveal column (most inner pages)
+ *   inner — the container itself staggers (services hub)
+ *   each  — every line reveals on its own delay (industries hub)
+ *   none  — no reveal on the copy (blog masthead)
+ */
+type CopyMode = "wrap" | "inner" | "each" | "none";
+interface HeroLook {
+  prefix: string;
+  section: string;
+  copy: CopyMode;
+  copyClass?: string;
+  /** Small-cap acronyms in the intro (the hand-built pages varied). */
+  ledeCaps: boolean;
+  /** Double rule under the hero (blog masthead). */
+  rules?: boolean;
+}
+const LOOKS: Partial<Record<PageLook, HeroLook>> = {
+  "why-comet": { prefix: "why-hero", section: "section section-bar", copy: "wrap", copyClass: "why-hero__copy", ledeCaps: false },
+  carriers: { prefix: "car", section: "section section-bar", copy: "wrap", ledeCaps: false },
+  contact: { prefix: "contact", section: "section section-bar", copy: "wrap", ledeCaps: false },
+  "get-a-quote": { prefix: "quote-page", section: "section-tight section-bar", copy: "wrap", ledeCaps: false },
+  atlanta: { prefix: "loc", section: "section section-bar", copy: "wrap", ledeCaps: false },
+  services: { prefix: "services-hero", section: "section-tight", copy: "inner", ledeCaps: false },
+  industries: { prefix: "industries-hero", section: "section-tight section-bar", copy: "each", ledeCaps: true },
+  blog: { prefix: "blog-hero", section: "section-tight", copy: "none", ledeCaps: false, rules: true },
+};
+const DEFAULT_LOOK: HeroLook = { prefix: "page-hero", section: "section section-bar", copy: "wrap", ledeCaps: true };
+const L = (p.look && LOOKS[p.look]) || DEFAULT_LOOK;
+const c = (el: string) => `${L.prefix}__${el}`;
+
+const dark = p.tone === "dark";
+const sectionClass = [L.prefix, L.section, dark ? "on-dark" : null].filter(Boolean).join(" ");
+const watermark = p.watermark?.trim();
+const markClass = ["watermark", c("mark"), watermark && /^\d+$/.test(watermark) ? "tnum" : null]
+  .filter(Boolean)
+  .join(" ");
+const titleHtml = accentHtml(p.title, c("accent"));
+const ledeHtml = p.lede ? (L.ledeCaps ? smallCapsAcronyms(p.lede) : escapeHtml(p.lede)) : "";
+const facts = (p.facts ?? []).filter((f) => f.value || f.label);
+const actions = p.actions ?? "none";
+const crumb = (p.pageTitle ?? "").split(" | ")[0];
+const postTotal = p.postCount ? (await getPublishedPosts()).length : 0;
+
+// `each` gives every line its own reveal and delay; the other modes reveal
+// the copy as a block (or not at all).
+const each = L.copy === "each";
+const copyWrap = L.copy === "wrap";
+const innerStagger = L.copy === "inner";
+const innerClass = ["container-content", c("inner"), innerStagger ? "reveal-stagger" : null]
+  .filter(Boolean)
+  .join(" ");
+---
+<section class={sectionClass} data-reveal>
+  {p.photo && <HeroPhoto photo={p.photo} tone={dark ? "dark" : "light"} grid={dark} />}
+  {watermark && <span class={markClass} aria-hidden="true">{watermark}</span>}
+  <div class={innerClass} data-reveal={innerStagger ? "" : undefined}>
+    <Wrap when={copyWrap} class={["reveal-stagger", L.copyClass].filter(Boolean).join(" ")} reveal>
+      {p.breadcrumbs && (
+        <nav aria-label="Breadcrumb" class={`${c("crumbs")} mono`}>
+          <a href="/">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>{crumb}</span>
+        </nav>
+      )}
+      {p.eyebrow && (each
+        ? <p class="eyebrow reveal" data-reveal>{p.eyebrow}</p>
+        : <p class="eyebrow">{p.eyebrow}</p>)}
+      {titleHtml && (each
+        ? <h1 class={`${c("title")} display reveal`} data-reveal style="--reveal-delay: 80ms" set:html={titleHtml} />
+        : <h1 class={`${c("title")} display`} set:html={titleHtml} />)}
+      {ledeHtml && (each
+        ? <p class={`${c("lede")} reveal`} data-reveal style="--reveal-delay: 180ms" set:html={ledeHtml} />
+        : <p class={c("lede")} set:html={ledeHtml} />)}
+      {facts.length > 0 && (
+        <ul class={`spec-strip ${c("facts")} reveal-stagger`} data-reveal>
+          {facts.map((f) => (
+            <li><span class={f.value && /^[\d.,+]+$/.test(f.value) ? "spec-strip__num tnum" : "spec-strip__num"}>{f.value}</span><span class="spec-strip__label">{f.label}</span></li>
+          ))}
+        </ul>
+      )}
+      {p.postCount && (
+        <p class={`${c("dateline")} mono tnum`}>
+          {String(postTotal).padStart(2, "0")} dispatches
+          <span class={c("dateline-dot")} aria-hidden="true">·</span>
+          Atlanta, <span class="sc">GA</span>
+          <span class={c("dateline-dot")} aria-hidden="true">·</span>
+          Est. {SITE.foundingYear}
+        </p>
+      )}
+      {actions === "quote_phone" && (
+        <div class={c("actions")}>
+          <Button href="/get-a-quote" size="lg">Get a Quote</Button>
+          <Button href={`tel:${SITE.phoneE164}`} variant="ghost" size="lg">{SITE.phone}</Button>
+        </div>
+      )}
+      {actions === "call_email" && (
+        <div class={c("actions")}>
+          <Button href={`tel:${SITE.phoneE164}`} size="lg">Call dispatch · {SITE.phone}</Button>
+          <a class={`${c("email")} display`} href={mailHref(SITE.email, p.look)}>
+            or email <span class={c("email-addr")}>{SITE.email}</span>
+          </a>
+        </div>
+      )}
+    </Wrap>
+    {p.visual === "answer_relay" && (
+      <div class={`${c("visual")} reveal`} data-reveal style="--reveal-delay: 200ms">
+        <AnswerRelay />
+      </div>
+    )}
+    <slot />
+  </div>
+  {p.ticker && (
+    <div class={`${c("ticker")} marquee`} data-marquee aria-hidden="true">
+      <div class="marquee__track">
+        {SERVICES.map((s) => (
+          <span class={`${c("ticker-item")} mono`}>
+            {s.title} <span class={c("ticker-dot")}>·</span>
+          </span>
+        ))}
+      </div>
+    </div>
+  )}
+  {L.rules && <div class={`${c("rules")} container-content`} aria-hidden="true"></div>}
+</section>
+
+<style>
+  /* Headline accent spans arrive through set:html (from the CMS), outside this
+     component's scope, so their rules are :global — every class is prefixed
+     by its page look, so nothing leaks. */
+  :global(.contact__accent),
+  :global(.quote-page__accent),
+  :global(.loc__accent),
+  :global(.industries-hero__accent),
+  :global(.blog-hero__accent) { color: var(--c-accent-deep); }
+  :global(.services-hero__accent) { color: var(--c-accent); }
+
+  /* ─── Default (pages editors create) ─── */
+  .page-hero { position: relative; overflow: hidden; }
+  .page-hero.on-dark {
+    color: var(--c-bg);
+    background: linear-gradient(155deg, var(--c-pine-deep) 20%, var(--c-pine) 100%);
+  }
+  .page-hero__mark {
+    --watermark-stroke: color-mix(in srgb, var(--c-pine) 9%, transparent);
+    --watermark-size: clamp(10rem, 24vw, 22rem);
+    right: -0.03em;
+    top: -0.1em;
+  }
+  .page-hero.on-dark .page-hero__mark { --watermark-stroke: rgba(255, 255, 255, 0.08); }
+  .page-hero__inner { position: relative; z-index: 1; }
+  .page-hero__title { font-size: var(--t-h1); line-height: 1; margin-top: var(--s-3); max-width: 20ch; }
+  :global(.page-hero__accent) { color: var(--c-accent-deep); }
+  .page-hero.on-dark :global(.page-hero__accent) { color: var(--c-accent); }
+  .page-hero__lede { margin-top: var(--s-6); color: var(--c-ink-muted); max-width: 58ch; line-height: var(--lh-relaxed); }
+  .page-hero.on-dark .page-hero__lede { color: rgba(255, 255, 255, 0.72); }
+  .page-hero__facts { margin-top: clamp(var(--s-8), 4vw, var(--s-10)); }
+  .page-hero__actions { margin-top: var(--s-8); display: flex; flex-wrap: wrap; gap: var(--s-5); align-items: center; }
+  .page-hero__email { font-size: 1rem; font-weight: 600; color: var(--c-ink-muted); }
+  .page-hero__email-addr { color: var(--c-ink); border-bottom: 1.5px solid var(--c-accent); padding-bottom: 2px; }
+  .page-hero__email:hover .page-hero__email-addr { color: var(--c-accent-deep); }
+  .page-hero__crumbs {
+    display: flex;
+    gap: var(--s-2);
+    font-size: var(--t-eyebrow);
+    color: var(--c-ink-muted);
+    letter-spacing: var(--ls-wider);
+    text-transform: uppercase;
+    margin-bottom: var(--s-6);
+  }
+  .page-hero__crumbs a:hover { color: var(--c-accent); }
+  .page-hero__dateline {
+    margin-top: var(--s-5);
+    font-size: var(--t-small);
+    letter-spacing: var(--ls-wide);
+    text-transform: uppercase;
+    color: var(--c-ink-muted);
+  }
+  .page-hero__dateline-dot { color: var(--c-accent); padding-inline: var(--s-2); }
+  .page-hero__visual { position: relative; width: 100%; max-width: 480px; margin-top: var(--s-10); }
+  .page-hero__ticker {
+    position: relative;
+    z-index: 1;
+    margin-top: clamp(var(--s-8), 4vw, var(--s-12));
+    border-top: 1px solid var(--c-line);
+    padding-top: var(--s-4);
+    --marquee-gap: var(--s-8);
+  }
+  .page-hero.on-dark .page-hero__ticker { border-top-color: var(--c-line-inverse); }
+  .page-hero__ticker-item {
+    font-size: var(--t-small);
+    letter-spacing: var(--ls-wide);
+    text-transform: uppercase;
+    color: var(--c-ink-muted);
+    white-space: nowrap;
+  }
+  .page-hero__ticker-dot { color: var(--c-accent); }
+
+  /* ─── why-comet ─── */
+  /* ─── Hero ─── */
+  .why-hero {
+    position: relative;
+    overflow: hidden;
+  }
+  .why-hero__mark {
+    --watermark-stroke: color-mix(in srgb, var(--c-pine) 9%, transparent);
+    --watermark-size: clamp(10rem, 24vw, 22rem);
+    right: -0.04em;
+    bottom: -0.18em;
+  }
+  .why-hero__inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: var(--s-12);
+    align-items: center;
+  }
+  .why-hero__title {
+    font-size: var(--t-h1);
+    line-height: 1;
+    margin-top: var(--s-3);
+    max-width: 24ch;
+  }
+  :global(.why-hero__accent) { color: var(--c-accent); }
+  .why-hero__lede {
+    margin-top: var(--s-6);
+    color: var(--c-ink-muted);
+    max-width: 52ch;
+    line-height: var(--lh-relaxed);
+  }
+  .why-hero__actions {
+    margin-top: var(--s-8);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+  }
+  .why-hero__visual {
+    position: relative;
+    width: 100%;
+    /* Let the relay read large on wide viewports, matching the home hero. */
+    margin-right: calc(-1 * clamp(0rem, 2vw, 2rem));
+  }
+  @media (max-width: 960px) {
+    .why-hero__inner {
+      grid-template-columns: 1fr;
+      gap: var(--s-8);
+    }
+    .why-hero__visual {
+      width: 100%;
+      max-width: 480px;
+      margin: var(--s-2) auto 0;
+    }
+  }
+  @media (max-width: 560px) {
+    .why-hero__visual { max-width: 380px; }
+  }
+  /* ─── carriers ─── */
+  .car { position: relative; overflow: hidden; }
+  .car__mark {
+    --watermark-stroke: color-mix(in srgb, var(--c-pine) 9%, transparent);
+    --watermark-size: clamp(11rem, 28vw, 26rem);
+    right: -0.02em;
+    top: -0.12em;
+  }
+  .car__inner { position: relative; z-index: 1; }
+  .car__title { font-size: var(--t-h1); line-height: 1; margin-top: var(--s-3); max-width: 20ch; }
+  :global(.car__accent) { color: var(--c-accent-deep); }
+  .car__lede { margin-top: var(--s-6); color: var(--c-ink-muted); max-width: 58ch; line-height: var(--lh-relaxed); }
+  .car__actions { margin-top: var(--s-8); display: flex; flex-wrap: wrap; gap: var(--s-5); align-items: center; }
+  .car__email { font-size: 1rem; font-weight: 600; color: var(--c-ink-muted); }
+  .car__email-addr { color: var(--c-ink); border-bottom: 1.5px solid var(--c-accent); padding-bottom: 2px; }
+  .car__email:hover .car__email-addr { color: var(--c-accent-deep); }
+  /* ─── contact ─── */
+  .contact { position: relative; overflow: hidden; }
+  .contact__mark {
+    --watermark-stroke: color-mix(in srgb, var(--c-pine) 9%, transparent);
+    --watermark-size: clamp(10rem, 26vw, 24rem);
+    right: -0.05em;
+    top: -0.1em;
+  }
+  .contact__inner { position: relative; z-index: 1; }
+  .contact__title { font-size: clamp(2.5rem, 4vw, 3.5rem); line-height: 1; margin-top: var(--s-3); max-width: 20ch; }
+  .contact__lede { margin-top: var(--s-5); color: var(--c-ink-muted); }
+  /* ─── get-a-quote ─── */
+  .quote-page { position: relative; overflow: hidden; }
+  .quote-page__mark {
+    --watermark-stroke: color-mix(in srgb, var(--c-pine) 8%, transparent);
+    --watermark-size: clamp(10rem, 24vw, 22rem);
+    right: -0.03em;
+    top: -0.12em;
+  }
+  .quote-page__inner { position: relative; z-index: 1; max-width: 1180px; }
+  .quote-page__title { font-size: clamp(2.75rem, 5vw, 4.5rem); line-height: 1; margin-top: var(--s-3); }
+  .quote-page__lede { margin-top: var(--s-5); color: var(--c-ink-muted); max-width: 60ch; font-size: 1.125rem; }
+  /* ─── atlanta ─── */
+  .loc { position: relative; overflow: hidden; }
+  .loc__mark {
+    --watermark-stroke: color-mix(in srgb, var(--c-pine) 9%, transparent);
+    --watermark-size: clamp(9rem, 22vw, 20rem);
+    right: -0.04em;
+    top: -0.1em;
+  }
+  .loc__inner { position: relative; z-index: 1; }
+  .loc__title { font-size: var(--t-h1); line-height: 1; margin-top: var(--s-3); max-width: 18ch; }
+  .loc__lede { margin-top: var(--s-6); color: var(--c-ink-muted); max-width: 60ch; line-height: var(--lh-relaxed); }
+  /* ─── services hub ─── */
+  /* Switchboard hero — the services hub gets the dark drafting-board ground
+     so it reads as the operations wall the rest of the pages hang off. */
+  .services-hero {
+    position: relative;
+    overflow: hidden;
+    color: var(--c-bg);
+    background:
+      repeating-linear-gradient(0deg, transparent 0 47px, rgba(255, 255, 255, 0.045) 47px 48px),
+      repeating-linear-gradient(90deg, transparent 0 47px, rgba(255, 255, 255, 0.045) 47px 48px),
+      linear-gradient(155deg, var(--c-pine-deep) 20%, var(--c-pine) 100%);
+    border-bottom: 2px solid var(--c-accent);
+  }
+  .services-hero__mark {
+    --watermark-stroke: rgba(255, 255, 255, 0.08);
+    --watermark-size: clamp(10rem, 26vw, 24rem);
+    right: 0.04em;
+    bottom: -0.16em;
+  }
+  .services-hero__inner { position: relative; z-index: 1; max-width: 60ch; }
+  .services-hero__title { font-size: clamp(2.75rem, 5vw, 4.5rem); line-height: 1; margin-top: var(--s-3); }
+  .services-hero__lede { margin-top: var(--s-6); font-size: 1.125rem; color: rgba(255, 255, 255, 0.72); }
+  .services-hero__ticker {
+    position: relative;
+    z-index: 1;
+    margin-top: clamp(var(--s-8), 4vw, var(--s-12));
+    border-top: 1px solid var(--c-line-inverse);
+    padding-top: var(--s-4);
+    --marquee-gap: var(--s-8);
+  }
+  .services-hero__ticker-item {
+    font-size: var(--t-small);
+    letter-spacing: var(--ls-wide);
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.6);
+    white-space: nowrap;
+  }
+  .services-hero__ticker-dot { color: var(--c-accent); }
+  /* ─── industries hub ─── */
+  .industries-hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--c-bg-elevated);
+    border-bottom: 1px solid var(--c-line);
+  }
+  .industries-hero__mark {
+    --watermark-stroke: color-mix(in srgb, var(--c-pine) 10%, transparent);
+    --watermark-size: clamp(9rem, 22vw, 20rem);
+    right: -0.05em;
+    top: 0.05em;
+  }
+  .industries-hero__inner { position: relative; z-index: 1; max-width: 72ch; }
+  .industries-hero__facts { margin-top: clamp(var(--s-8), 4vw, var(--s-10)); }
+  .industries-hero__title { font-size: clamp(2.75rem, 5vw, 4.5rem); line-height: 1; margin-top: var(--s-3); max-width: 16ch; }
+  .industries-hero__lede { margin-top: var(--s-6); font-size: 1.125rem; color: var(--c-ink-muted); }
+  /* ─── blog ─── */
+  /* Masthead flavor — the blog reads as the front page of a broadsheet:
+     serif-italic standfirst, mono dateline, and a double rule under the head. */
+  .blog-hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--c-bg-elevated);
+  }
+  .blog-hero__inner,
+  .blog-hero__rules { position: relative; z-index: 1; }
+  .blog-hero__dateline {
+    margin-top: var(--s-5);
+    font-size: var(--t-small);
+    letter-spacing: var(--ls-wide);
+    text-transform: uppercase;
+    color: var(--c-ink-muted);
+  }
+  .blog-hero__dateline-dot { color: var(--c-accent); padding-inline: var(--s-2); }
+  .blog-hero__rules {
+    margin-top: clamp(var(--s-6), 3vw, var(--s-8));
+    border-top: 3px double var(--c-ink);
+    padding-top: 3px;
+    box-shadow: 0 4px 0 -3px var(--c-line);
+  }
+  .blog-hero__crumbs {
+    display: flex;
+    gap: var(--s-2);
+    font-size: var(--t-eyebrow);
+    color: var(--c-ink-muted);
+    letter-spacing: var(--ls-wider);
+    text-transform: uppercase;
+    margin-bottom: var(--s-6);
+  }
+  .blog-hero__crumbs a:hover { color: var(--c-accent); }
+  .blog-hero__title {
+    margin-top: var(--s-3);
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    line-height: 1;
+  }
+  .blog-hero__lede {
+    margin-top: var(--s-5);
+    max-width: 62ch;
+    font-family: var(--ff-body);
+    font-style: italic;
+    font-size: var(--t-lede);
+    line-height: var(--lh-snug);
+    color: var(--c-ink-muted);
+  }
+</style>

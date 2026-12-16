@@ -1,0 +1,33 @@
+label: Industry grid
+icon: factory
+description: A card for every industry, from the Industries collection.
+picker_preview:
+  text:
+    - Industry grid
+  icon:
+    - factory
+preview:
+  text:
+    - key: heading
+    - Industry grid
+  subtext:
+    - key: eyebrow
+  icon:
+    - factory
+value:
+  _type: industries_band
+  eyebrow:
+  heading:
+  sub:
+_inputs:
+  eyebrow:
+    type: text
+    label: Eyebrow
+  heading:
+    type: text
+    label: Heading
+    options:
+      required: true
+  sub:
+    type: textarea
+    label: Intro

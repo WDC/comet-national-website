@@ -3,8 +3,12 @@ import Logo from "./Logo.astro";
 import Caps from "@components/ui/Caps.astro";
 import { SITE } from "@lib/site";
 import { SERVICES_BY_CATEGORY } from "@lib/services";
+import footer from "@/data/footer.json";
 
 const year = new Date().getFullYear();
+// Footer copy and links live in src/data/footer.json (editable in CloudCannon).
+// The authority statement is `authorityNote`; the PLACEHOLDER tag and reminder
+// around it are developer chrome to remove once the real numbers are in.
 ---
 <footer class="site-footer on-dark">
   <div class="container-content site-footer__grid reveal-stagger" data-reveal>
@@ -24,7 +28,7 @@ const year = new Date().getFullYear();
     </div>
 
     <nav class="site-footer__col" aria-label="Footer — By trailer">
-      <div class="eyebrow site-footer__heading">By trailer</div>
+      <div class="eyebrow site-footer__heading">{footer.trailerHeading}</div>
       <ul>
         {SERVICES_BY_CATEGORY.trailer.map((s) => (
           <li><a href={`/services/${s.slug}`}><Caps text={s.title} /></a></li>
@@ -33,7 +37,7 @@ const year = new Date().getFullYear();
     </nav>
 
     <nav class="site-footer__col" aria-label="Footer — By facility and managed">
-      <div class="eyebrow site-footer__heading">Facility &amp; managed</div>
+      <div class="eyebrow site-footer__heading">{footer.facilityHeading}</div>
       <ul>
         {SERVICES_BY_CATEGORY.facility.map((s) => (
           <li><a href={`/services/${s.slug}`}><Caps text={s.title} /></a></li>
@@ -45,14 +49,11 @@ const year = new Date().getFullYear();
     </nav>
 
     <nav class="site-footer__col" aria-label="Footer — Company">
-      <div class="eyebrow site-footer__heading">Company</div>
+      <div class="eyebrow site-footer__heading">{footer.companyHeading}</div>
       <ul>
-        <li><a href="/why-comet">Why Comet</a></li>
-        <li><a href="/industries">Industries</a></li>
-        <li><a href="/blog">Blog</a></li>
-        <li><a href="/locations/atlanta">Atlanta facility</a></li>
-        <li><a href="/carriers">Carriers</a></li>
-        <li><a href="/contact">Contact</a></li>
+        {footer.companyLinks.map((l) => (
+          <li><a href={l.href}>{l.label}</a></li>
+        ))}
       </ul>
     </nav>
   </div>
@@ -65,7 +66,7 @@ const year = new Date().getFullYear();
     <div class="site-footer__authority" role="note" data-placeholder>
       <span class="site-footer__authority-tag">PLACEHOLDER</span>
       <p class="site-footer__authority-copy">
-        MC #&nbsp;______ · USDOT #&nbsp;______ · Cargo &amp; auto-liability insurance statement.
+        {footer.authorityNote}
         <strong>Client to provide these authority numbers before launch.</strong>
       </p>
     </div>
@@ -76,8 +77,9 @@ const year = new Date().getFullYear();
       © {year} {SITE.legalName}. All rights reserved.
     </div>
     <nav class="site-footer__legal-links" aria-label="Footer — Legal">
-      <a href="/privacy">Privacy Policy</a>
-      <a href="/terms">Terms of Use</a>
+      {footer.legalLinks.map((l) => (
+        <a href={l.href}>{l.label}</a>
+      ))}
     </nav>
     <div class="site-footer__socials">
       {SITE.socials.map((s) => (

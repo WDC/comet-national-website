@@ -1,17 +1,23 @@
 ---
+/** `industries_band` block — a card for every industry (Industries collection). */
 import { INDUSTRIES } from "@lib/services";
+import { smallCapsAcronyms } from "@lib/typography";
+
+interface Props {
+  eyebrow?: string | null;
+  heading?: string | null;
+  sub?: string | null;
+}
+const { eyebrow, heading, sub } = Astro.props;
 ---
 <section class="industries section">
   <div class="container-content">
     <header class="industries__head">
       <div>
-        <p class="eyebrow">04 · Industries</p>
-        <h2 class="industries__title display">Built around how you buy freight.</h2>
+        {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+        {heading && <h2 class="industries__title display" set:html={smallCapsAcronyms(heading)} />}
       </div>
-      <p class="industries__sub">
-        We recombine our services around the way construction <span class="sc">GM</span>s, plant managers, distributors,
-        and equipment dealers actually move loads. Pick yours.
-      </p>
+      {sub && <p class="industries__sub" set:html={smallCapsAcronyms(sub)} />}
     </header>
 
     <ul class="industries__grid">

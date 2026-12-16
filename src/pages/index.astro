@@ -1,35 +1,7 @@
 ---
 export const prerender = true;
-import BaseLayout from "@layouts/BaseLayout.astro";
-import Hero from "@components/sections/Hero.astro";
-import PhotoBand from "@components/sections/PhotoBand.astro";
-import TrustStrip from "@components/sections/TrustStrip.astro";
-import ModeSelector from "@components/sections/ModeSelector.astro";
-import CometDifference from "@components/sections/CometDifference.astro";
-import IndustriesBand from "@components/sections/IndustriesBand.astro";
-import HowItWorks from "@components/sections/HowItWorks.astro";
-import CoverageMap from "@components/sections/CoverageMap.astro";
-import StatBand from "@components/sections/StatBand.astro";
-import QuoteCTA from "@components/sections/QuoteCTA.astro";
-import { SITE } from "@lib/site";
+// Copy lives in src/content/pages/index.md (editable in CloudCannon); this
+// route keeps the URL and the page's look.
+import PageView from "@components/page/PageView.astro";
 ---
-<BaseLayout
-  title={`${SITE.name} — ${SITE.tagline}`}
-  description="Flatbed LTL, dry van, reefer, full truckload, transloading, and warehousing — managed by one Atlanta team since 1995. One call solves the whole problem."
->
-  <Hero />
-  <PhotoBand
-    photo="home-band"
-    eyebrow="Dispatched from Lilburn, GA"
-    caption="Every trailer we run answers to the same phone number."
-    priority
-  />
-  <TrustStrip />
-  <ModeSelector />
-  <CometDifference />
-  <IndustriesBand />
-  <HowItWorks />
-  <CoverageMap />
-  <StatBand />
-  <QuoteCTA />
-</BaseLayout>
+<PageView id="index" look="home" />

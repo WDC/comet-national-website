@@ -1,28 +1,65 @@
 ---
+/**
+ * `quote_cta` block — heading (accent span), short text, the Get a Quote
+ * button and, when `showPhone` is on, "or call" with the site phone number.
+ *
+ * Three styles (`variant`): dark — the home page's centred pine band; light —
+ * Why Comet's left-aligned cream band; compact — the hubs' small centred
+ * closer. On the industries hub (`look="industries"`) the compact closer
+ * doesn't reveal on scroll, as it was built.
+ */
 import Button from "@components/ui/Button.astro";
 import { SITE } from "@lib/site";
+import { accentHtml, smallCapsAcronyms } from "@lib/typography";
+import type { PageLook } from "./looks";
+
+interface Props {
+  variant?: "dark" | "light" | "compact" | null;
+  eyebrow?: string | null;
+  heading?: string | null;
+  body?: string | null;
+  showPhone?: boolean | null;
+  look?: PageLook;
+}
+const { variant, eyebrow, heading, body, showPhone, look } = Astro.props;
+const v = variant ?? "dark";
+const prefix = v === "light" ? "why-cta" : v === "compact" ? (look === "industries" ? "industries-cta" : "services-cta") : "quote-cta";
+const c = (el: string) => `${prefix}__${el}`;
+const headingHtml = accentHtml(heading, c("accent"));
+const bodyHtml = body ? smallCapsAcronyms(body) : "";
+const reveal = !(v === "compact" && look === "industries");
 ---
-<section class="quote-cta section section-inverse section-bar" data-reveal>
-  <div class="container-content quote-cta__inner reveal-stagger" data-reveal>
-    <p class="eyebrow">08 · Get moving</p>
-    <h2 class="quote-cta__title display">
-      You make one call.<br/>
-      <span class="quote-cta__accent">We solve the whole problem.</span>
-    </h2>
-    <p class="quote-cta__body">
-      Tell us where it’s going, when it has to be there, and what’s on it.
-      We’ll put the right trailer under it.
-    </p>
-    <div class="quote-cta__actions">
+{v === "compact" ? (
+  <section class={reveal ? `section container-content ${prefix} reveal-stagger` : `section container-content ${prefix}`} data-reveal={reveal ? "" : undefined}>
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    {headingHtml && <h2 class={`display ${c("title")}`} set:html={headingHtml} />}
+    {bodyHtml && <p set:html={bodyHtml} />}
+    <div class={c("actions")}>
       <Button href="/get-a-quote" size="lg">Get a Quote</Button>
-      <a class="quote-cta__phone display" href={`tel:${SITE.phoneE164}`}>
-        or call <span class="quote-cta__phone-num">{SITE.phone}</span>
-      </a>
+      {showPhone && <a class="mono" href={`tel:${SITE.phoneE164}`}>or call {SITE.phone}</a>}
     </div>
-  </div>
-</section>
+  </section>
+) : (
+  <section class={v === "light" ? "why-cta section section-bar" : "quote-cta section section-inverse section-bar"} data-reveal>
+    <div class={`container-content ${c("inner")} reveal-stagger`} data-reveal>
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      {headingHtml && <h2 class={`${c("title")} display`} set:html={headingHtml} />}
+      {bodyHtml && <p class={c("body")} set:html={bodyHtml} />}
+      <div class={c("actions")}>
+        <Button href="/get-a-quote" size="lg">Get a Quote</Button>
+        {showPhone && (
+          <a class={`${c("phone")} display`} href={`tel:${SITE.phoneE164}`}>
+            or call <span class={c("phone-num")}>{SITE.phone}</span>
+          </a>
+        )}
+      </div>
+    </div>
+  </section>
+)}
 
 <style>
+  /* Accent spans arrive through set:html (from the CMS), outside this
+     component's scope, so their rules are :global — the class names are unique. */
   .quote-cta__inner {
     text-align: center;
     display: grid;
@@ -36,7 +73,7 @@ import { SITE } from "@lib/site";
     color: var(--c-bg);
   }
   /* Brass reads at full strength on the pine-deep ground (~4.65:1). */
-  .quote-cta__accent { color: var(--c-accent); }
+  :global(.quote-cta__accent) { color: var(--c-accent); }
   .quote-cta__body {
     color: rgba(247, 246, 238, 0.72);
     max-width: 50ch;
@@ -67,4 +104,69 @@ import { SITE } from "@lib/site";
     color: var(--c-accent);
     border-color: var(--c-accent-hover);
   }
+
+  /* ─── light (Why Comet) and compact (hubs) ─── */
+  /* ─── CTA ─── */
+  .why-cta__inner {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-5);
+  }
+  .why-cta__title {
+    font-size: var(--t-h1);
+    line-height: 1;
+    margin-top: var(--s-3);
+    max-width: 24ch;
+  }
+  :global(.why-cta__accent) { color: var(--c-accent); }
+  .why-cta__body {
+    color: var(--c-ink-muted);
+    max-width: 52ch;
+    line-height: var(--lh-relaxed);
+  }
+  .why-cta__actions {
+    margin-top: var(--s-4);
+    display: flex;
+    gap: var(--s-6);
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .why-cta__phone {
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--c-ink-muted);
+    letter-spacing: var(--ls-snug);
+  }
+  .why-cta__phone-num {
+    color: var(--c-ink);
+    border-bottom: 1.5px solid var(--c-accent);
+    padding-bottom: 2px;
+    transition: color var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out);
+  }
+  .why-cta__phone:hover .why-cta__phone-num {
+    color: var(--c-accent);
+    border-color: var(--c-accent-hover);
+  }
+  @media (max-width: 560px) {
+    .why-cta__actions { flex-direction: column; align-items: flex-start; gap: var(--s-3); }
+  }
+  .services-cta { text-align: center; display: grid; gap: var(--s-3); justify-items: center; }
+  .services-cta__title { font-size: var(--t-h2); margin-top: var(--s-3); }
+  .services-cta__actions {
+    margin-top: var(--s-4);
+    display: flex;
+    align-items: center;
+    gap: var(--s-5);
+  }
+  .industries-cta { text-align: center; display: grid; gap: var(--s-3); justify-items: center; }
+  .industries-cta__title { font-size: var(--t-h2); margin-top: var(--s-3); }
+  .industries-cta__actions {
+    margin-top: var(--s-4);
+    display: flex;
+    align-items: center;
+    gap: var(--s-5);
+  }
+
+  :global(.services-cta__accent),
+  :global(.industries-cta__accent) { color: var(--c-accent-deep); }
 </style>

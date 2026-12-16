@@ -1,20 +1,27 @@
 ---
+/**
+ * `trust_strip` block — the site trust line (Site settings) over a ticker of
+ * client names (real customer references from the legacy site testimonials).
+ */
 import { SITE } from "@lib/site";
 
-// Real customer references pulled from the legacy site testimonials.
-// Multi-word names carry a non-breaking space so a company never wraps mid-name.
-const clients = ["Sika", "Atlas Concrete", "Capital Steel", "GMC Group", "Pioneer Industrial", "Vulcan"];
+interface Props {
+  clients?: Array<string | null> | null;
+}
+const clients = (Astro.props.clients ?? []).filter((c): c is string => !!c);
 ---
 <section class="trust" aria-label="Trusted by industrial buyers" data-trust>
   <div class="container-content trust__inner">
     <p class="trust__line"><span class="trust__accent" data-trust-dot>·</span> {SITE.trustLine}</p>
-    <div class="trust__ticker marquee" data-marquee aria-label="Selected clients">
-      <div class="marquee__track">
-        {clients.map((c) => (
-          <span class="trust__logo display">{c} <span class="trust__logo-dot" aria-hidden="true">·</span></span>
-        ))}
+    {clients.length > 0 && (
+      <div class="trust__ticker marquee" data-marquee aria-label="Selected clients">
+        <div class="marquee__track">
+          {clients.map((c) => (
+            <span class="trust__logo display">{c} <span class="trust__logo-dot" aria-hidden="true">·</span></span>
+          ))}
+        </div>
       </div>
-    </div>
+    )}
   </div>
 </section>
 

@@ -1,0 +1,45 @@
+label: Checklist panel
+icon: checklist
+description: A dark panel with a heading, short text and a checklist.
+picker_preview:
+  text:
+    - Checklist panel
+  icon:
+    - checklist
+preview:
+  text:
+    - key: heading
+    - Checklist panel
+  subtext:
+    - key: eyebrow
+  icon:
+    - checklist
+value:
+  _type: checklist_panel
+  eyebrow:
+  heading:
+  textBeforeEmail:
+  textAfterEmail:
+  items: []
+_inputs:
+  eyebrow:
+    type: text
+    label: Eyebrow
+  heading:
+    type: text
+    label: Heading
+    options:
+      required: true
+  textBeforeEmail:
+    type: text
+    label: Text before the email address
+    comment: The site email address sits between these two pieces of text. Leave both empty to hide the line.
+  textAfterEmail:
+    type: text
+    label: Text after the email address
+  items:
+    type: array
+    label: Checklist
+  items[*]:
+    type: text
+    label: Item

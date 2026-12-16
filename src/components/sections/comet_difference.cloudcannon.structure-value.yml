@@ -1,0 +1,36 @@
+label: Difference cards
+icon: workspace_premium
+description: A dark section of numbered cards, each with an optional link.
+picker_preview:
+  text:
+    - Difference cards
+  icon:
+    - workspace_premium
+preview:
+  text:
+    - key: heading
+    - Difference cards
+  subtext:
+    - key: eyebrow
+  icon:
+    - workspace_premium
+value:
+  _type: comet_difference
+  eyebrow:
+  heading:
+  cards: []
+_inputs:
+  eyebrow:
+    type: text
+    label: Eyebrow
+  heading:
+    type: textarea
+    label: Heading
+    comment: Press Enter to break the heading onto a new line.
+    options:
+      required: true
+  cards:
+    type: array
+    label: Cards
+    options:
+      structures: _structures.difference_cards

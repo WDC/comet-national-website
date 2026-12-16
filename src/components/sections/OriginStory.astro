@@ -1,0 +1,95 @@
+---
+/**
+ * `origin_story` block — eyebrow, heading and story (Markdown paragraphs)
+ * beside a column of large stats. Line breaks in the heading are kept.
+ */
+import { blockMarkdown, lineBreaks } from "@lib/typography";
+
+interface Props {
+  eyebrow?: string | null;
+  heading?: string | null;
+  body?: string | null;
+  stats?: Array<{ value?: string | null; label?: string | null }> | null;
+}
+const { eyebrow, heading, body, stats } = Astro.props;
+const items = (stats ?? []).filter((s) => s.value || s.label);
+---
+<section class="origin section" data-reveal>
+  <div class="container-content origin__inner">
+    <div class="origin__copy reveal-stagger" data-reveal>
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      {heading && <h2 class="origin__title display" set:html={lineBreaks(heading)} />}
+      <Fragment set:html={blockMarkdown(body, "origin__body")} />
+    </div>
+    {items.length > 0 && (
+      <div class="origin__aside frame-ticks reveal-right" data-reveal style="--reveal-delay: 200ms">
+        {items.map((s, i) => (
+          <Fragment>
+            {i > 0 && <div class="origin__divider"></div>}
+            <div class="origin__stat-block">
+              <span class="origin__year display">{s.value}</span>
+              <p class="origin__stat-label mono">{s.label}</p>
+            </div>
+          </Fragment>
+        ))}
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  /* ─── Origin ─── */
+  .origin { background: var(--c-bg-elevated); border-block: 1px solid var(--c-line); }
+  .origin__inner {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: var(--s-16);
+    align-items: start;
+  }
+  .origin__title {
+    font-size: var(--t-h2);
+    line-height: 1.05;
+    margin-top: var(--s-3);
+    margin-bottom: var(--s-6);
+    max-width: 22ch;
+  }
+  /* Story paragraphs arrive through set:html, outside this component's scope. */
+  :global(.origin__body) {
+    color: var(--c-ink-muted);
+    line-height: var(--lh-relaxed);
+    max-width: 54ch;
+  }
+  :global(.origin__body + .origin__body) { margin-top: var(--s-4); }
+  .origin__aside {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-6);
+    padding: var(--s-8);
+    background: var(--c-bg);
+    border: 1px solid var(--c-line);
+    position: sticky;
+    top: calc(var(--s-16) + 80px);
+  }
+  .origin__stat-block { display: grid; gap: var(--s-1); }
+  .origin__year {
+    font-size: clamp(2rem, 3vw, 2.75rem);
+    line-height: 1;
+    color: var(--c-ink);
+    letter-spacing: var(--ls-tight);
+  }
+  .origin__stat-label {
+    font-size: var(--t-eyebrow);
+    letter-spacing: var(--ls-wider);
+    text-transform: uppercase;
+    color: var(--c-ink-muted);
+  }
+  .origin__divider {
+    height: 1px;
+    background: var(--c-line);
+  }
+  @media (max-width: 1024px) {
+    .origin__inner { grid-template-columns: 1fr; gap: var(--s-8); }
+    .origin__aside { position: static; flex-direction: row; flex-wrap: wrap; gap: var(--s-6); }
+    .origin__divider { display: none; }
+  }
+</style>

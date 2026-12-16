@@ -1,0 +1,194 @@
+[
+  {
+    "id": "home-band",
+    "name": "Home — photo band",
+    "src": "/src/assets/photos/home-band.jpg",
+    "alt": "A conventional semi tractor pulling a covered trailer down a wet two-lane highway under a clearing sky.",
+    "credit": "Zetong Li · Unsplash",
+    "focus": "center"
+  },
+  {
+    "id": "services-hub",
+    "name": "Services hub",
+    "src": "/src/assets/photos/services-hub.jpg",
+    "alt": "Aerial view of dozens of semi trailers parked in rows at a freight yard.",
+    "credit": "Nigel Tadyanehondo · Unsplash",
+    "focus": "center"
+  },
+  {
+    "id": "industries-hub",
+    "name": "Industries hub",
+    "src": "/src/assets/photos/industries-hub.jpg",
+    "alt": "Two workers in high-visibility vests unloading lumber from a truck at a construction site.",
+    "credit": "Indraadityan Logamurugan · Unsplash",
+    "focus": "right"
+  },
+  {
+    "id": "flatbed-ltl",
+    "name": "Flatbed LTL",
+    "src": "/src/assets/photos/flatbed-ltl.jpg",
+    "alt": "Fabricated steel structures chained down on the deck of a flatbed trailer.",
+    "credit": "Lucas · Unsplash",
+    "focus": "right"
+  },
+  {
+    "id": "dry-van-ltl",
+    "name": "Dry van LTL",
+    "src": "/src/assets/photos/dry-van-ltl.jpg",
+    "alt": "A white dry van semi truck on an open highway at golden hour.",
+    "credit": "Isher Singh · Unsplash",
+    "focus": "right"
+  },
+  {
+    "id": "volume-ltl",
+    "name": "Volume LTL",
+    "src": "/src/assets/photos/volume-ltl.jpg",
+    "alt": "A semi trailer backed to a covered dock being loaded with palletized bagged freight.",
+    "credit": "Zemos · Unsplash",
+    "focus": "right"
+  },
+  {
+    "id": "full-truckload",
+    "name": "Full truckload",
+    "src": "/src/assets/photos/full-truckload.jpg",
+    "alt": "A dark semi truck and dry van trailer on a desert highway at dusk.",
+    "credit": "Sander Yigin · Unsplash",
+    "focus": "right"
+  },
+  {
+    "id": "flatbed-open-deck",
+    "name": "Flatbed and open deck",
+    "src": "/src/assets/photos/flatbed-open-deck.jpg",
+    "alt": "A tracked excavator loaded on a lowboy open-deck trailer outside a steel building.",
+    "credit": "Roger Starnes Sr · Unsplash",
+    "focus": "right"
+  },
+  {
+    "id": "refrigerated",
+    "name": "Refrigerated",
+    "src": "/src/assets/photos/refrigerated.jpg",
+    "alt": "A semi truck and trailer running a snow-covered mountain highway.",
+    "credit": "Donna Elliot · Unsplash",
+    "focus": "right"
+  },
+  {
+    "id": "hotshot",
+    "name": "Hotshot",
+    "src": "/src/assets/photos/hotshot.jpg",
+    "alt": "A semi truck bearing down a highway at dusk, headlights on, seen from a following car.",
+    "credit": "Josiah Farrow · Unsplash",
+    "focus": "right"
+  },
+  {
+    "id": "transloading",
+    "name": "Transloading",
+    "src": "/src/assets/photos/transloading.jpg",
+    "alt": "A truck parked in a container yard in front of stacked shipping containers.",
+    "credit": "Bernd Dittrich · Unsplash",
+    "focus": "right"
+  },
+  {
+    "id": "cross-docking",
+    "name": "Cross-docking",
+    "src": "/src/assets/photos/cross-docking.jpg",
+    "alt": "Semi trailers backed into a row of loading-dock doors.",
+    "credit": "Tom Jackson · Unsplash",
+    "focus": "center"
+  },
+  {
+    "id": "distressed-load-recovery",
+    "name": "Distressed load recovery",
+    "src": "/src/assets/photos/distressed-load-recovery.jpg",
+    "alt": "Trucks moving through a highway tunnel at night under cold blue lights.",
+    "credit": "Jay Huang · Unsplash",
+    "focus": "right"
+  },
+  {
+    "id": "warehousing-fulfillment",
+    "name": "Warehousing and fulfillment",
+    "src": "/src/assets/photos/warehousing-fulfillment.jpg",
+    "alt": "A forklift moving between tall racks of palletized goods inside a warehouse.",
+    "credit": "Bernd Dittrich · Unsplash",
+    "focus": "right"
+  },
+  {
+    "id": "freight-brokerage",
+    "name": "Freight brokerage",
+    "src": "/src/assets/photos/freight-brokerage.jpg",
+    "alt": "Aerial view of two semi trucks travelling a divided highway through farmland.",
+    "credit": "Bernd Dittrich · Unsplash",
+    "focus": "center"
+  },
+  {
+    "id": "construction",
+    "name": "Construction",
+    "src": "/src/assets/photos/construction.jpg",
+    "alt": "A busy construction site crowded with cranes, trucks, and steel.",
+    "credit": "Tsuyoshi Kozu · Unsplash",
+    "focus": "center"
+  },
+  {
+    "id": "manufacturing-industrial",
+    "name": "Manufacturing and industrial",
+    "src": "/src/assets/photos/manufacturing-industrial.jpg",
+    "alt": "A forklift parked on the floor of an industrial warehouse.",
+    "credit": "Jhonatan Londono · Unsplash",
+    "focus": "center"
+  },
+  {
+    "id": "building-materials",
+    "name": "Building materials",
+    "src": "/src/assets/photos/building-materials.jpg",
+    "alt": "A flatbed loaded with banded dimensional lumber crossing a suspension bridge.",
+    "credit": "Riley Crawford · Unsplash",
+    "focus": "center"
+  },
+  {
+    "id": "machinery-equipment",
+    "name": "Machinery and equipment",
+    "src": "/src/assets/photos/machinery-equipment.jpg",
+    "alt": "A heavy-haul tractor moving an oversized yellow mining truck on a multi-axle trailer.",
+    "credit": "snap wander · Unsplash",
+    "focus": "right"
+  },
+  {
+    "id": "why-comet",
+    "name": "Why Comet",
+    "src": "/src/assets/photos/why-comet.jpg",
+    "alt": "A worker in a high-visibility jacket and hard hat standing at the cab of a truck.",
+    "credit": "Mitchell Luo · Unsplash",
+    "focus": "right"
+  },
+  {
+    "id": "contact",
+    "name": "Contact",
+    "src": "/src/assets/photos/contact.jpg",
+    "alt": "The side of a white freight trailer catching the last light of the day.",
+    "credit": "Caleb Ruiter · Unsplash",
+    "focus": "right"
+  },
+  {
+    "id": "locations-atlanta",
+    "name": "Atlanta facility",
+    "src": "/src/assets/photos/locations-atlanta.jpg",
+    "alt": "A line of semi trailers parked at the edge of a freight yard.",
+    "credit": "Tom Jackson · Unsplash",
+    "focus": "right"
+  },
+  {
+    "id": "carriers",
+    "name": "Carriers",
+    "src": "/src/assets/photos/carriers.jpg",
+    "alt": "A classic long-nose semi tractor with a dry van trailer on a city street.",
+    "credit": "Bernd Dittrich · Unsplash",
+    "focus": "right"
+  },
+  {
+    "id": "blog",
+    "name": "Blog",
+    "src": "/src/assets/photos/blog.jpg",
+    "alt": "Aerial view of a truck on a straight rural highway lined with wind turbines.",
+    "credit": "Sven Brandsma · Unsplash",
+    "focus": "right"
+  }
+]

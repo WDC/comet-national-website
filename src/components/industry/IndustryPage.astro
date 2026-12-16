@@ -1,0 +1,135 @@
+---
+/**
+ * A whole industry page from its `industries` entry: IndustryLayout (hero,
+ * services manifest, How it works, closer) around the entry's three body
+ * sections — problems and answers, cargo, and why Comet. Each per-slug route
+ * in src/pages/industries/ renders this with its slug and heading measure, and
+ * passes its hero-art scene into the `hero-art` slot.
+ *
+ * The scene is imported by the route, not looked up from the entry's
+ * `animation` name, for the same reason as the service pages: a shared
+ * name → component map would ship every scene's CSS on every industry page.
+ */
+import { getEntry } from "astro:content";
+import IndustryLayout from "@layouts/IndustryLayout.astro";
+import { INDUSTRIES } from "@lib/services";
+import { smallCapsAcronyms } from "@lib/typography";
+
+interface Props {
+  slug: string;
+  /** Section-heading measure in `ch` — a per-page design choice. Default 26. */
+  headingWidth?: 26 | 28 | 30;
+}
+const { slug, headingWidth = 26 } = Astro.props;
+const entry = await getEntry("industries", slug);
+const industry = INDUSTRIES.find((i) => i.slug === slug);
+if (!entry || !industry) throw new Error(`No industry entry src/content/industries/${slug}.md`);
+const { data } = entry;
+
+const h2Class = headingWidth === 26 ? "ind-h2 display" : `ind-h2 ind-h2--w${headingWidth} display`;
+const problems = data.challengesSection;
+const cargo = data.cargoSection;
+const why = data.whySection;
+const challenges = data.challenges ?? [];
+const cargoExamples = data.cargoExamples ?? [];
+---
+<IndustryLayout
+  industry={industry}
+  pageTitle={data.pageTitle ?? undefined}
+  pageDescription={data.description}
+>
+  <slot name="hero-art" slot="hero-art" />
+
+  {(problems?.heading || problems?.lede || challenges.length > 0) && (
+    <section data-reveal>
+      {problems?.eyebrow && <p class="eyebrow">{problems.eyebrow}</p>}
+      {problems?.heading && <h2 class={h2Class} set:html={smallCapsAcronyms(problems.heading)} />}
+      {problems?.lede && <p class="ind-lede" set:html={smallCapsAcronyms(problems.lede)} />}
+      {challenges.length > 0 && (
+        <ul class="ind-grid reveal-stagger" data-reveal>
+          {challenges.map(({ challenge, answer }) => (
+            <li>
+              <strong class="display">{challenge}</strong>
+              <span>{answer}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )}
+
+  {(cargo?.heading || cargo?.lede || cargoExamples.length > 0) && (
+    <section data-reveal>
+      {cargo?.eyebrow && <p class="eyebrow">{cargo.eyebrow}</p>}
+      {cargo?.heading && <h2 class={h2Class} set:html={smallCapsAcronyms(cargo.heading)} />}
+      {cargo?.lede && <p class="ind-lede" set:html={smallCapsAcronyms(cargo.lede)} />}
+      {cargoExamples.length > 0 && (
+        <ul class="ind-cargo reveal-stagger" data-reveal>
+          {cargoExamples.map((item) => (
+            <li><span class="ind-cargo__tick">·</span>{item}</li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )}
+
+  {(why?.heading || why?.lede) && (
+    <section data-reveal>
+      {why?.eyebrow && <p class="eyebrow">{why.eyebrow}</p>}
+      {why?.heading && <h2 class={h2Class} set:html={smallCapsAcronyms(why.heading)} />}
+      {why?.lede && <p class="ind-lede">{why.lede}</p>}
+    </section>
+  )}
+</IndustryLayout>
+
+<style>
+  .ind-h2 { font-size: var(--t-h2); line-height: 1.05; margin-top: var(--s-3); margin-bottom: var(--s-5); max-width: 26ch; }
+  .ind-h2--w28 { max-width: 28ch; }
+  .ind-h2--w30 { max-width: 30ch; }
+  .ind-lede { color: var(--c-ink-muted); max-width: 64ch; font-size: var(--t-body-sm); line-height: 1.55; }
+
+  .ind-grid {
+    list-style: none;
+    padding: 0;
+    margin: var(--s-6) 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--c-line);
+    border: 1px solid var(--c-line);
+  }
+  .ind-grid li {
+    background: var(--c-bg);
+    padding: var(--s-5);
+    display: grid;
+    gap: var(--s-2);
+  }
+  .ind-grid strong { font-size: var(--t-body-sm); color: var(--c-ink); }
+  .ind-grid span { font-size: var(--t-small); color: var(--c-ink-muted); line-height: 1.5; }
+
+  .ind-cargo {
+    list-style: none;
+    padding: 0;
+    margin: var(--s-6) 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--s-3);
+  }
+  .ind-cargo li {
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--c-line);
+    font-family: var(--ff-mono);
+    font-size: var(--t-small);
+    color: var(--c-ink);
+  }
+  .ind-cargo__tick {
+    color: var(--c-accent);
+    margin-right: var(--s-2);
+    font-weight: 700;
+  }
+
+  @media (max-width: 760px) {
+    .ind-grid { grid-template-columns: 1fr; }
+    .ind-cargo { grid-template-columns: 1fr 1fr; }
+  }
+</style>

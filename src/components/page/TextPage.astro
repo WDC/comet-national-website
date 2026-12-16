@@ -1,0 +1,56 @@
+---
+/**
+ * A text page (`default` schema in the pages collection): eyebrow, heading
+ * (the entry title), an optional notice, the Markdown body and, with
+ * `showContact`, the company's contact details from Site settings.
+ */
+import { render, type CollectionEntry } from "astro:content";
+import { SITE } from "@lib/site";
+
+interface Props {
+  entry: CollectionEntry<"pages">;
+}
+const { entry } = Astro.props;
+if ("content_blocks" in entry.data) throw new Error(`${entry.id} is a page-builder page`);
+const { title, eyebrow, notice, showContact } = entry.data;
+const { Content } = await render(entry);
+---
+<section class="legal section section-bar" data-reveal>
+  <div class="container-content legal__inner reveal-stagger" data-reveal>
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    <h1 class="legal__title display">{title}</h1>
+
+    {notice && <p class="legal__notice mono" role="note">{notice}</p>}
+
+    <div class="prose legal__body">
+      <Content />
+      {showContact && (
+        <Fragment>
+          <h2>Contact</h2>
+          <p>
+            {SITE.legalName}<br/>
+            {SITE.address.street}, {SITE.address.locality}, {SITE.address.region} {SITE.address.postal}<br/>
+            <a href={`mailto:${SITE.email}`}>{SITE.email}</a> · <a href={`tel:${SITE.phoneE164}`}>{SITE.phone}</a>
+          </p>
+        </Fragment>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .legal__inner { max-width: 72ch; }
+  .legal__title { font-size: var(--t-h1); line-height: 1; margin-top: var(--s-3); }
+  .legal__notice {
+    margin-top: var(--s-5);
+    padding: var(--s-3) var(--s-4);
+    background: color-mix(in srgb, var(--c-warn) 12%, var(--c-bg));
+    border-left: 3px solid var(--c-warn);
+    color: var(--c-warn);
+    font-size: var(--t-small);
+    letter-spacing: var(--ls-wide);
+  }
+  .legal__body { margin-top: var(--s-8); }
+  /* Body headings come from the rendered Markdown, outside this component's scope. */
+  .legal__body :global(h2) { font-size: var(--t-h3); margin-top: var(--s-10); margin-bottom: var(--s-3); }
+</style>

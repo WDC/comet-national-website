@@ -1,47 +1,77 @@
 ---
-import Caps from "@components/ui/Caps.astro";
-const cards = [
-  {
-    eyebrow: "You only pay for",
-    title: "The space you use.",
-    body: "Partial flatbed and Volume LTL — billed for the linear feet your freight occupies. No phantom Density Minimum or Linear Foot charges. We walked away from that game.",
-    href: "/services/flatbed-ltl",
-    cta: "How Flatbed LTL works",
-  },
-  {
-    eyebrow: "One call.",
-    title: "Every mode.",
-    body: "Flatbed, dry van, reefer, hotshot, transload, cross-dock, warehouse. One Atlanta team that has done all of it since 1995.",
-    href: "/services",
-    cta: "See every service",
-  },
-  {
-    eyebrow: "When disaster strikes",
-    title: "We pick up the call.",
-    body: "Distressed load recovery is the 911 freight brokers don’t take. Restack, rewrap, document, deliver. We make the bad day shorter.",
-    href: "/services/distressed-load-recovery",
-    cta: "Distressed-load recovery",
-  },
-];
----
-<section class="diff section section-inverse">
-  <div class="container-content">
-    <p class="eyebrow">03 · The Comet difference</p>
-    <h2 class="diff__heading display">Trucking is commodity. We aren’t.</h2>
+/**
+ * `comet_difference` block — a dark band of numbered cards, each with an
+ * optional link (shown only when it has link text and a link).
+ *
+ * Two looks: the home page's (cards reveal one by one, body small-capped,
+ * room for the link) and Why Comet's (`look="why-comet"`: the cards stagger
+ * in as a group, smaller plain body text). Pages editors create get the
+ * home look.
+ */
+import { lineBreaks, smallCapsAcronyms, escapeHtml } from "@lib/typography";
+import type { PageLook } from "./looks";
 
-    <ul class="diff__cards">
-      {cards.map((c, i) => (
-        <li class="diff__card reveal" data-reveal style={`--reveal-delay: ${i * 100}ms`}>
-          <span class="mono diff__num">0{i + 1}</span>
-          <p class="diff__eyebrow">{c.eyebrow}</p>
-          <h3 class="diff__title">{c.title}</h3>
-          <p class="diff__body"><Caps text={c.body} /></p>
-          <a href={c.href} class="diff__cta link-arrow">{c.cta} <span class="arrow" aria-hidden="true">→</span></a>
-        </li>
-      ))}
-    </ul>
-  </div>
-</section>
+interface Card {
+  eyebrow?: string | null;
+  title?: string | null;
+  body?: string | null;
+  linkLabel?: string | null;
+  linkHref?: string | null;
+}
+interface Props {
+  eyebrow?: string | null;
+  heading?: string | null;
+  cards?: Card[] | null;
+  look?: PageLook;
+}
+const { eyebrow, heading, cards, look } = Astro.props;
+const items = cards ?? [];
+const why = look === "why-comet";
+const num = (i: number) => String(i + 1).padStart(2, "0");
+---
+{why ? (
+  <section class="why-diff section section-inverse section-bar" data-reveal>
+    <div class="container-content">
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      {heading && <h2 class="why-diff__heading display" set:html={lineBreaks(heading)} />}
+
+      <ul class="why-diff__cards reveal-stagger" data-reveal>
+        {items.map((c, i) => (
+          <li class="why-diff__card">
+            <span class="mono why-diff__num">{num(i)}</span>
+            {c.eyebrow && <p class="why-diff__eyebrow">{c.eyebrow}</p>}
+            {c.title && <h3 class="why-diff__title display">{c.title}</h3>}
+            {c.body && <p class="why-diff__body" set:html={escapeHtml(c.body)} />}
+            {c.linkLabel && c.linkHref && (
+              <a href={c.linkHref} class="why-diff__cta link-arrow">{`${c.linkLabel} `}<span class="arrow" aria-hidden="true">→</span></a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+) : (
+  <section class="diff section section-inverse">
+    <div class="container-content">
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      {heading && <h2 class="diff__heading display" set:html={lineBreaks(heading)} />}
+
+      <ul class="diff__cards">
+        {items.map((c, i) => (
+          <li class="diff__card reveal" data-reveal style={`--reveal-delay: ${i * 100}ms`}>
+            <span class="mono diff__num">{num(i)}</span>
+            {c.eyebrow && <p class="diff__eyebrow">{c.eyebrow}</p>}
+            {c.title && <h3 class="diff__title">{c.title}</h3>}
+            {c.body && <p class="diff__body"><span set:html={smallCapsAcronyms(c.body)} /></p>}
+            {c.linkLabel && c.linkHref && (
+              <a href={c.linkHref} class="diff__cta link-arrow">{`${c.linkLabel} `}<span class="arrow" aria-hidden="true">→</span></a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
 
 <style>
   .diff__heading {
@@ -123,4 +153,81 @@ const cards = [
   @media (max-width: 600px) {
     .diff__cards { grid-template-columns: 1fr; }
   }
+  /* ─── Why Comet look ─── */
+  /* ─── Differentiators ─── */
+  .why-diff__heading {
+    font-size: var(--t-h1);
+    line-height: 1;
+    margin-top: var(--s-3);
+    margin-bottom: var(--s-12);
+    color: var(--c-bg);
+    max-width: 18ch;
+  }
+  .why-diff__cards {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--c-line-inverse);
+    border: 1px solid var(--c-line-inverse);
+  }
+  .why-diff__card {
+    background: var(--c-pine-deep);
+    padding: var(--s-8);
+    display: grid;
+    grid-template-rows: auto auto auto 1fr;
+    gap: var(--s-3);
+    position: relative;
+    transition: background var(--d-base) var(--ease-out), transform var(--d-base) var(--ease-out);
+  }
+  .why-diff__card:hover { background: var(--c-pine); transform: translateY(-2px); }
+  .why-diff__card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: var(--c-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--d-base) var(--ease-out);
+  }
+  .why-diff__card:hover::before { transform: scaleX(1); }
+  .why-diff__num {
+    font-size: var(--t-eyebrow);
+    letter-spacing: var(--ls-wider);
+    color: var(--c-accent);
+  }
+  .why-diff__eyebrow {
+    font-size: var(--t-small);
+    letter-spacing: var(--ls-wide);
+    color: rgba(255, 255, 255, 0.6);
+  }
+  .why-diff__title {
+    font-size: 1.875rem;
+    line-height: 1;
+    letter-spacing: var(--ls-tight);
+    color: var(--c-bg);
+  }
+  .why-diff__body {
+    color: rgba(255, 255, 255, 0.72);
+    line-height: var(--lh-base);
+    font-size: var(--t-small);
+  }
+  @media (max-width: 960px) {
+    .why-diff__cards { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .why-diff__cards { grid-template-columns: 1fr; }
+  }
+
+  .why-diff__cta {
+    color: var(--c-accent);
+    font-family: var(--ff-display);
+    font-weight: 600;
+    letter-spacing: var(--ls-snug);
+    font-size: var(--t-small);
+  }
+  .why-diff__cta:hover { color: var(--c-accent-hover); }
 </style>

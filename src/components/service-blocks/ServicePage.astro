@@ -1,0 +1,37 @@
+---
+/**
+ * A whole service page from its `services` entry: ServicePillarLayout (hero,
+ * How it works, FAQs, related, closer) around the entry's body blocks. Each
+ * per-slug route in src/pages/services/ renders this with its slug and page
+ * look, and passes its hero-art scene into the `hero-art` slot.
+ *
+ * The scene is imported by the route, not looked up from the entry's
+ * `animation` name: Astro bundles the CSS of every component a page imports,
+ * so a shared name → component map would ship all twelve scenes' styles on
+ * every service page. `animation` records which scene the route slots.
+ */
+import { getEntry } from "astro:content";
+import ServicePillarLayout from "@layouts/ServicePillarLayout.astro";
+import { getService } from "@lib/services";
+import ServiceBlocks from "./ServiceBlocks.astro";
+import type { ServiceLook } from "./look";
+
+interface Props {
+  slug: string;
+  look?: ServiceLook;
+}
+const { slug, look } = Astro.props;
+const entry = await getEntry("services", slug);
+const service = getService(slug);
+if (!entry || !service) throw new Error(`No service entry src/content/services/${slug}.md`);
+const { data } = entry;
+---
+<ServicePillarLayout
+  service={service}
+  pageTitle={data.pageTitle ?? undefined}
+  pageDescription={data.description}
+  relatedSlugs={data.relatedSlugs ?? undefined}
+>
+  <slot name="hero-art" slot="hero-art" />
+  <ServiceBlocks blocks={data.content_blocks} look={look} />
+</ServicePillarLayout>

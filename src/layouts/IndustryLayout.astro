@@ -8,6 +8,7 @@ import { itemListSchema } from "@lib/schema";
 import Caps from "@components/ui/Caps.astro";
 import HeroPhoto from "@components/ui/HeroPhoto.astro";
 import { photoForIndustry } from "@lib/photos";
+import layouts from "@/data/layouts.json";
 
 interface Props {
   industry: IndustryItem;
@@ -24,6 +25,9 @@ const url = `${SITE.url}/industries/${industry.slug}`;
 // than another bordered grid.
 const initial = industry.title.charAt(0);
 const heroPhoto = photoForIndustry(industry.slug);
+
+// Fixed headings and the closing CTA live in src/data/layouts.json (CloudCannon).
+const copy = layouts.industry;
 
 // Structured data: the set of services this industry recombines, as an ItemList.
 const industryServices = industry.serviceSlugs
@@ -59,7 +63,7 @@ const listSchema = itemListSchema({
                 <span class="ind__buyer-tick" aria-hidden="true">▸</span> For: {industry.buyer}
               </p>
             )}
-            <p class="eyebrow reveal" data-reveal style="--reveal-delay: 60ms">Industry · Built around how you buy</p>
+            <p class="eyebrow reveal" data-reveal style="--reveal-delay: 60ms">{copy.eyebrow}</p>
             <h1 class="ind__headline display reveal" data-reveal style="--reveal-delay: 120ms"><Caps text={industry.title} /></h1>
             {industry.equityLine && (
               <p class="ind__equity display reveal" data-reveal style="--reveal-delay: 200ms">
@@ -88,7 +92,7 @@ const listSchema = itemListSchema({
         <div class="ind__services-head">
           <div>
             <p class="eyebrow">Services we recombine for {industry.title.toLowerCase()}</p>
-            <h2 class="ind__h2 display">The modes this industry actually buys.</h2>
+            <h2 class="ind__h2 display">{copy.servicesHeading}</h2>
           </div>
           <span class="ind__services-count mono tnum" aria-hidden="true">
             {String(industryServices.length).padStart(2, "0")} modes
@@ -110,18 +114,16 @@ const listSchema = itemListSchema({
       </section>
 
       <section class="ind__how" data-reveal>
-        <p class="eyebrow">How it works</p>
-        <h2 class="ind__h2 display">Quote. Schedule. Rest easy.</h2>
+        <p class="eyebrow">{copy.howEyebrow}</p>
+        <h2 class="ind__h2 display">{copy.howHeading}</h2>
         <HowItWorksFlow />
       </section>
 
       <hr class="route-rule" data-reveal />
 
       <section class="ind__final-cta section-tight on-dark" data-reveal>
-        <h2 class="ind__h2 display">Tell us about the freight.</h2>
-        <p class="ind__final-body">
-          The quote form takes a minute. The right answer often takes less.
-        </p>
+        <h2 class="ind__h2 display">{copy.closer.title}</h2>
+        <p class="ind__final-body">{copy.closer.body}</p>
         <Button href="/get-a-quote" size="lg">Get a Quote</Button>
       </section>
     </div>

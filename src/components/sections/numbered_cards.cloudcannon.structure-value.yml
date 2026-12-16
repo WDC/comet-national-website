@@ -1,0 +1,45 @@
+label: Numbered cards
+icon: view_agenda
+description: Numbered cards with a title and text, as a grid or a list.
+picker_preview:
+  text:
+    - Numbered cards
+  icon:
+    - view_agenda
+preview:
+  text:
+    - key: heading
+    - key: items[0].title
+    - Numbered cards
+  subtext:
+    - key: eyebrow
+  icon:
+    - view_agenda
+value:
+  _type: numbered_cards
+  variant: grid
+  eyebrow:
+  heading:
+  items: []
+_inputs:
+  variant:
+    type: select
+    label: Layout
+    options:
+      values: _select_data.card_layouts
+      value_key: id
+      preview:
+        text:
+          - key: name
+  eyebrow:
+    type: text
+    label: Eyebrow
+  heading:
+    type: textarea
+    label: Heading
+    comment: Press Enter to break the heading onto a new line.
+  items:
+    type: array
+    label: Cards
+    options:
+      structures: _structures.title_body_items

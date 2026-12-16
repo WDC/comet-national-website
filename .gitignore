@@ -31,3 +31,6 @@ Thumbs.db
 # misc
 *.tsbuildinfo
 .cache/
+
+# CloudCannon JSON schemas (downloaded reference, not project files)
+.cloudcannon/migration/*.schema.json

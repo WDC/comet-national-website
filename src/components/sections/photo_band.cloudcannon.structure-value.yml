@@ -1,0 +1,49 @@
+label: Photo band
+icon: photo
+description: A full-width photograph with a caption.
+picker_preview:
+  text:
+    - Photo band
+  icon:
+    - photo
+preview:
+  text:
+    - key: caption
+    - Photo band
+  subtext:
+    - key: eyebrow
+  icon:
+    - photo
+value:
+  _type: photo_band
+  photo:
+  eyebrow:
+  caption:
+  priority: false
+_inputs:
+  photo:
+    type: select
+    label: Photo
+    options:
+      required: true
+      values: data.photos
+      value_key: id
+      preview:
+        text:
+          - key: name
+        subtext:
+          - key: id
+        icon:
+          - photo
+  eyebrow:
+    type: text
+    label: Eyebrow
+  caption:
+    type: text
+    label: Caption
+    options:
+      required: true
+  priority:
+    type: switch
+    label: Load first
+    comment: Turn on when the band sits near the top of the page.

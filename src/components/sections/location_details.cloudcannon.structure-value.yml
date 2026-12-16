@@ -1,0 +1,50 @@
+label: Location cards
+icon: location_on
+description: Address, dock services and a quote card for a facility. The address, phone and email come from Site settings.
+picker_preview:
+  text:
+    - Location cards
+  icon:
+    - location_on
+preview:
+  text:
+    - Location cards
+  subtext:
+    - key: ctaHeading
+  icon:
+    - location_on
+value:
+  _type: location_details
+  facilityEyebrow:
+  hours: []
+  servicesEyebrow:
+  servicesNote:
+  ctaEyebrow:
+  ctaHeading:
+  ctaBody:
+_inputs:
+  facilityEyebrow:
+    type: text
+    label: Address card label
+  hours:
+    type: array
+    label: Address card lines
+  hours[*]:
+    type: text
+    label: Line
+  servicesEyebrow:
+    type: text
+    label: Services card label
+    comment: The list shows the facility and managed services.
+  servicesNote:
+    type: text
+    label: Services card note
+  ctaEyebrow:
+    type: text
+    label: Quote card label
+  ctaHeading:
+    type: text
+    label: Quote card heading
+  ctaBody:
+    type: textarea
+    label: Quote card text

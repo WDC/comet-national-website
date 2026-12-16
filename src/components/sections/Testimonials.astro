@@ -1,37 +1,32 @@
 ---
-// Three real quotes carried over from the legacy sites (per PLAN.md §3 — keep verbatim).
-// Names lightly anonymized when initials only; replace with full attribution in Sanity.
+/**
+ * `testimonials` block — customer quotes picked by id from
+ * src/data/testimonials.json (all of them, in file order, when none are
+ * picked). Not placed on any page yet (audit Q4).
+ */
 import Caps from "@components/ui/Caps.astro";
-const quotes = [
-  {
-    body: "I’ve shipped freight all over the country with Comet for years. Their team handles partial flatbed loads cleaner and cheaper than any LTL carrier I’ve quoted. They actually answer the phone.",
-    author: "B. Waite",
-    role: "Operations Manager",
-    company: "Industrial supplier, Southeast",
-  },
-  {
-    body: "When a container showed up at the wrong port we had 36 hours to get the freight to the jobsite. Comet transloaded it the same afternoon and split it across two trucks. They saved a multi-million-dollar program.",
-    author: "L. Villalobos",
-    role: "Logistics Coordinator",
-    company: "Construction GC",
-  },
-  {
-    body: "Our broker dropped a distressed load on us at 9 p.m. Comet had a crew at the dock by midnight, restacked and rewrapped everything, and got it out by morning. That’s the kind of partner we needed.",
-    author: "R. Cabello",
-    role: "Plant Manager",
-    company: "Building materials manufacturer",
-  },
-];
+import quotes from "@/data/testimonials.json";
+
+interface Props {
+  eyebrow?: string | null;
+  heading?: string | null;
+  testimonials?: Array<string | null> | null;
+}
+const { eyebrow, heading, testimonials } = Astro.props;
+const ids = (testimonials ?? []).filter((id): id is string => !!id);
+const shown = ids.length
+  ? ids.map((id) => quotes.find((q) => q.id === id)).filter((q): q is (typeof quotes)[number] => !!q)
+  : quotes;
 ---
 <section class="testimonials section">
   <div class="container-content">
     <header class="testimonials__head">
-      <p class="eyebrow">07 · Customers</p>
-      <h2 class="testimonials__title display">In their words.</h2>
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      {heading && <h2 class="testimonials__title display">{heading}</h2>}
     </header>
 
     <ul class="testimonials__list">
-      {quotes.map((q, i) => (
+      {shown.map((q, i) => (
         <li class="testimonials__item reveal" data-reveal style={`--reveal-delay: ${i * 120}ms`}>
           <span class="testimonials__quote-mark" aria-hidden="true">“</span>
           <blockquote class="testimonials__body">

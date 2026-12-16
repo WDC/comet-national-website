@@ -17,18 +17,42 @@
 import { SITE } from "@lib/site";
 import { SERVICES } from "@lib/services";
 
+/**
+ * Numbers come from the `stat_band` block (src/content/pages). `source` says
+ * where the number comes from: the entered `value`, the years since the
+ * founding year (Site settings), or the number of services — so those two
+ * stay true without anyone editing them.
+ */
+export interface StatInput {
+  label?: string | null;
+  value?: number | null;
+  source?: "fixed" | "years_in_business" | "service_count" | null;
+  format?: "none" | "plus" | "k" | null;
+  suffix?: string | null;
+}
+interface Props {
+  stats?: StatInput[] | null;
+}
+
 interface Stat {
   label: string;
   value: number;
   format?: "plus" | "k";
   suffix?: string;
 }
-const stats: Stat[] = [
-  { label: "Years in business", value: new Date().getFullYear() - SITE.foundingYear, format: "plus" },
-  { label: "Lanes served", value: 48, suffix: " states + Canada" },
-  { label: "Freight modes", value: SERVICES.length, suffix: " under one roof" },
-  { label: "Atlanta dock", value: 1, suffix: " — every mode" },
-];
+function resolve(s: StatInput): Stat {
+  const value =
+    s.source === "years_in_business"
+      ? new Date().getFullYear() - SITE.foundingYear
+      : s.source === "service_count"
+        ? SERVICES.length
+        : (s.value ?? 0);
+  const format = s.format === "plus" || s.format === "k" ? s.format : undefined;
+  // The suffix sits a space after the number.
+  const suffix = s.suffix ? ` ${s.suffix}` : undefined;
+  return { label: s.label ?? "", value, format, suffix };
+}
+const stats: Stat[] = (Astro.props.stats ?? []).map(resolve);
 
 // Server-render the final formatted value (mirrors the client formatNumber in
 // the script below) so no-JS visitors and crawlers read the real number instead

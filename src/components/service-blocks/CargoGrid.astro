@@ -1,0 +1,52 @@
+---
+/** `cargo_grid` block: eyebrow, heading, optional paragraph and a grid of cargo names. */
+import { smallCapsAcronyms } from "@lib/typography";
+import SectionHead from "./SectionHead.astro";
+import type { ServiceLook } from "./look";
+
+interface Props {
+  eyebrow?: string | null;
+  heading?: string | null;
+  lede?: string | null;
+  items?: Array<string | null> | null;
+  look?: ServiceLook;
+}
+const { eyebrow, heading, lede, items, look } = Astro.props;
+const cargo = (items ?? []).filter((i): i is string => !!i);
+---
+<section data-reveal>
+  <SectionHead eyebrow={eyebrow} heading={heading} ledeHtml={lede ? smallCapsAcronyms(lede) : null} spaced look={look} />
+  {cargo.length > 0 && (
+    <ul class="cargo-grid reveal-stagger" data-reveal>
+      {cargo.map((item) => <li><span class="cargo-grid__tick">·</span>{item}</li>)}
+    </ul>
+  )}
+</section>
+
+<style>
+  /* Hover lift and tick pulse are global (motion.css). */
+  .cargo-grid {
+    list-style: none;
+    padding: 0;
+    margin: var(--s-6) 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--s-3);
+  }
+  .cargo-grid li {
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--c-line);
+    font-family: var(--ff-mono);
+    font-size: var(--t-small);
+    color: var(--c-ink);
+  }
+  .cargo-grid__tick {
+    color: var(--c-accent);
+    margin-right: var(--s-2);
+    font-weight: 700;
+  }
+
+  @media (max-width: 760px) {
+    .cargo-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>

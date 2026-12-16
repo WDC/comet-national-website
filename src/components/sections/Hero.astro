@@ -1,28 +1,43 @@
 ---
+/**
+ * `home_hero` block — the home page's opening section: headline (accent
+ * span), intro (accent closing line), Get a Quote + phone buttons, the
+ * network animation and the "what we do" ribbon.
+ */
 import Button from "@components/ui/Button.astro";
 import HeroNetwork from "@components/animations/HeroNetwork.astro";
 import { SITE } from "@lib/site";
+import { accentHtml } from "@lib/typography";
+
+interface Props {
+  eyebrow?: string | null;
+  title?: string | null;
+  lede?: string | null;
+  showPhone?: boolean | null;
+  specsLabel?: string | null;
+  specs?: Array<string | null> | null;
+}
+const { eyebrow, title, lede, showPhone, specsLabel, specs } = Astro.props;
+const titleHtml = accentHtml(title, "hero__accent");
+const ledeHtml = accentHtml(lede, "hero__lede-accent");
+const specItems = (specs ?? []).filter((s): s is string => !!s);
 ---
 <section class="hero" aria-labelledby="hero-headline">
   <div class="container-content hero__inner">
     <div class="hero__copy">
-      <p class="eyebrow hero__eyebrow reveal" data-reveal>Atlanta · since 1995</p>
-      <h1 id="hero-headline" class="hero__headline display reveal" data-reveal style="--reveal-delay: 80ms">
-        We ship <span class="hero__accent">anything</span> to anywhere.
-      </h1>
-      <p class="hero__lede reveal" data-reveal style="--reveal-delay: 200ms">
-        Flatbed <span class="sc">LTL</span>, dry van, reefer, full truckload, transloading, and warehousing —
-        managed by one team out of Atlanta. You make one call.
-        <span class="hero__lede-accent">We solve the whole problem.</span>
-      </p>
+      {eyebrow && <p class="eyebrow hero__eyebrow reveal" data-reveal>{eyebrow}</p>}
+      <h1 id="hero-headline" class="hero__headline display reveal" data-reveal style="--reveal-delay: 80ms" set:html={titleHtml} />
+      {ledeHtml && <p class="hero__lede reveal" data-reveal style="--reveal-delay: 200ms" set:html={ledeHtml} />}
       <div class="hero__actions reveal" data-reveal style="--reveal-delay: 320ms">
         <Button href="/get-a-quote" size="lg">Get a Quote</Button>
-        <Button href={`tel:${SITE.phoneE164}`} variant="ghost" size="lg">
-          <svg class="phone-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M3.654 1.328a.678.678 0 00-1.015-.063L1.605 2.3c-.483.484-.661 1.169-.45 1.77a17.6 17.6 0 004.168 6.608 17.6 17.6 0 006.608 4.168c.601.211 1.286.033 1.77-.45l1.034-1.034a.678.678 0 00-.063-1.015l-2.307-1.794a.678.678 0 00-.58-.122l-2.19.547a1.745 1.745 0 01-1.657-.459L5.482 8.157a1.745 1.745 0 01-.46-1.657l.548-2.19a.678.678 0 00-.122-.58L3.654 1.328z" fill="currentColor"/>
-          </svg>
-          <span>{SITE.phone}</span>
-        </Button>
+        {showPhone && (
+          <Button href={`tel:${SITE.phoneE164}`} variant="ghost" size="lg">
+            <svg class="phone-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3.654 1.328a.678.678 0 00-1.015-.063L1.605 2.3c-.483.484-.661 1.169-.45 1.77a17.6 17.6 0 004.168 6.608 17.6 17.6 0 006.608 4.168c.601.211 1.286.033 1.77-.45l1.034-1.034a.678.678 0 00-.063-1.015l-2.307-1.794a.678.678 0 00-.58-.122l-2.19.547a1.745 1.745 0 01-1.657-.459L5.482 8.157a1.745 1.745 0 01-.46-1.657l.548-2.19a.678.678 0 00-.122-.58L3.654 1.328z" fill="currentColor"/>
+            </svg>
+            <span>{SITE.phone}</span>
+          </Button>
+        )}
       </div>
     </div>
 
@@ -31,18 +46,16 @@ import { SITE } from "@lib/site";
     </div>
   </div>
 
-  <!-- Specs ribbon under hero -->
-  <div class="hero__specs container-content section-bar" data-reveal>
-    <span class="hero__specs-label mono">[ 01 · WHAT WE DO ]</span>
-    <ul class="hero__spec-list reveal-stagger" data-reveal>
-      <li>Partial / Volume LTL</li>
-      <li>Full Truckload</li>
-      <li>Flatbed &amp; Open Deck</li>
-      <li>Refrigerated</li>
-      <li>Transload &amp; Cross-Dock</li>
-      <li>Distressed Load Recovery</li>
-    </ul>
-  </div>
+  {(specsLabel || specItems.length > 0) && (
+    <div class="hero__specs container-content section-bar" data-reveal>
+      {specsLabel && <span class="hero__specs-label mono">{specsLabel}</span>}
+      {specItems.length > 0 && (
+        <ul class="hero__spec-list reveal-stagger" data-reveal>
+          {specItems.map((item) => <li>{item}</li>)}
+        </ul>
+      )}
+    </div>
+  )}
 </section>
 
 <style>
@@ -67,14 +80,16 @@ import { SITE } from "@lib/site";
     letter-spacing: var(--ls-tight);
     color: var(--c-ink);
   }
-  .hero__accent {
+  /* The accent spans arrive through set:html (from the CMS), outside this
+     component's scope, so their rules are :global — the class names are unique. */
+  :global(.hero__accent) {
     color: var(--c-accent-deep);
     font-style: italic;
     font-weight: 800;
     position: relative;
     display: inline-block;
   }
-  .hero__accent::after {
+  :global(.hero__accent)::after {
     content: "";
     position: absolute;
     left: 0; right: 0; bottom: 4px;
@@ -85,7 +100,7 @@ import { SITE } from "@lib/site";
     transform-origin: left;
     transition: transform 1100ms var(--ease-out) 700ms;
   }
-  .hero__headline.is-visible .hero__accent::after { transform: scaleX(1); }
+  .hero__headline.is-visible :global(.hero__accent)::after { transform: scaleX(1); }
   .hero__lede {
     margin-top: var(--s-6);
     font-size: var(--t-lede);
@@ -93,7 +108,7 @@ import { SITE } from "@lib/site";
     color: var(--c-ink-muted);
     max-width: 44ch;
   }
-  .hero__lede-accent {
+  :global(.hero__lede-accent) {
     color: var(--c-ink);
     font-weight: 600;
   }

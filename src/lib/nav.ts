@@ -5,7 +5,9 @@
  * the mobile drawer, so every viewport gets the same two-dimensional nav.
  *
  * Derived from the same data that powers the pages themselves
- * (src/lib/services.ts), so the nav can never drift from the site.
+ * (src/lib/services.ts), so the nav can never drift from the site. Labels and
+ * CTA copy live in `src/data/navigation.json` (editable in CloudCannon); ids,
+ * section hrefs and the generated service/industry groups stay here.
  */
 
 import {
@@ -15,6 +17,7 @@ import {
   type ServiceCategory,
 } from "@lib/services";
 import { SITE } from "@lib/site";
+import navData from "@/data/navigation.json";
 
 export interface NavSubItem {
   title: string;
@@ -62,12 +65,14 @@ export function isNavSection(item: NavItem): item is NavSection {
 
 const serviceCategories: ServiceCategory[] = ["trailer", "facility", "managed"];
 
+const { services, industries, company, blog } = navData;
+
 export const NAV_ITEMS: NavItem[] = [
   {
     id: "services",
-    label: "Services",
+    label: services.label,
     href: "/services",
-    overviewLabel: "All services",
+    overviewLabel: services.overviewLabel,
     groups: serviceCategories.map((c) => ({
       label: SERVICE_CATEGORY_LABEL[c],
       items: SERVICES_BY_CATEGORY[c].map((s) => ({
@@ -76,21 +81,16 @@ export const NAV_ITEMS: NavItem[] = [
         blurb: s.blurb,
       })),
     })),
-    cta: {
-      eyebrow: "Need a partner?",
-      line: "One call, every mode. We solve the whole problem.",
-      label: "Get a Quote",
-      href: "/get-a-quote",
-    },
+    cta: { ...services.cta },
   },
   {
     id: "industries",
-    label: "Industries",
+    label: industries.label,
     href: "/industries",
-    overviewLabel: "All industries",
+    overviewLabel: industries.overviewLabel,
     groups: [
       {
-        label: "Who we ship for",
+        label: industries.groupLabel,
         items: INDUSTRIES.map((i) => ({
           title: i.title,
           href: `/industries/${i.slug}`,
@@ -99,54 +99,33 @@ export const NAV_ITEMS: NavItem[] = [
       },
     ],
     cta: {
-      eyebrow: "Don't see yours?",
-      line: `${SITE.tagline} Tell us the freight and we'll build the lane.`,
-      label: "Get a Quote",
-      href: "/get-a-quote",
+      ...industries.cta,
+      // The tagline leads the line, so it tracks site.json.
+      line: `${SITE.tagline} ${industries.cta.line}`,
     },
   },
   {
     id: "company",
-    label: "Company",
-    href: "/why-comet",
-    overviewLabel: "Why Comet",
+    label: company.label,
+    href: company.href,
+    overviewLabel: company.overviewLabel,
     groups: [
       {
-        label: "Comet National",
-        items: [
-          {
-            title: "Why Comet",
-            href: "/why-comet",
-            blurb: "One team, every mode out of Atlanta since 1995 — our mission and values.",
-          },
-          {
-            title: "Atlanta Facility",
-            href: "/locations/atlanta",
-            blurb: "Our Lilburn dock and warehouse on the metro-Atlanta I-85 corridor.",
-          },
-          {
-            title: "Carriers",
-            href: "/carriers",
-            blurb: "Haul for Comet — steady lanes, fair rates, dispatchers who answer.",
-          },
-          {
-            title: "Contact",
-            href: "/contact",
-            blurb: "Reach sales and dispatch by phone, email, or the quote form.",
-          },
-        ],
+        label: company.groupLabel,
+        items: company.links.map((l) => ({ title: l.title, href: l.href, blurb: l.blurb })),
       },
     ],
     cta: {
-      eyebrow: "Talk to a person",
-      line: "A dispatcher answers the phone — no phone tree, no ticket queue.",
+      eyebrow: company.cta.eyebrow,
+      line: company.cta.line,
+      // The button is the phone number — one source of truth in site.json.
       label: SITE.phone,
       href: `tel:${SITE.phoneE164}`,
     },
   },
   {
     id: "blog",
-    label: "Blog",
+    label: blog.label,
     href: "/blog",
   },
 ];

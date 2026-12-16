@@ -1,0 +1,40 @@
+label: Cargo list
+icon: inventory_2
+description: Eyebrow, heading, an optional paragraph and a grid of short cargo names.
+picker_preview:
+  text:
+    - Cargo list
+  icon:
+    - inventory_2
+preview:
+  text:
+    - key: heading
+    - Cargo list
+  subtext:
+    - key: eyebrow
+  icon:
+    - inventory_2
+value:
+  _type: cargo_grid
+  eyebrow:
+  heading:
+  lede:
+  items: []
+_inputs:
+  eyebrow:
+    type: text
+    label: Eyebrow
+  heading:
+    type: text
+    label: Heading
+    options:
+      required: true
+  lede:
+    type: textarea
+    label: Paragraph
+  items:
+    type: array
+    label: Cargo
+  items[*]:
+    type: text
+    label: Cargo

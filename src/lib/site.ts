@@ -1,38 +1,55 @@
 /**
  * Site-wide config singleton.
  * Authoritative NAP, brand strings, and shared values.
- * Phase 1 lives in code; Phase 2+ this becomes a Sanity `settings` document
- * and this file re-exports the typed query result.
+ *
+ * Everything but `url` lives in `src/data/site.json` so editors can change it
+ * in CloudCannon; this module stays the one import surface (`SITE`). `url` is
+ * the canonical host and stays in code — `astro.config.mjs`, `scripts/*` and
+ * `vercel.json` mirror it.
+ *
+ * Relative JSON import (not `@/`): `scripts/*` import this module under tsx.
  */
+import siteData from "../data/site.json";
 
-export const SITE = {
+type CountryCode = "US" | "CA";
+type Weekday = "Mo" | "Tu" | "We" | "Th" | "Fr" | "Sa" | "Su";
+
+export interface SiteConfig {
+  readonly url: string;
+  readonly name: string;
+  readonly legalName: string;
+  readonly tagline: string;
+  readonly subline: string;
+  readonly trustLine: string;
+  readonly foundingYear: number;
+  readonly phone: string;
+  readonly phoneE164: string;
+  readonly email: string;
+  readonly address: {
+    readonly street: string;
+    readonly locality: string;
+    readonly region: string;
+    readonly postal: string;
+    readonly country: string;
+  };
+  readonly areaServed: readonly CountryCode[];
+  readonly hours: { readonly open: string; readonly close: string; readonly days: readonly Weekday[] };
+  readonly socials: readonly { readonly platform: string; readonly url: string }[];
+  readonly defaultOgImage: string;
+}
+
+// The JSON widens literals (country codes, weekdays) to string; the CloudCannon
+// inputs constrain those to select values, so the cast restores the narrow type.
+export const SITE: SiteConfig = {
   url: "https://www.cometnational.com",
-  name: "Comet National",
-  legalName: "Comet National Shipping Company",
-  tagline: "We ship anything to anywhere.",
-  subline:
-    "Flatbed LTL, dry van, reefer, full truckload, transloading, and warehousing — managed by one team out of Atlanta since 1995. You make one call. We solve the whole problem.",
-  trustLine: "One Atlanta team. Every mode since 1995.",
-  foundingYear: 1995,
-  phone: "(800) 831-5376",
-  phoneE164: "+18008315376",
-  email: "sales@cometnational.com",
-  address: {
-    street: "4138 Arcadia Industrial Circle",
-    locality: "Lilburn",
-    region: "GA",
-    postal: "30047",
-    country: "US",
-  },
-  areaServed: ["US", "CA"] as const,
-  hours: { open: "08:00", close: "17:00", days: ["Mo", "Tu", "We", "Th", "Fr"] },
-  socials: [
-    {
-      platform: "LinkedIn",
-      url: "https://www.linkedin.com/company/comet-national-shipping-corporation",
-    },
-  ],
-  defaultOgImage: "/og-default.jpg",
-} as const;
+  ...(siteData as Omit<SiteConfig, "url">),
+};
 
-export type SiteConfig = typeof SITE;
+/**
+ * Fill `{phone}` and `{email}` in an editor-written string (page search
+ * descriptions) with the Site settings values, so a page never holds its own
+ * copy of the number. Unknown `{tokens}` are left as written.
+ */
+export function fillSiteTokens(text: string): string {
+  return text.replace(/\{(phone|email)\}/g, (_, key: "phone" | "email") => SITE[key]);
+}

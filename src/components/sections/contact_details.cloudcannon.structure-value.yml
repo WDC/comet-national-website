@@ -1,0 +1,50 @@
+label: Contact cards
+icon: call
+description: Phone, email and address cards. The numbers and address come from Site settings.
+picker_preview:
+  text:
+    - Contact cards
+  icon:
+    - call
+preview:
+  text:
+    - Contact cards
+  subtext:
+    - key: ctaHeading
+  icon:
+    - call
+value:
+  _type: contact_details
+  callEyebrow:
+  callNote:
+  emailEyebrow:
+  emailNote:
+  facilityEyebrow:
+  facilityNote:
+  ctaEyebrow:
+  ctaHeading:
+_inputs:
+  callEyebrow:
+    type: text
+    label: Phone card label
+  callNote:
+    type: text
+    label: Phone card note
+  emailEyebrow:
+    type: text
+    label: Email card label
+  emailNote:
+    type: text
+    label: Email card note
+  facilityEyebrow:
+    type: text
+    label: Address card label
+  facilityNote:
+    type: text
+    label: Address card note
+  ctaEyebrow:
+    type: text
+    label: Quote card label
+  ctaHeading:
+    type: text
+    label: Quote card heading

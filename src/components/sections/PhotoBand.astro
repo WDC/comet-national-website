@@ -6,17 +6,18 @@
  * and captioned in the operator voice.
  */
 import { Image } from "astro:assets";
-import { PHOTOS, type PhotoKey } from "@lib/photos";
+import { getPhoto, type PhotoKey } from "@lib/photos";
 
+/** `photo_band` block. */
 interface Props {
   photo: PhotoKey;
-  eyebrow?: string;
+  eyebrow?: string | null;
   caption: string;
   /** Loads eagerly when the band sits near the top of the page. */
-  priority?: boolean;
+  priority?: boolean | null;
 }
-const { photo, eyebrow, caption, priority = false } = Astro.props;
-const p = PHOTOS[photo];
+const { photo, eyebrow, caption, priority } = Astro.props;
+const p = getPhoto(photo);
 ---
 <figure class="photo-band" data-reveal>
   <Image

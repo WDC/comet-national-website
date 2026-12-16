@@ -1,0 +1,5 @@
+/* Styles editors can apply in rich-text headings. Rendered on the site by the
+   component that outputs the field; keep the class names in step with it. */
+span.accent {
+  color: #8a6a1f;
+}

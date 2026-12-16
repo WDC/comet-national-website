@@ -1,0 +1,74 @@
+label: Price comparison
+icon: compare_arrows
+description: Two price tables side by side, with an explainer and notes.
+picker_preview:
+  text:
+    - Price comparison
+  icon:
+    - compare_arrows
+preview:
+  text:
+    - key: heading
+    - Price comparison
+  subtext:
+    - key: eyebrow
+  icon:
+    - compare_arrows
+value:
+  _type: cost_compare
+  eyebrow:
+  heading:
+  lede:
+  illustrativeNote:
+  standard:
+    title:
+    titleNote:
+    rows: []
+    totalLabel:
+    totalValue:
+  ours:
+    title:
+    titleNote:
+    rows: []
+    totalLabel:
+    totalValue:
+  footnote:
+_inputs:
+  eyebrow:
+    type: text
+    label: Eyebrow
+  heading:
+    type: text
+    label: Heading
+    options:
+      required: true
+  lede:
+    type: markdown
+    label: Explainer
+    options:
+      bold: true
+      italic: true
+      link: true
+      undo: true
+      redo: true
+      removeformat: true
+  illustrativeNote:
+    type: text
+    label: Small print above the tables
+  standard:
+    type: object
+    label: Left table
+    options:
+      structures: _structures.price_tables
+      preview:
+        icon: table_chart
+  ours:
+    type: object
+    label: Right table (highlighted)
+    options:
+      structures: _structures.price_tables
+      preview:
+        icon: table_chart
+  footnote:
+    type: text
+    label: Note under the tables

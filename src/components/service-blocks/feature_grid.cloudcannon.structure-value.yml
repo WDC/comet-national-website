@@ -1,0 +1,39 @@
+label: Titled grid
+icon: grid_view
+description: Eyebrow, heading, an optional paragraph and a grid of short titled items.
+picker_preview:
+  text:
+    - Titled grid
+  icon:
+    - grid_view
+preview:
+  text:
+    - key: heading
+    - Titled grid
+  subtext:
+    - key: eyebrow
+  icon:
+    - grid_view
+value:
+  _type: feature_grid
+  eyebrow:
+  heading:
+  lede:
+  items: []
+_inputs:
+  eyebrow:
+    type: text
+    label: Eyebrow
+  heading:
+    type: text
+    label: Heading
+    options:
+      required: true
+  lede:
+    type: textarea
+    label: Paragraph
+  items:
+    type: array
+    label: Items
+    options:
+      structures: _structures.title_body_items

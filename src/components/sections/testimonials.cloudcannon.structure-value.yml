@@ -1,0 +1,42 @@
+label: Testimonials
+icon: format_quote
+description: Customer quotes picked from the Testimonials data file.
+picker_preview:
+  text:
+    - Testimonials
+  icon:
+    - format_quote
+preview:
+  text:
+    - key: heading
+    - Testimonials
+  subtext:
+    - key: eyebrow
+  icon:
+    - format_quote
+value:
+  _type: testimonials
+  eyebrow:
+  heading:
+  testimonials: []
+_inputs:
+  eyebrow:
+    type: text
+    label: Eyebrow
+  heading:
+    type: text
+    label: Heading
+  testimonials:
+    type: multiselect
+    label: Quotes to show
+    comment: Add quotes in the Testimonials data file first.
+    options:
+      values: data.testimonials
+      value_key: id
+      preview:
+        text:
+          - key: author
+        subtext:
+          - key: company
+        icon:
+          - format_quote

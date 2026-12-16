@@ -1,0 +1,54 @@
+---
+/** `service_text` block: eyebrow, heading, paragraph and an optional bullet list. */
+import { smallCapsAcronyms } from "@lib/typography";
+import SectionHead from "./SectionHead.astro";
+import type { ServiceLook } from "./look";
+
+interface Props {
+  eyebrow?: string | null;
+  heading?: string | null;
+  lede?: string | null;
+  bullets?: Array<string | null> | null;
+  look?: ServiceLook;
+}
+const { eyebrow, heading, lede, bullets, look } = Astro.props;
+const items = (bullets ?? []).filter((b): b is string => !!b);
+// "numbered" uses the global .svc-bullets manifest (flourish.css counters,
+// motion.css hover); "plain" is the same left-rule list without numbers.
+const listClass = look?.bullets === "plain" ? "svc-list" : "svc-bullets";
+---
+<section data-reveal>
+  <SectionHead eyebrow={eyebrow} heading={heading} ledeHtml={lede ? smallCapsAcronyms(lede) : null} look={look} />
+  {items.length > 0 && (
+    <ul class={`${listClass} reveal-stagger`} data-reveal>
+      {items.map((item) => <li>{item}</li>)}
+    </ul>
+  )}
+</section>
+
+<style>
+  .svc-bullets,
+  .svc-list {
+    list-style: none;
+    padding: 0;
+    margin: var(--s-6) 0 0;
+    display: grid;
+    gap: var(--s-3);
+  }
+  .svc-bullets li,
+  .svc-list li {
+    padding: var(--s-3) var(--s-4);
+    border-left: 2px solid var(--c-accent);
+    font-family: var(--ff-mono);
+    font-size: var(--t-small);
+    background: var(--c-bg-elevated);
+  }
+  .svc-list li {
+    transition: padding-left var(--d-fast) var(--ease-out), border-left-width var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out);
+  }
+  .svc-list li:hover {
+    padding-left: calc(var(--s-4) + 4px);
+    border-left-width: 4px;
+    background: var(--c-bg);
+  }
+</style>

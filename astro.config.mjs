@@ -13,6 +13,11 @@ import { blogLastmod } from "./src/lib/sitemap-lastmod";
 // (astro.config can't import the TS singleton at config-load time).
 const SITE = "https://www.cometnational.com";
 
+// Set only in CloudCannon's site settings. Its static preview has no Vercel
+// edge, so /_vercel/image URLs and the analytics script would 404 there; the
+// editor build optimizes images with sharp at build time instead.
+const EDITOR_BUILD = process.env.PUBLIC_EDITOR_BUILD === "true";
+
 export default defineConfig({
   site: SITE,
   output: "server",
@@ -48,8 +53,8 @@ export default defineConfig({
     plugins: [tailwindcss()],
   },
   adapter: vercel({
-    imageService: true,
-    webAnalytics: { enabled: true },
+    imageService: !EDITOR_BUILD,
+    webAnalytics: { enabled: !EDITOR_BUILD },
     devImageService: "sharp",
   }),
   image: {

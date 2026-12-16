@@ -1,0 +1,47 @@
+label: Story with stats
+icon: history_edu
+description: Heading and story text beside a column of large stats.
+picker_preview:
+  text:
+    - Story with stats
+  icon:
+    - history_edu
+preview:
+  text:
+    - key: heading
+    - Story with stats
+  subtext:
+    - key: eyebrow
+  icon:
+    - history_edu
+value:
+  _type: origin_story
+  eyebrow:
+  heading:
+  body:
+  stats: []
+_inputs:
+  eyebrow:
+    type: text
+    label: Eyebrow
+  heading:
+    type: textarea
+    label: Heading
+    comment: Press Enter to break the heading onto a new line.
+    options:
+      required: true
+  body:
+    type: markdown
+    label: Story
+    options:
+      bold: true
+      italic: true
+      link: true
+      undo: true
+      redo: true
+      removeformat: true
+  stats:
+    type: array
+    label: Stats
+    options:
+      structures: _structures.facts

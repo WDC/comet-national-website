@@ -1,0 +1,70 @@
+---
+/**
+ * `checklist_panel` block — a dark panel: eyebrow, heading, a line with the
+ * site email address (Site settings) between two pieces of text, and a
+ * checklist. Inside the page hero when it follows it (`inset`), otherwise a
+ * section of its own.
+ */
+import { SITE } from "@lib/site";
+import { escapeHtml, smallCapsAcronyms } from "@lib/typography";
+import { mailHref, type PageLook } from "./looks";
+import Wrap from "./Wrap.astro";
+
+interface Props {
+  eyebrow?: string | null;
+  heading?: string | null;
+  textBeforeEmail?: string | null;
+  textAfterEmail?: string | null;
+  items?: Array<string | null> | null;
+  inset?: boolean;
+  look?: PageLook;
+}
+const { eyebrow, heading, textBeforeEmail, textAfterEmail, items, inset, look } = Astro.props;
+const list = (items ?? []).filter((i): i is string => !!i);
+const emailLine = !!(textBeforeEmail || textAfterEmail);
+---
+<Wrap when={!inset} as="section" class="section" reveal>
+  <Wrap when={!inset} class="container-content">
+    <div class="car__setup frame-ticks reveal-stagger on-dark" data-reveal>
+      <div class="car__setup-copy">
+        {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+        {heading && <h2 class="car__setup-title display" set:html={smallCapsAcronyms(heading)} />}
+        {emailLine && (
+          <p class="car__setup-body">
+            {textBeforeEmail && <Fragment set:html={escapeHtml(textBeforeEmail) + " "} />}<a href={mailHref(SITE.email, look)}>{SITE.email}</a>{textAfterEmail && <Fragment set:html={" " + escapeHtml(textAfterEmail)} />}
+          </p>
+        )}
+      </div>
+      {list.length > 0 && (
+        <ul class="car__reqs">
+          {list.map((req) => <li>{req}</li>)}
+        </ul>
+      )}
+    </div>
+  </Wrap>
+</Wrap>
+
+<style>
+  .car__setup {
+    margin-top: var(--s-12);
+    display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-10);
+    padding: var(--s-10); background: var(--c-pine-deep); color: var(--c-bg);
+    align-items: center;
+  }
+  .car__setup .eyebrow { color: var(--c-accent); }
+  .car__setup-title { font-size: var(--t-h2); line-height: 1.05; color: var(--c-bg); margin-top: var(--s-3); max-width: 16ch; }
+  .car__setup-body { margin-top: var(--s-4); color: rgba(247, 246, 238, 0.72); line-height: var(--lh-relaxed); }
+  .car__setup-body a { color: var(--c-accent); border-bottom: 1px solid currentColor; }
+  .car__reqs { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
+  .car__reqs li {
+    padding-left: var(--s-5); position: relative;
+    color: rgba(247, 246, 238, 0.85); line-height: var(--lh-snug);
+  }
+  .car__reqs li::before {
+    content: ""; position: absolute; left: 0; top: 0.55em;
+    width: 6px; height: 6px; background: var(--c-accent); border-radius: 1px;
+  }
+  @media (max-width: 880px) {
+    .car__setup { grid-template-columns: 1fr; gap: var(--s-6); }
+  }
+</style>

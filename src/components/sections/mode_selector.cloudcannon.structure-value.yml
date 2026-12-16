@@ -1,0 +1,33 @@
+label: Service grid
+icon: local_shipping
+description: A card for every service, in the order set on the Services collection.
+picker_preview:
+  text:
+    - Service grid
+  icon:
+    - local_shipping
+preview:
+  text:
+    - key: heading
+    - Service grid
+  subtext:
+    - key: eyebrow
+  icon:
+    - local_shipping
+value:
+  _type: mode_selector
+  eyebrow:
+  heading:
+  sub:
+_inputs:
+  eyebrow:
+    type: text
+    label: Eyebrow
+  heading:
+    type: text
+    label: Heading
+    options:
+      required: true
+  sub:
+    type: textarea
+    label: Intro

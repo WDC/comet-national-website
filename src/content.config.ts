@@ -39,4 +39,318 @@ const posts = defineCollection({
     }),
 });
 
-export const collections = { posts };
+/**
+ * Service pages — one file per service, front matter only (no body). The
+ * filename is the URL slug (/services/<slug>); the per-slug route files in
+ * src/pages/services/ read their entry, and src/lib/services.ts builds the
+ * SERVICES singleton (menu, OG cards, listings) from the same files.
+ *
+ * Optional fields are `.nullish()`: CloudCannon writes a cleared input as a
+ * bare key, which parses to null.
+ */
+const text = z.string().nullish();
+
+const serviceBlock = z.discriminatedUnion("_type", [
+  z.object({
+    _type: z.literal("service_text"),
+    eyebrow: text,
+    heading: z.string(),
+    lede: text,
+    bullets: z.array(z.string()).nullish(),
+  }),
+  z.object({
+    _type: z.literal("cargo_grid"),
+    eyebrow: text,
+    heading: z.string(),
+    lede: text,
+    items: z.array(z.string()).nullish(),
+  }),
+  z.object({
+    _type: z.literal("feature_grid"),
+    eyebrow: text,
+    heading: z.string(),
+    lede: text,
+    items: z.array(z.object({ title: text, body: text })).nullish(),
+  }),
+  z.object({
+    _type: z.literal("cost_compare"),
+    eyebrow: text,
+    heading: z.string(),
+    /** Inline Markdown (bold, italic, links). */
+    lede: text,
+    illustrativeNote: text,
+    standard: priceTable(),
+    ours: priceTable(),
+    footnote: text,
+  }),
+]);
+
+function priceTable() {
+  return z
+    .object({
+      title: text,
+      titleNote: text,
+      rows: z.array(z.object({ label: text, value: text })).nullish(),
+      totalLabel: text,
+      totalValue: text,
+    })
+    .nullish();
+}
+
+const services = defineCollection({
+  loader: glob({ pattern: "*.md", base: "./src/content/services" }),
+  schema: z.object({
+    title: z.string(),
+    /** Position in menus and listings (SERVICES order). */
+    order: z.number(),
+    category: z.enum(["trailer", "facility", "managed"]),
+    blurb: z.string(),
+    equityLine: text,
+    /** `serviceType` for the Service JSON-LD. */
+    schemaServiceType: z.string(),
+    /** Full <title>; falls back to "<title> | Comet National". */
+    pageTitle: text,
+    description: z.string(),
+    /** Hero-art component name from src/components/animations/ (developer-owned). */
+    animation: text,
+    relatedSlugs: z.array(z.string()).nullish(),
+    faqs: z.array(z.object({ q: z.string(), a: z.string() })).nullish(),
+    content_blocks: z.array(serviceBlock).nullish(),
+  }),
+});
+
+/**
+ * Industry pages — one file per industry, front matter only. Same shape rules
+ * as services: the filename is the URL slug (/industries/<slug>), the per-slug
+ * route files read their entry, and src/lib/services.ts builds the INDUSTRIES
+ * singleton (menu, home band, hub, OG cards) from the same files.
+ */
+const sectionIntro = z
+  .object({ eyebrow: text, heading: text, lede: text })
+  .nullish();
+
+const industries = defineCollection({
+  loader: glob({ pattern: "*.md", base: "./src/content/industries" }),
+  schema: z.object({
+    title: z.string(),
+    /** Position in menus and listings (INDUSTRIES order). */
+    order: z.number(),
+    blurb: z.string(),
+    serviceSlugs: z.array(z.string()),
+    equityLine: text,
+    heroLede: text,
+    buyer: text,
+    cargoExamples: z.array(z.string()).nullish(),
+    challenges: z.array(z.object({ challenge: z.string(), answer: z.string() })).nullish(),
+    challengesSection: sectionIntro,
+    cargoSection: sectionIntro,
+    /** `lede` is also INDUSTRIES' `whyComet`. */
+    whySection: sectionIntro,
+    /** Hero-art component name from src/components/animations/ (developer-owned). */
+    animation: text,
+    /** Full <title>; falls back to "<title> Freight | Comet National". */
+    pageTitle: text,
+    description: z.string(),
+  }),
+});
+
+/**
+ * Pages — every page that isn't a service, industry or blog post
+ * (src/content/pages/<path>.md; `index` is the home page). Two shapes:
+ *
+ *   page_builder — `_schema: page_builder`, front matter only: title,
+ *                  description and `content_blocks`, rendered in order by
+ *                  src/components/sections/PageBlocks.astro.
+ *   default      — a text page: title, description, eyebrow, notice,
+ *                  showContact and a Markdown body (privacy, terms).
+ *
+ * Pages with their own route file (src/pages/<path>.astro) read their entry;
+ * every other entry is served by src/pages/[...slug].astro.
+ */
+const fact = z.object({ value: text, label: text });
+
+const pageBlock = z.discriminatedUnion("_type", [
+  z.object({
+    _type: z.literal("home_hero"),
+    eyebrow: text,
+    /** Rich text: accent spans and line breaks. */
+    title: z.string(),
+    lede: text,
+    showPhone: z.boolean().nullish(),
+    specsLabel: text,
+    specs: z.array(z.string()).nullish(),
+  }),
+  z.object({
+    _type: z.literal("photo_band"),
+    photo: z.string(),
+    eyebrow: text,
+    caption: z.string(),
+    priority: z.boolean().nullish(),
+  }),
+  z.object({ _type: z.literal("trust_strip"), clients: z.array(z.string()).nullish() }),
+  z.object({ _type: z.literal("mode_selector"), eyebrow: text, heading: z.string(), sub: text }),
+  z.object({
+    _type: z.literal("comet_difference"),
+    eyebrow: text,
+    heading: z.string(),
+    cards: z
+      .array(z.object({ eyebrow: text, title: text, body: text, linkLabel: text, linkHref: text }))
+      .nullish(),
+  }),
+  z.object({ _type: z.literal("industries_band"), eyebrow: text, heading: z.string(), sub: text }),
+  z.object({ _type: z.literal("how_it_works"), eyebrow: text, heading: z.string(), sub: text }),
+  z.object({
+    _type: z.literal("coverage_map"),
+    eyebrow: text,
+    heading: z.string(),
+    lede: text,
+    stats: z.array(fact).nullish(),
+  }),
+  z.object({
+    _type: z.literal("stat_band"),
+    eyebrow: text,
+    stats: z
+      .array(
+        z.object({
+          label: text,
+          value: z.number().nullish(),
+          source: z.enum(["fixed", "years_in_business", "service_count"]).nullish(),
+          format: z.enum(["none", "plus", "k"]).nullish(),
+          suffix: text,
+        }),
+      )
+      .nullish(),
+  }),
+  z.object({
+    _type: z.literal("quote_cta"),
+    variant: z.enum(["dark", "light", "compact"]).nullish(),
+    eyebrow: text,
+    heading: z.string(),
+    body: text,
+    showPhone: z.boolean().nullish(),
+  }),
+  z.object({
+    _type: z.literal("testimonials"),
+    eyebrow: text,
+    heading: text,
+    testimonials: z.array(z.string()).nullish(),
+  }),
+  z.object({
+    _type: z.literal("page_hero"),
+    eyebrow: text,
+    title: z.string(),
+    lede: text,
+    photo: text,
+    tone: z.enum(["light", "dark"]).nullish(),
+    watermark: text,
+    actions: z.enum(["none", "quote_phone", "call_email"]).nullish(),
+    visual: z.enum(["none", "answer_relay"]).nullish(),
+    ticker: z.boolean().nullish(),
+    breadcrumbs: z.boolean().nullish(),
+    postCount: z.boolean().nullish(),
+    facts: z.array(fact).nullish(),
+  }),
+  z.object({
+    _type: z.literal("origin_story"),
+    eyebrow: text,
+    heading: z.string(),
+    /** Markdown. */
+    body: text,
+    stats: z.array(fact).nullish(),
+  }),
+  z.object({
+    _type: z.literal("mission_vision"),
+    eyebrow: text,
+    heading: z.string(),
+    items: z
+      .array(z.object({ label: text, statement: text, subtext: text, accent: z.boolean().nullish() }))
+      .nullish(),
+  }),
+  z.object({
+    _type: z.literal("numbered_cards"),
+    variant: z.enum(["grid", "list"]).nullish(),
+    eyebrow: text,
+    heading: text,
+    items: z.array(z.object({ title: text, body: text })).nullish(),
+  }),
+  z.object({
+    _type: z.literal("checklist_panel"),
+    eyebrow: text,
+    heading: z.string(),
+    textBeforeEmail: text,
+    textAfterEmail: text,
+    items: z.array(z.string()).nullish(),
+  }),
+  z.object({
+    _type: z.literal("contact_details"),
+    callEyebrow: text,
+    callNote: text,
+    emailEyebrow: text,
+    emailNote: text,
+    facilityEyebrow: text,
+    facilityNote: text,
+    ctaEyebrow: text,
+    ctaHeading: text,
+  }),
+  z.object({
+    _type: z.literal("quote_form"),
+    phoneEyebrow: text,
+    hours: z.array(z.string()).nullish(),
+    bulletsEyebrow: text,
+    bullets: z.array(z.string()).nullish(),
+  }),
+  z.object({
+    _type: z.literal("location_details"),
+    facilityEyebrow: text,
+    hours: z.array(z.string()).nullish(),
+    servicesEyebrow: text,
+    servicesNote: text,
+    ctaEyebrow: text,
+    ctaHeading: text,
+    ctaBody: text,
+  }),
+  z.object({
+    _type: z.literal("service_listing"),
+    trailerHeading: text,
+    facilityHeading: text,
+    managedHeading: text,
+  }),
+  z.object({ _type: z.literal("industry_listing") }),
+  z.object({ _type: z.literal("post_list"), emptyMessage: text }),
+  z.object({
+    _type: z.literal("rich_text"),
+    eyebrow: text,
+    heading: text,
+    /** Markdown. */
+    body: text,
+  }),
+]);
+
+export type PageBlock = z.infer<typeof pageBlock>;
+
+const pageBuilderSchema = z.object({
+  _schema: z.literal("page_builder"),
+  title: z.string(),
+  description: z.string(),
+  content_blocks: z.array(pageBlock),
+});
+
+const defaultPageSchema = z.object({
+  /** Absent (CloudCannon's default schema). Rejecting page_builder here keeps a
+   *  page-builder file with a bad block from silently parsing as a text page. */
+  _schema: z.literal("default").optional(),
+  title: z.string(),
+  description: z.string(),
+  eyebrow: text,
+  notice: text,
+  showContact: z.boolean().nullish(),
+});
+
+const pages = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/pages" }),
+  // Page builder first: its `_schema` and `content_blocks` are required, so a
+  // text page never matches it.
+  schema: z.union([pageBuilderSchema, defaultPageSchema]),
+});
+
+export const collections = { posts, services, industries, pages };
