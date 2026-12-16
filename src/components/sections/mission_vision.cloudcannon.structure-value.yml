@@ -1,0 +1,35 @@
+label: Statements
+icon: format_quote
+description: A dark section of quoted statements, such as mission and vision.
+picker_preview:
+  text:
+    - Statements
+  icon:
+    - format_quote
+preview:
+  text:
+    - key: heading
+    - Statements
+  subtext:
+    - key: eyebrow
+  icon:
+    - format_quote
+value:
+  _type: mission_vision
+  eyebrow:
+  heading:
+  items: []
+_inputs:
+  eyebrow:
+    type: text
+    label: Eyebrow
+  heading:
+    type: text
+    label: Heading
+    options:
+      required: true
+  items:
+    type: array
+    label: Statements
+    options:
+      structures: _structures.statements

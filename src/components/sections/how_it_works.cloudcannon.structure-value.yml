@@ -1,0 +1,41 @@
+label: How it works
+icon: route
+description: The three-step process animation. The steps come from the Process data file.
+picker_preview:
+  text:
+    - How it works
+  icon:
+    - route
+preview:
+  text:
+    - key: heading
+    - How it works
+  subtext:
+    - key: eyebrow
+  icon:
+    - route
+value:
+  _type: how_it_works
+  eyebrow:
+  heading:
+  sub:
+_inputs:
+  eyebrow:
+    type: text
+    label: Eyebrow
+  heading:
+    type: html
+    label: Heading
+    comment: Use the Accent style to colour the closing words.
+    options:
+      required: true
+      styles: .cloudcannon/styles/editor.css
+      bold: false
+      italic: false
+      link: false
+      undo: true
+      redo: true
+      removeformat: true
+  sub:
+    type: textarea
+    label: Intro

@@ -1,0 +1,39 @@
+label: Coverage map
+icon: map
+description: The animated coverage map with a heading, intro and short stats.
+picker_preview:
+  text:
+    - Coverage map
+  icon:
+    - map
+preview:
+  text:
+    - key: heading
+    - Coverage map
+  subtext:
+    - key: eyebrow
+  icon:
+    - map
+value:
+  _type: coverage_map
+  eyebrow:
+  heading:
+  lede:
+  stats: []
+_inputs:
+  eyebrow:
+    type: text
+    label: Eyebrow
+  heading:
+    type: text
+    label: Heading
+    options:
+      required: true
+  lede:
+    type: textarea
+    label: Intro
+  stats:
+    type: array
+    label: Stats
+    options:
+      structures: _structures.facts

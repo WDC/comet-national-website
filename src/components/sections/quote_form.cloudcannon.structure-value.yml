@@ -1,0 +1,40 @@
+label: Quote form
+icon: request_quote
+description: The quote request form with a phone panel and a list of what customers get back. The form fields are fixed.
+picker_preview:
+  text:
+    - Quote form
+  icon:
+    - request_quote
+preview:
+  text:
+    - Quote form
+  subtext:
+    - key: bulletsEyebrow
+  icon:
+    - request_quote
+value:
+  _type: quote_form
+  phoneEyebrow:
+  hours: []
+  bulletsEyebrow:
+  bullets: []
+_inputs:
+  phoneEyebrow:
+    type: text
+    label: Phone panel label
+  hours:
+    type: array
+    label: Phone panel lines
+  hours[*]:
+    type: text
+    label: Line
+  bulletsEyebrow:
+    type: text
+    label: List label
+  bullets:
+    type: array
+    label: List
+  bullets[*]:
+    type: text
+    label: Item

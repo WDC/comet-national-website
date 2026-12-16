@@ -1,0 +1,27 @@
+label: Numbers band
+icon: bar_chart
+description: Counting-up numbers with labels.
+picker_preview:
+  text:
+    - Numbers band
+  icon:
+    - bar_chart
+preview:
+  text:
+    - key: eyebrow
+    - Numbers band
+  icon:
+    - bar_chart
+value:
+  _type: stat_band
+  eyebrow:
+  stats: []
+_inputs:
+  eyebrow:
+    type: text
+    label: Eyebrow
+  stats:
+    type: array
+    label: Numbers
+    options:
+      structures: _structures.counter_stats

@@ -1,0 +1,42 @@
+label: Text section
+icon: article
+description: A heading and formatted text.
+picker_preview:
+  text:
+    - Text section
+  icon:
+    - article
+preview:
+  text:
+    - key: heading
+    - Text section
+  subtext:
+    - key: eyebrow
+  icon:
+    - article
+value:
+  _type: rich_text
+  eyebrow:
+  heading:
+  body:
+_inputs:
+  eyebrow:
+    type: text
+    label: Eyebrow
+  heading:
+    type: text
+    label: Heading
+  body:
+    type: markdown
+    label: Text
+    options:
+      format: p h3
+      bold: true
+      italic: true
+      link: true
+      bulletedlist: true
+      numberedlist: true
+      blockquote: true
+      undo: true
+      redo: true
+      removeformat: true

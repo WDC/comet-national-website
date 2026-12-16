@@ -1,0 +1,15 @@
+label: Industries in detail
+icon: factory
+description: Every industry with its services and a link to its page. Edit the text on each industry.
+picker_preview:
+  text:
+    - Industries in detail
+  icon:
+    - factory
+preview:
+  text:
+    - Industries in detail
+  icon:
+    - factory
+value:
+  _type: industry_listing

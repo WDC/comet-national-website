@@ -1,0 +1,40 @@
+label: Text with bullets
+icon: article
+description: Eyebrow, heading, a paragraph and an optional bullet list.
+picker_preview:
+  text:
+    - Text with bullets
+  icon:
+    - article
+preview:
+  text:
+    - key: heading
+    - Text with bullets
+  subtext:
+    - key: eyebrow
+  icon:
+    - article
+value:
+  _type: service_text
+  eyebrow:
+  heading:
+  lede:
+  bullets: []
+_inputs:
+  eyebrow:
+    type: text
+    label: Eyebrow
+  heading:
+    type: text
+    label: Heading
+    options:
+      required: true
+  lede:
+    type: textarea
+    label: Paragraph
+  bullets:
+    type: array
+    label: Bullets
+  bullets[*]:
+    type: text
+    label: Bullet

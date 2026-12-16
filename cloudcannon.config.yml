@@ -1,0 +1,1859 @@
+timezone: America/New_York
+
+paths:
+  static: public
+  uploads: public/images
+
+markdown:
+  engine: commonmark
+  options:
+    strikethrough: true
+
+_editables:
+  content:
+    format: p h2 h3
+    bold: true
+    italic: true
+    strike: true
+    link: true
+    bulletedlist: true
+    numberedlist: true
+    blockquote: true
+    horizontalrule: true
+    image: true
+    undo: true
+    redo: true
+    removeformat: true
+
+_inputs:
+  _schema:
+    hidden: true
+  _type:
+    hidden: true
+
+collection_groups:
+  - heading: Website
+    collections:
+      - pages
+      - services
+      - industries
+  - heading: Blog
+    collections:
+      - posts
+  - heading: Settings
+    collections:
+      - data
+
+collections_config:
+  pages:
+    path: src/content/pages
+    glob:
+      - "**/*.md"
+    url: /[full_slug]/
+    name: Pages
+    singular_name: Page
+    icon: wysiwyg
+    description: Every page of the site except services, industries and blog posts.
+    disable_add_folder: true
+    create:
+      path: "[relative_base_path]/{title|slugify}.[ext]"
+    _enabled_editors:
+      - visual
+      - content
+      - data
+    schemas:
+      page_builder:
+        path: .cloudcannon/schemas/page-builder.md
+        name: Page
+        icon: dashboard
+        new_preview_url: /
+        _enabled_editors:
+          - visual
+          - data
+      default:
+        path: .cloudcannon/schemas/page.md
+        name: Text page
+        icon: article
+        _enabled_editors:
+          - visual
+          - content
+          - data
+        _inputs:
+          title:
+            type: text
+            label: Heading
+            comment: The page heading, also shown in the browser tab and search results.
+            options:
+              required: true
+    add_options:
+      - name: Page
+        schema: page_builder
+        icon: dashboard
+      - name: Text page
+        schema: default
+        icon: article
+        editor: content
+    _inputs:
+      title:
+        type: text
+        label: Page title
+        comment: Shown in the browser tab and search results. "| Comet National" is added unless the title already names the company.
+        options:
+          required: true
+      description:
+        type: textarea
+        label: Search description
+        comment: One or two sentences for search results and link previews.
+        options:
+          required: true
+      eyebrow:
+        type: text
+        label: Eyebrow
+        comment: Small label above the heading.
+      notice:
+        type: text
+        label: Notice
+        comment: Optional note under the heading. Leave empty for none.
+      showContact:
+        type: switch
+        label: Show contact details
+        comment: Adds the company name, address, email and phone from Site settings at the end of the page.
+      content_blocks:
+        type: array
+        label: Sections
+        options:
+          structures: _structures.page_blocks
+
+  services:
+    path: src/content/services
+    glob:
+      - "*.md"
+    url: /services/[slug]/
+    name: Services
+    singular_name: Service
+    icon: local_shipping
+    description: The twelve service pages. Their titles and short descriptions also feed the menu, footer and service grids.
+    disable_add: true
+    disable_add_folder: true
+    disable_file_actions: true
+    sort_options:
+      - key: order
+        order: ascending
+    _enabled_editors:
+      - visual
+      - data
+    schemas:
+      default:
+        path: .cloudcannon/schemas/service.md
+        name: Service
+        icon: local_shipping
+    _inputs:
+      title:
+        type: text
+        label: Service name
+        comment: Used in the menu, footer, cards and page heading.
+        options:
+          required: true
+      order:
+        type: number
+        label: Position
+        comment: Order in menus and service lists, lowest first.
+        options:
+          required: true
+          min: 1
+          step: 1
+      category:
+        type: select
+        label: Category
+        comment: Groups the service in the menu and footer, and sets the page's hero style.
+        options:
+          required: true
+          values: _select_data.service_categories
+          value_key: id
+          preview:
+            text:
+              - key: name
+      blurb:
+        type: textarea
+        label: Short description
+        comment: One line, shown on cards and in the menu.
+        options:
+          required: true
+      equityLine:
+        type: text
+        label: Tagline
+        comment: Optional line under the page heading.
+      schemaServiceType:
+        type: text
+        label: Service type for search engines
+        comment: The plain name search engines see for this service, e.g. "Flatbed LTL Freight".
+        options:
+          required: true
+      pageTitle:
+        type: text
+        label: Page title
+        comment: Shown in the browser tab and search results.
+      description:
+        type: textarea
+        label: Search description
+        comment: One or two sentences for search results and link previews.
+        options:
+          required: true
+      animation:
+        type: text
+        hidden: true
+      relatedSlugs:
+        type: multiselect
+        label: Related services
+        comment: Linked at the foot of the page.
+        options:
+          values: collections.services
+          value_key: filename_without_ext
+          preview:
+            text:
+              - key: title
+            icon:
+              - local_shipping
+      faqs:
+        type: array
+        label: Questions and answers
+        comment: Shown on the page and given to search engines as an FAQ.
+        options:
+          structures: _structures.faqs
+      content_blocks:
+        type: array
+        label: Page sections
+        comment: The sections between the hero and the questions.
+        options:
+          structures: _structures.service_blocks
+
+  industries:
+    path: src/content/industries
+    glob:
+      - "*.md"
+    url: /industries/[slug]/
+    name: Industries
+    singular_name: Industry
+    icon: factory
+    description: The four industry pages. Their titles and short descriptions also feed the menu and industry grids.
+    disable_add: true
+    disable_add_folder: true
+    disable_file_actions: true
+    sort_options:
+      - key: order
+        order: ascending
+    _enabled_editors:
+      - visual
+      - data
+    schemas:
+      default:
+        path: .cloudcannon/schemas/industry.md
+        name: Industry
+        icon: factory
+    _inputs:
+      title:
+        type: text
+        label: Industry name
+        comment: Used in the menu, cards and page heading.
+        options:
+          required: true
+      order:
+        type: number
+        label: Position
+        comment: Order in menus and industry lists, lowest first.
+        options:
+          required: true
+          min: 1
+          step: 1
+      blurb:
+        type: textarea
+        label: Short description
+        comment: One line, shown on cards and in the menu.
+        options:
+          required: true
+      serviceSlugs:
+        type: multiselect
+        label: Services this industry buys
+        options:
+          required: true
+          min_items: 1
+          values: collections.services
+          value_key: filename_without_ext
+          preview:
+            text:
+              - key: title
+            icon:
+              - local_shipping
+      equityLine:
+        type: text
+        label: Tagline
+      heroLede:
+        type: textarea
+        label: Intro
+      buyer:
+        type: text
+        label: Who buys
+        comment: Shown as "For:" above the heading.
+      cargoExamples:
+        type: array
+        label: Cargo examples
+      cargoExamples[*]:
+        type: text
+        label: Cargo
+      challenges:
+        type: array
+        label: Problems and answers
+        options:
+          structures: _structures.challenges
+      challengesSection:
+        type: object
+        label: Problems section
+        options:
+          structures: _structures.section_intro
+          preview:
+            icon: help
+      cargoSection:
+        type: object
+        label: Cargo section
+        options:
+          structures: _structures.section_intro
+          preview:
+            icon: inventory_2
+      whySection:
+        type: object
+        label: Why Comet section
+        options:
+          structures: _structures.section_intro
+          preview:
+            icon: workspace_premium
+      animation:
+        type: text
+        hidden: true
+      pageTitle:
+        type: text
+        label: Page title
+        comment: Shown in the browser tab and search results.
+      description:
+        type: textarea
+        label: Search description
+        comment: One or two sentences for search results and link previews.
+        options:
+          required: true
+
+  posts:
+    path: src/content/posts
+    glob:
+      - "*.md"
+    url: /blog/[slug]/
+    name: Blog posts
+    singular_name: Post
+    icon: post_add
+    description: Blog posts, newest first. The date at the start of each file name is part of the post's web address.
+    disable_add_folder: true
+    create:
+      path: "[relative_base_path]/{publishedDate|year}-{publishedDate|month}-{publishedDate|day}-{title|slugify}.[ext]"
+    sort_options:
+      - key: publishedDate
+        order: descending
+    _enabled_editors:
+      - visual
+      - content
+      - data
+    schemas:
+      default:
+        path: .cloudcannon/schemas/post.md
+        name: Post
+        icon: post_add
+        remove_extra_inputs: false
+    add_options:
+      - name: Post
+        schema: default
+        icon: post_add
+        editor: content
+    _inputs:
+      title:
+        type: text
+        label: Headline
+        comment: Keep it short so it fits the social card.
+        options:
+          required: true
+          min_length: 3
+          max_length: 120
+      summary:
+        type: textarea
+        label: Summary
+        comment: One sentence for the blog list, search results and link previews.
+        options:
+          required: true
+          min_length: 10
+          max_length: 320
+      publishedDate:
+        type: date
+        label: Published
+        instance_value: NOW
+        options:
+          required: true
+      updatedDate:
+        type: date
+        label: Last updated
+      draft:
+        type: switch
+        label: Draft
+        comment: Drafts are not published.
+      author:
+        type: text
+        label: Author
+        options:
+          required: true
+      category:
+        type: select
+        label: Category
+        comment: Shown above the headline and on the social card.
+        options:
+          required: true
+          allow_create: true
+          values: data.post_categories
+      tags:
+        type: multiselect
+        label: Tags
+        options:
+          allow_create: true
+          values: data.post_tags
+      heroImage:
+        type: image
+        label: Hero image
+        options:
+          paths:
+            uploads: src/content/posts/images
+            static: ""
+            uploads_use_relative_path: true
+      heroAlt:
+        type: text
+        label: Hero image description
+      ogImage:
+        type: text
+        label: Social image
+        comment: Optional. A full web address or a path on this site. Leave empty to use the generated card.
+
+  data:
+    path: src/data
+    glob:
+      - "*.json"
+    name: Site settings
+    singular_name: Settings file
+    icon: settings
+    description: Contact details, menu, footer and other text shared across pages.
+    disable_url: true
+    disable_add: true
+    disable_add_folder: true
+    disable_file_actions: true
+    _enabled_editors:
+      - data
+
+data_config:
+  site:
+    path: src/data/site.json
+  navigation:
+    path: src/data/navigation.json
+  footer:
+    path: src/data/footer.json
+  layouts:
+    path: src/data/layouts.json
+  process:
+    path: src/data/process.json
+  testimonials:
+    path: src/data/testimonials.json
+  photos:
+    path: src/data/photos.json
+  post_tags:
+    path: src/data/post-tags.json
+  post_categories:
+    path: src/data/post-categories.json
+
+file_config:
+  - glob: src/data/site.json
+    _inputs:
+      $:
+        type: object
+        label: Contact and company details
+        options:
+          preview:
+            icon: storefront
+      name:
+        type: text
+        label: Company name
+        options:
+          required: true
+      legalName:
+        type: text
+        label: Legal name
+        options:
+          required: true
+      tagline:
+        type: text
+        label: Tagline
+        options:
+          required: true
+      subline:
+        type: textarea
+        label: Short company description
+      trustLine:
+        type: text
+        label: Trust line
+        comment: Shown in the client strip and the footer.
+      foundingYear:
+        type: number
+        label: Founding year
+        options:
+          required: true
+          min: 1900
+          max: 2100
+          step: 1
+      phone:
+        type: text
+        label: Phone number (as shown)
+        options:
+          required: true
+      phoneE164:
+        type: text
+        label: Phone number (for dialling)
+        comment: The same number in international format, e.g. +18008315376. Change it whenever you change the number above.
+        options:
+          required: true
+          pattern: '^\+[1-9][0-9]{7,14}$'
+          pattern_message: Start with + and the country code, digits only, e.g. +18008315376
+      email:
+        type: email
+        label: Email
+        options:
+          required: true
+      address:
+        type: object
+        label: Address
+        options:
+          structures: _structures.address
+          preview:
+            icon: location_on
+      areaServed:
+        type: multiselect
+        label: Countries served
+        options:
+          min_items: 1
+          values: _select_data.countries
+          value_key: id
+          preview:
+            text:
+              - key: name
+      hours:
+        type: object
+        label: Opening hours
+        options:
+          structures: _structures.opening_hours
+          preview:
+            icon: schedule
+      socials:
+        type: array
+        label: Social profiles
+        options:
+          structures: _structures.social_links
+      defaultOgImage:
+        type: text
+        hidden: true
+
+  - glob: src/data/navigation.json
+    _inputs:
+      $:
+        type: object
+        label: Menu
+        options:
+          preview:
+            icon: menu
+      services:
+        type: object
+        label: Services menu
+        options:
+          structures: _structures.nav_services
+          preview:
+            icon: local_shipping
+      industries:
+        type: object
+        label: Industries menu
+        options:
+          structures: _structures.nav_industries
+          preview:
+            icon: factory
+      company:
+        type: object
+        label: Company menu
+        options:
+          structures: _structures.nav_company
+          preview:
+            icon: apartment
+      blog:
+        type: object
+        label: Blog link
+        options:
+          structures: _structures.nav_blog
+          preview:
+            icon: newspaper
+
+  - glob: src/data/footer.json
+    _inputs:
+      $:
+        type: object
+        label: Footer
+        options:
+          preview:
+            icon: bottom_navigation
+      trailerHeading:
+        type: text
+        label: Trailer services heading
+      facilityHeading:
+        type: text
+        label: Facility and managed services heading
+      companyHeading:
+        type: text
+        label: Company links heading
+      companyLinks:
+        type: array
+        label: Company links
+        options:
+          structures: _structures.footer_links
+      authorityNote:
+        type: textarea
+        label: Authority and insurance statement
+        comment: MC number, USDOT number and insurance statement shown above the copyright line.
+      legalLinks:
+        type: array
+        label: Legal links
+        options:
+          structures: _structures.footer_links
+
+  - glob: src/data/layouts.json
+    _inputs:
+      $:
+        type: object
+        label: Service and industry page text
+        options:
+          preview:
+            icon: view_agenda
+      service:
+        type: object
+        label: Service pages
+        options:
+          structures: _structures.service_page_text
+          preview:
+            icon: local_shipping
+      industry:
+        type: object
+        label: Industry pages
+        options:
+          structures: _structures.industry_page_text
+          preview:
+            icon: factory
+
+  - glob: src/data/process.json
+    _inputs:
+      $:
+        type: object
+        label: How it works
+        options:
+          preview:
+            icon: route
+      steps:
+        type: array
+        label: Steps
+        comment: The three steps of the How it works animation, on the home, service and industry pages.
+        options:
+          min_items: 3
+          max_items: 3
+          structures: _structures.title_body_items
+
+  - glob: src/data/testimonials.json
+    _inputs:
+      $:
+        type: array
+        label: Testimonials
+        options:
+          structures: _structures.testimonial_entries
+
+  - glob: src/data/photos.json
+    _inputs:
+      $:
+        type: array
+        label: Photos
+        comment: Photos for page heroes and photo bands. Pages pick a photo by its key.
+        options:
+          structures: _structures.photo_entries
+
+  - glob: src/data/post-tags.json
+    _inputs:
+      $:
+        type: array
+        label: Blog tags
+      $[*]:
+        type: text
+        label: Tag
+        options:
+          pattern: '^[a-z0-9-]+$'
+          pattern_message: Lowercase letters, numbers and hyphens only
+
+  - glob: src/data/post-categories.json
+    _inputs:
+      $:
+        type: array
+        label: Blog categories
+      $[*]:
+        type: text
+        label: Category
+
+_select_data:
+  service_categories:
+    - id: trailer
+      name: By trailer
+    - id: facility
+      name: By facility
+    - id: managed
+      name: Managed
+  hero_tones:
+    - id: light
+      name: Light
+    - id: dark
+      name: Dark
+  hero_actions:
+    - id: none
+      name: No buttons
+    - id: quote_phone
+      name: Get a Quote and phone
+    - id: call_email
+      name: Call dispatch and email
+  hero_visuals:
+    - id: none
+      name: None
+    - id: answer_relay
+      name: Answer relay
+  card_layouts:
+    - id: grid
+      name: Grid
+    - id: list
+      name: List
+  cta_variants:
+    - id: dark
+      name: Dark band
+    - id: light
+      name: Light band
+    - id: compact
+      name: Compact
+  stat_formats:
+    - id: none
+      name: Plain number
+    - id: plus
+      name: Number with +
+    - id: k
+      name: Thousands, e.g. 1.2k
+  stat_sources:
+    - id: fixed
+      name: The number entered
+    - id: years_in_business
+      name: Years since the founding year
+    - id: service_count
+      name: Number of services
+  photo_focus:
+    - id: center
+      name: Centre
+    - id: left
+      name: Left
+    - id: right
+      name: Right
+    - id: bottom
+      name: Bottom
+  countries:
+    - id: US
+      name: United States
+    - id: CA
+      name: Canada
+  weekdays:
+    - id: Mo
+      name: Monday
+    - id: Tu
+      name: Tuesday
+    - id: We
+      name: Wednesday
+    - id: Th
+      name: Thursday
+    - id: Fr
+      name: Friday
+    - id: Sa
+      name: Saturday
+    - id: Su
+      name: Sunday
+
+_structures:
+  page_blocks:
+    style: modal
+    values_from_glob:
+      - /src/components/sections/*.cloudcannon.structure-value.yml
+
+  service_blocks:
+    style: modal
+    values_from_glob:
+      - /src/components/service-blocks/*.cloudcannon.structure-value.yml
+
+  facts:
+    values:
+      - label: Fact
+        icon: label
+        picker_preview:
+          text:
+            - Fact
+          icon:
+            - label
+        preview:
+          text:
+            - key: value
+            - Fact
+          subtext:
+            - key: label
+          icon:
+            - label
+        value:
+          value:
+          label:
+        _inputs:
+          value:
+            type: text
+            label: Figure
+            comment: Short, e.g. 1995, 48 or 24/7.
+          label:
+            type: text
+            label: Label
+
+  difference_cards:
+    values:
+      - label: Card
+        icon: workspace_premium
+        picker_preview:
+          text:
+            - Card
+          icon:
+            - workspace_premium
+        preview:
+          text:
+            - key: title
+            - Card
+          subtext:
+            - key: eyebrow
+          icon:
+            - workspace_premium
+        value:
+          eyebrow:
+          title:
+          body:
+          linkLabel:
+          linkHref:
+        _inputs:
+          eyebrow:
+            type: text
+            label: Lead-in
+          title:
+            type: text
+            label: Title
+          body:
+            type: textarea
+            label: Text
+          linkLabel:
+            type: text
+            label: Link text
+            comment: Leave empty for no link.
+          linkHref:
+            type: url
+            label: Link
+
+  counter_stats:
+    values:
+      - label: Number
+        icon: bar_chart
+        picker_preview:
+          text:
+            - Number
+          icon:
+            - bar_chart
+        preview:
+          text:
+            - key: label
+            - Number
+          subtext:
+            - key: suffix
+          icon:
+            - bar_chart
+        value:
+          label:
+          value: 0
+          source: fixed
+          format: none
+          suffix:
+        _inputs:
+          label:
+            type: text
+            label: Label
+          value:
+            type: number
+            label: Number
+            comment: Used when the source is "The number entered".
+          source:
+            type: select
+            label: Source
+            options:
+              values: _select_data.stat_sources
+              value_key: id
+              preview:
+                text:
+                  - key: name
+          format:
+            type: select
+            label: Format
+            options:
+              values: _select_data.stat_formats
+              value_key: id
+              preview:
+                text:
+                  - key: name
+          suffix:
+            type: text
+            label: Text after the number
+
+  statements:
+    values:
+      - label: Statement
+        icon: format_quote
+        picker_preview:
+          text:
+            - Statement
+          icon:
+            - format_quote
+        preview:
+          text:
+            - key: label
+            - Statement
+          subtext:
+            - key: statement
+          icon:
+            - format_quote
+        value:
+          label:
+          statement:
+          subtext:
+          accent: false
+        _inputs:
+          label:
+            type: text
+            label: Label
+          statement:
+            type: textarea
+            label: Statement
+          subtext:
+            type: textarea
+            label: Explanation
+          accent:
+            type: switch
+            label: Highlight this card
+
+  title_body_items:
+    values:
+      - label: Item
+        icon: list_alt
+        picker_preview:
+          text:
+            - Item
+          icon:
+            - list_alt
+        preview:
+          text:
+            - key: title
+            - Item
+          subtext:
+            - key: body
+          icon:
+            - list_alt
+        value:
+          title:
+          body:
+        _inputs:
+          title:
+            type: text
+            label: Title
+          body:
+            type: textarea
+            label: Text
+
+  price_tables:
+    values:
+      - label: Price table
+        icon: table_chart
+        picker_preview:
+          text:
+            - Price table
+          icon:
+            - table_chart
+        preview:
+          text:
+            - key: title
+            - Price table
+          subtext:
+            - key: totalValue
+          icon:
+            - table_chart
+        value:
+          title:
+          titleNote:
+          rows: []
+          totalLabel:
+          totalValue:
+        _inputs:
+          title:
+            type: text
+            label: Title
+          titleNote:
+            type: text
+            label: Note after the title
+          rows:
+            type: array
+            label: Rows
+            options:
+              structures: _structures.price_rows
+          totalLabel:
+            type: text
+            label: Total row label
+          totalValue:
+            type: text
+            label: Total row value
+
+  price_rows:
+    values:
+      - label: Row
+        icon: table_rows
+        picker_preview:
+          text:
+            - Row
+          icon:
+            - table_rows
+        preview:
+          text:
+            - key: label
+            - Row
+          subtext:
+            - key: value
+          icon:
+            - table_rows
+        value:
+          label:
+          value:
+        _inputs:
+          label:
+            type: text
+            label: Label
+          value:
+            type: text
+            label: Value
+
+  faqs:
+    values:
+      - label: Question
+        icon: help
+        picker_preview:
+          text:
+            - Question
+          icon:
+            - help
+        preview:
+          text:
+            - key: q
+            - Question
+          subtext:
+            - key: a
+          icon:
+            - help
+        value:
+          q:
+          a:
+        _inputs:
+          q:
+            type: text
+            label: Question
+            options:
+              required: true
+          a:
+            type: textarea
+            label: Answer
+            options:
+              required: true
+
+  challenges:
+    values:
+      - label: Problem
+        icon: help
+        picker_preview:
+          text:
+            - Problem
+          icon:
+            - help
+        preview:
+          text:
+            - key: challenge
+            - Problem
+          subtext:
+            - key: answer
+          icon:
+            - help
+        value:
+          challenge:
+          answer:
+        _inputs:
+          challenge:
+            type: text
+            label: Problem
+            options:
+              required: true
+          answer:
+            type: text
+            label: Our answer
+            options:
+              required: true
+
+  section_intro:
+    values:
+      - label: Section heading
+        icon: title
+        picker_preview:
+          text:
+            - Section heading
+          icon:
+            - title
+        preview:
+          text:
+            - key: heading
+            - Section heading
+          subtext:
+            - key: eyebrow
+          icon:
+            - title
+        value:
+          eyebrow:
+          heading:
+          lede:
+        _inputs:
+          eyebrow:
+            type: text
+            label: Eyebrow
+          heading:
+            type: text
+            label: Heading
+          lede:
+            type: textarea
+            label: Paragraph
+
+  address:
+    values:
+      - label: Address
+        icon: location_on
+        picker_preview:
+          text:
+            - Address
+          icon:
+            - location_on
+        preview:
+          text:
+            - key: street
+            - Address
+          subtext:
+            - key: locality
+          icon:
+            - location_on
+        value:
+          street:
+          locality:
+          region:
+          postal:
+          country: US
+        _inputs:
+          street:
+            type: text
+            label: Street
+          locality:
+            type: text
+            label: City
+          region:
+            type: text
+            label: State
+          postal:
+            type: text
+            label: ZIP code
+            options:
+              pattern: '^[0-9]{5}(-[0-9]{4})?$'
+              pattern_message: Five digits, e.g. 30047
+          country:
+            type: text
+            label: Country code
+            options:
+              pattern: '^[A-Z]{2}$'
+              pattern_message: Two capital letters, e.g. US
+
+  opening_hours:
+    values:
+      - label: Opening hours
+        icon: schedule
+        picker_preview:
+          text:
+            - Opening hours
+          icon:
+            - schedule
+        preview:
+          text:
+            - key: open
+            - Opening hours
+          subtext:
+            - key: close
+          icon:
+            - schedule
+        value:
+          open:
+          close:
+          days: []
+        _inputs:
+          open:
+            type: text
+            label: Opens
+            comment: 24-hour time, e.g. 08:00.
+            options:
+              pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+              pattern_message: 24-hour time, e.g. 08:00
+          close:
+            type: text
+            label: Closes
+            comment: 24-hour time, e.g. 17:00.
+            options:
+              pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+              pattern_message: 24-hour time, e.g. 17:00
+          days:
+            type: multiselect
+            label: Open on
+            options:
+              values: _select_data.weekdays
+              value_key: id
+              preview:
+                text:
+                  - key: name
+
+  social_links:
+    values:
+      - label: Social profile
+        icon: public
+        picker_preview:
+          text:
+            - Social profile
+          icon:
+            - public
+        preview:
+          text:
+            - key: platform
+            - Social profile
+          subtext:
+            - key: url
+          icon:
+            - public
+        value:
+          platform:
+          url:
+        _inputs:
+          platform:
+            type: text
+            label: Network
+          url:
+            type: url
+            label: Profile address
+
+  nav_cta:
+    values:
+      - label: Menu call to action
+        icon: campaign
+        picker_preview:
+          text:
+            - Menu call to action
+          icon:
+            - campaign
+        preview:
+          text:
+            - key: eyebrow
+            - Menu call to action
+          subtext:
+            - key: line
+          icon:
+            - campaign
+        value:
+          eyebrow:
+          line:
+          label:
+          href:
+        _inputs:
+          eyebrow:
+            type: text
+            label: Lead-in
+          line:
+            type: text
+            label: Text
+          label:
+            type: text
+            label: Button text
+          href:
+            type: url
+            label: Button link
+
+  nav_phone_cta:
+    values:
+      - label: Menu phone call to action
+        icon: call
+        picker_preview:
+          text:
+            - Menu phone call to action
+          icon:
+            - call
+        preview:
+          text:
+            - key: eyebrow
+            - Menu phone call to action
+          subtext:
+            - key: line
+          icon:
+            - call
+        value:
+          eyebrow:
+          line:
+        _inputs:
+          eyebrow:
+            type: text
+            label: Lead-in
+          line:
+            type: text
+            label: Text
+            comment: The button shows the site phone number.
+
+  nav_links:
+    values:
+      - label: Menu link
+        icon: link
+        picker_preview:
+          text:
+            - Menu link
+          icon:
+            - link
+        preview:
+          text:
+            - key: title
+            - Menu link
+          subtext:
+            - key: href
+          icon:
+            - link
+        value:
+          title:
+          href:
+          blurb:
+        _inputs:
+          title:
+            type: text
+            label: Title
+          href:
+            type: url
+            label: Link
+          blurb:
+            type: text
+            label: Description
+
+  nav_services:
+    values:
+      - label: Services menu
+        icon: local_shipping
+        picker_preview:
+          text:
+            - Services menu
+          icon:
+            - local_shipping
+        preview:
+          text:
+            - key: label
+            - Services menu
+          icon:
+            - local_shipping
+        value:
+          label:
+          overviewLabel:
+          cta:
+            eyebrow:
+            line:
+            label:
+            href:
+        _inputs:
+          label:
+            type: text
+            label: Menu label
+          overviewLabel:
+            type: text
+            label: Overview link text
+            comment: The groups and links come from the Services collection.
+          cta:
+            type: object
+            label: Call to action
+            options:
+              structures: _structures.nav_cta
+              preview:
+                icon: campaign
+
+  nav_industries:
+    values:
+      - label: Industries menu
+        icon: factory
+        picker_preview:
+          text:
+            - Industries menu
+          icon:
+            - factory
+        preview:
+          text:
+            - key: label
+            - Industries menu
+          icon:
+            - factory
+        value:
+          label:
+          overviewLabel:
+          groupLabel:
+          cta:
+            eyebrow:
+            line:
+            label:
+            href:
+        _inputs:
+          label:
+            type: text
+            label: Menu label
+          overviewLabel:
+            type: text
+            label: Overview link text
+          groupLabel:
+            type: text
+            label: Group heading
+            comment: The links come from the Industries collection.
+          cta:
+            type: object
+            label: Call to action
+            comment: The site tagline is shown before the text.
+            options:
+              structures: _structures.nav_cta
+              preview:
+                icon: campaign
+
+  nav_company:
+    values:
+      - label: Company menu
+        icon: apartment
+        picker_preview:
+          text:
+            - Company menu
+          icon:
+            - apartment
+        preview:
+          text:
+            - key: label
+            - Company menu
+          icon:
+            - apartment
+        value:
+          label:
+          href:
+          overviewLabel:
+          groupLabel:
+          links: []
+          cta:
+            eyebrow:
+            line:
+        _inputs:
+          label:
+            type: text
+            label: Menu label
+          href:
+            type: url
+            label: Menu link
+          overviewLabel:
+            type: text
+            label: Overview link text
+          groupLabel:
+            type: text
+            label: Group heading
+          links:
+            type: array
+            label: Links
+            options:
+              structures: _structures.nav_links
+          cta:
+            type: object
+            label: Call to action
+            options:
+              structures: _structures.nav_phone_cta
+              preview:
+                icon: call
+
+  nav_blog:
+    values:
+      - label: Blog link
+        icon: newspaper
+        picker_preview:
+          text:
+            - Blog link
+          icon:
+            - newspaper
+        preview:
+          text:
+            - key: label
+            - Blog link
+          icon:
+            - newspaper
+        value:
+          label:
+        _inputs:
+          label:
+            type: text
+            label: Menu label
+
+  footer_links:
+    values:
+      - label: Link
+        icon: link
+        picker_preview:
+          text:
+            - Link
+          icon:
+            - link
+        preview:
+          text:
+            - key: label
+            - Link
+          subtext:
+            - key: href
+          icon:
+            - link
+        value:
+          label:
+          href:
+        _inputs:
+          label:
+            type: text
+            label: Text
+          href:
+            type: url
+            label: Link
+
+  closer:
+    values:
+      - label: Closing call to action
+        icon: campaign
+        picker_preview:
+          text:
+            - Closing call to action
+          icon:
+            - campaign
+        preview:
+          text:
+            - key: title
+            - Closing call to action
+          subtext:
+            - key: body
+          icon:
+            - campaign
+        value:
+          title:
+          body:
+        _inputs:
+          title:
+            type: text
+            label: Heading
+          body:
+            type: textarea
+            label: Text
+
+  service_closers:
+    values:
+      - label: Closing call to action by category
+        icon: campaign
+        picker_preview:
+          text:
+            - Closing call to action by category
+          icon:
+            - campaign
+        preview:
+          text:
+            - key: trailer.title
+            - Closing call to action by category
+          icon:
+            - campaign
+        value:
+          trailer:
+            title:
+            body:
+          facility:
+            title:
+            body:
+          managed:
+            title:
+            body:
+        _inputs:
+          trailer:
+            type: object
+            label: Trailer services
+            options:
+              structures: _structures.closer
+              preview:
+                icon: local_shipping
+          facility:
+            type: object
+            label: Facility services
+            options:
+              structures: _structures.closer
+              preview:
+                icon: warehouse
+          managed:
+            type: object
+            label: Managed services
+            options:
+              structures: _structures.closer
+              preview:
+                icon: handshake
+
+  service_page_text:
+    values:
+      - label: Service page text
+        icon: local_shipping
+        picker_preview:
+          text:
+            - Service page text
+          icon:
+            - local_shipping
+        preview:
+          text:
+            - Service page text
+          icon:
+            - local_shipping
+        value:
+          facilityFacts: []
+          howEyebrow:
+          howHeading:
+          faqEyebrow:
+          faqHeading:
+          relatedEyebrow:
+          industriesEyebrow:
+          industriesHeading:
+          closers:
+            trailer:
+              title:
+              body:
+            facility:
+              title:
+              body:
+            managed:
+              title:
+              body:
+        _inputs:
+          facilityFacts:
+            type: array
+            label: Facility service facts
+            comment: The facts strip in the hero of facility service pages.
+            options:
+              structures: _structures.facts
+          howEyebrow:
+            type: text
+            label: How it works eyebrow
+          howHeading:
+            type: text
+            label: How it works heading
+          faqEyebrow:
+            type: text
+            label: Questions eyebrow
+          faqHeading:
+            type: text
+            label: Questions heading
+          relatedEyebrow:
+            type: text
+            label: Related services eyebrow
+          industriesEyebrow:
+            type: text
+            label: Industries eyebrow
+          industriesHeading:
+            type: text
+            label: Industries heading
+          closers:
+            type: object
+            label: Closing call to action
+            options:
+              structures: _structures.service_closers
+              preview:
+                icon: campaign
+
+  industry_page_text:
+    values:
+      - label: Industry page text
+        icon: factory
+        picker_preview:
+          text:
+            - Industry page text
+          icon:
+            - factory
+        preview:
+          text:
+            - Industry page text
+          icon:
+            - factory
+        value:
+          eyebrow:
+          servicesHeading:
+          howEyebrow:
+          howHeading:
+          closer:
+            title:
+            body:
+        _inputs:
+          eyebrow:
+            type: text
+            label: Hero eyebrow
+          servicesHeading:
+            type: text
+            label: Services heading
+            comment: The eyebrow above it names the industry.
+          howEyebrow:
+            type: text
+            label: How it works eyebrow
+          howHeading:
+            type: text
+            label: How it works heading
+          closer:
+            type: object
+            label: Closing call to action
+            options:
+              structures: _structures.closer
+              preview:
+                icon: campaign
+
+  testimonial_entries:
+    style: modal
+    values:
+      - label: Testimonial
+        icon: format_quote
+        picker_preview:
+          text:
+            - Testimonial
+          icon:
+            - format_quote
+        preview:
+          text:
+            - key: author
+            - Testimonial
+          subtext:
+            - key: company
+          icon:
+            - format_quote
+        value:
+          id:
+          body:
+          author:
+          role:
+          company:
+        _inputs:
+          id:
+            type: text
+            label: Key
+            comment: Short unique name that pages use to pick this quote, e.g. waite. Don't change it once used.
+            options:
+              required: true
+              pattern: '^[a-z0-9-]+$'
+              pattern_message: Lowercase letters, numbers and hyphens only
+          body:
+            type: textarea
+            label: Quote
+            options:
+              required: true
+          author:
+            type: text
+            label: Name
+          role:
+            type: text
+            label: Role
+          company:
+            type: text
+            label: Company
+
+  photo_entries:
+    style: modal
+    values:
+      - label: Photo
+        icon: photo
+        picker_preview:
+          text:
+            - Photo
+          icon:
+            - photo
+        preview:
+          text:
+            - key: name
+            - Photo
+          subtext:
+            - key: id
+          image:
+            - key: src
+          icon:
+            - photo
+        value:
+          id:
+          name:
+          src:
+          alt:
+          credit:
+          focus: center
+        _inputs:
+          id:
+            type: text
+            label: Key
+            comment: Pages pick a photo by this key. Service and industry pages use the photo whose key matches their web address. Don't change it once used.
+            options:
+              required: true
+              pattern: '^[a-z0-9-]+$'
+              pattern_message: Lowercase letters, numbers and hyphens only
+          name:
+            type: text
+            label: Name
+            options:
+              required: true
+          src:
+            type: image
+            label: Image
+            comment: Up to 2000px on the long edge.
+            options:
+              required: true
+              paths:
+                uploads: /src/assets/photos
+                static: ""
+          alt:
+            type: text
+            label: Description
+            comment: Describes the photo for people who can't see it.
+          credit:
+            type: text
+            label: Credit
+            comment: Photographer and source.
+          focus:
+            type: select
+            label: Focus
+            comment: Where the subject sits, so headings don't cover it.
+            options:
+              values: _select_data.photo_focus
+              value_key: id
+              preview:
+                text:
+                  - key: name

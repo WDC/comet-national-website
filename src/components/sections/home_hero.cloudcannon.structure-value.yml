@@ -1,0 +1,66 @@
+label: Home hero
+icon: flag
+description: The home page's opening section, with the network animation and the list of what we do.
+picker_preview:
+  text:
+    - Home hero
+  icon:
+    - flag
+preview:
+  text:
+    - key: title
+    - Home hero
+  subtext:
+    - key: eyebrow
+  icon:
+    - flag
+value:
+  _type: home_hero
+  eyebrow:
+  title:
+  lede:
+  showPhone: true
+  specsLabel:
+  specs: []
+_inputs:
+  eyebrow:
+    type: text
+    label: Eyebrow
+  title:
+    type: html
+    label: Headline
+    comment: Use the Accent style to colour a word.
+    options:
+      required: true
+      styles: .cloudcannon/styles/editor.css
+      bold: false
+      italic: false
+      link: false
+      undo: true
+      redo: true
+      removeformat: true
+  lede:
+    type: html
+    label: Intro
+    comment: Use the Accent style for the closing line.
+    options:
+      styles: .cloudcannon/styles/editor.css
+      bold: false
+      italic: false
+      link: false
+      undo: true
+      redo: true
+      removeformat: true
+  showPhone:
+    type: switch
+    label: Show phone button
+    comment: Shows the site phone number beside Get a Quote.
+  specsLabel:
+    type: text
+    label: Ribbon label
+  specs:
+    type: array
+    label: Ribbon items
+  specs[*]:
+    type: text
+    label: Item

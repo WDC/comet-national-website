@@ -1,0 +1,109 @@
+label: Page hero
+icon: flag
+description: The opening section of an inner page, with an optional photo, buttons and facts.
+picker_preview:
+  text:
+    - Page hero
+  icon:
+    - flag
+preview:
+  text:
+    - key: title
+    - Page hero
+  subtext:
+    - key: eyebrow
+  icon:
+    - flag
+value:
+  _type: page_hero
+  eyebrow:
+  title:
+  lede:
+  photo:
+  tone: light
+  watermark:
+  actions: none
+  visual: none
+  ticker: false
+  breadcrumbs: false
+  postCount: false
+  facts: []
+_inputs:
+  eyebrow:
+    type: text
+    label: Eyebrow
+  title:
+    type: html
+    label: Headline
+    comment: Use the Accent style to colour part of the headline.
+    options:
+      required: true
+      styles: .cloudcannon/styles/editor.css
+      undo: true
+      redo: true
+      removeformat: true
+  lede:
+    type: textarea
+    label: Intro
+  photo:
+    type: select
+    label: Background photo
+    options:
+      allow_empty: true
+      values: data.photos
+      value_key: id
+      preview:
+        text:
+          - key: name
+        subtext:
+          - key: id
+        icon:
+          - photo
+  tone:
+    type: select
+    label: Tone
+    comment: Dark suits a photo with the drafting grid; light suits a cream page.
+    options:
+      values: _select_data.hero_tones
+      value_key: id
+      preview:
+        text:
+          - key: name
+  watermark:
+    type: text
+    label: Watermark
+    comment: Large faint word behind the headline. Leave empty for none.
+  actions:
+    type: select
+    label: Buttons
+    options:
+      values: _select_data.hero_actions
+      value_key: id
+      preview:
+        text:
+          - key: name
+  visual:
+    type: select
+    label: Animation
+    options:
+      values: _select_data.hero_visuals
+      value_key: id
+      preview:
+        text:
+          - key: name
+  ticker:
+    type: switch
+    label: Show services ticker
+    comment: A running list of every service under the hero.
+  breadcrumbs:
+    type: switch
+    label: Show breadcrumbs
+  postCount:
+    type: switch
+    label: Show blog post count
+    comment: Adds the post count and dateline under the intro.
+  facts:
+    type: array
+    label: Facts
+    options:
+      structures: _structures.facts

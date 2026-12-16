@@ -1,0 +1,56 @@
+label: Quote call to action
+icon: campaign
+description: Heading, short text, the Get a Quote button and the phone number.
+picker_preview:
+  text:
+    - Quote call to action
+  icon:
+    - campaign
+preview:
+  text:
+    - key: heading
+    - Quote call to action
+  subtext:
+    - key: variant
+  icon:
+    - campaign
+value:
+  _type: quote_cta
+  variant: dark
+  eyebrow:
+  heading:
+  body:
+  showPhone: true
+_inputs:
+  variant:
+    type: select
+    label: Style
+    options:
+      values: _select_data.cta_variants
+      value_key: id
+      preview:
+        text:
+          - key: name
+  eyebrow:
+    type: text
+    label: Eyebrow
+  heading:
+    type: html
+    label: Heading
+    comment: Use the Accent style to colour part of the heading.
+    options:
+      required: true
+      styles: .cloudcannon/styles/editor.css
+      bold: false
+      italic: false
+      link: false
+      undo: true
+      redo: true
+      removeformat: true
+  body:
+    type: textarea
+    label: Text
+  showPhone:
+    type: switch
+    label: Show phone number
+    comment: Shows "or call" with the site phone number.

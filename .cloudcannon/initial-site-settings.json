@@ -1,0 +1,13 @@
+{
+  "ssg": "astro",
+  "mode": "hosted",
+  "build": {
+    "install_command": "npx pnpm@11.0.8 install --frozen-lockfile",
+    "build_command": "pnpm build",
+    "output_path": ".vercel/output/static",
+    "node_version": "22",
+    "environment_variables": [
+      { "key": "PUBLIC_EDITOR_BUILD", "value": "true" }
+    ]
+  }
+}

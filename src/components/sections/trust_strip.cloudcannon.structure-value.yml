@@ -1,0 +1,25 @@
+label: Client strip
+icon: handshake
+description: The trust line and a scrolling list of client names. The trust line comes from Site settings.
+picker_preview:
+  text:
+    - Client strip
+  icon:
+    - handshake
+preview:
+  text:
+    - Client strip
+  subtext:
+    - key: clients[0]
+  icon:
+    - handshake
+value:
+  _type: trust_strip
+  clients: []
+_inputs:
+  clients:
+    type: array
+    label: Client names
+  clients[*]:
+    type: text
+    label: Client
