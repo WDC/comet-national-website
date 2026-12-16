@@ -212,3 +212,56 @@ The 11 hand-built marketing and legal pages are now `pages` collection entries i
 ### User answer (recorded by orchestrator)
 
 - **Legal pages typography** — keep the site Markdown pipeline (smart quotes, small caps, autolinked URL, heading ids) for privacy and terms. No plain renderer.
+
+## Verification (chunk 6)
+
+Whole-site route check after Phase 3, against the pre-migration production build (`baseline/static`, built from `bbe81a2`). One small cross-phase fix first.
+
+### Files
+
+| File | Change |
+| --- | --- |
+| `src/lib/og/pages.ts` | `STATIC_CARDS` no longer hardcodes each page's hero headline as a `title` fallback (it is `Omit<OgPage, "title">`); the card title is read from the page entry via `headlineFor` (hero title, else `<title>` before " \| "), falling back to "Comet National" like editor-created pages. Removes copy duplicated from `src/content/pages/*`. All 27 `/og/*.png` byte-identical to baseline |
+
+### Results
+
+| Check | Result |
+| --- | --- |
+| `pnpm check` | 0 errors, 0 warnings, 4 hints (pre-existing `is:inline` hints) |
+| `pnpm prerender:verify` | pass — 30/30 `.astro` routes prerendered |
+| `rm -rf dist .vercel .astro && pnpm build` | pass |
+| `pnpm sitemap:verify` | pass — 67/67 pages; `sitemap.xml`, `sitemap-index.xml`, `sitemap-0.xml`, `robots.txt`, `blog/rss.xml` byte-identical to baseline |
+| `pnpm redirects:verify` | not runnable offline — it curls live legacy hosts and exits without `STAGING`/`PROD`. Substitute: `pnpm redirects:build` regenerates `vercel.json` identically and `git diff bbe81a2 -- vercel.json` is empty |
+| `npx @cloudcannon/cli validate .` | pass |
+| Built file set | identical to baseline outside `_astro/` (same 68 HTML pages, same OG/blog OG PNGs — all byte-identical) |
+| HTML, all 68 pages | Normalised (hashes, scope ids, whitespace, comments, `<style>`/stylesheet links, `<br/>`): **54 identical**. 14 differ, all classified below |
+| Screenshots 1280px, all 68 pages | 65 at **0.000 %**; `/services/flatbed-open-deck` 0.004 % (RGN tile, accepted C3-5); `/services/distressed-load-recovery` 0.024 % (HOS, accepted C3-5); `/privacy` 0.298 %, `/terms` 0.749 % (legal typography, accepted). Page heights identical on all 68 |
+| Screenshots 390px, 12 non-blog top pages | 10 at **0.000 %**; `/privacy` 0.598 %, `/terms` 1.769 % (accepted). Heights identical |
+| Photos (editor build, `PUBLIC_EDITOR_BUILD=true`, pre = `bbe81a2` worktree) | `/`, `/why-comet`, `/services/dry-van-ltl`, `/industries/construction`, `/locations/atlanta` at 1280 and 390, plus the other 20 photo-bearing pages at 1280: all **0.000 %** apart from the same accepted RGN/HOS diffs; same image file per page, every image loaded (no broken `<img>`, no 4xx/5xx in either server log). Blog post `/blog/2026-05-14-flatbed-securement-101-…` 0.000 % (posts carry no photos) |
+
+Screenshot method: Playwright Chromium, DSF 1, `reducedMotion: reduce`, animations/transitions off, `[data-reveal]` forced visible; photo runs scroll the full page and wait for every `<img>` before capture. Pixel threshold: any channel > 16.
+
+### HTML differences, classified
+
+| Pages | Difference | Status |
+| --- | --- | --- |
+| `/services/dry-van-ltl`, `/distressed-load-recovery`, `/freight-brokerage`, `/warehousing-fulfillment`, `/industries/machinery-equipment`, `/manufacturing-industrial` | Section `<h2>` gains a width modifier class (`svc-h2--w22/26/30`, `ind-h2--w28/30`) replacing per-page scoped widths | Markup only, 0 px (C3/C4) |
+| `/services/full-truckload`, `/volume-ltl`, `/transloading`, `/flatbed-ltl` | Per-page classes (`t-h2`, `t-lede`, `pillar-section__h2`, `ftl-bullets`, `modes-grid`…) replaced by shared `svc-*` classes | Markup only, 0 px (C3) |
+| `/services/distressed-load-recovery` | "HOS" tile wrapped in `<span class="sc">` | Accepted (C3-5) |
+| `/services/flatbed-open-deck`, `/freight-brokerage`, `/warehousing-fulfillment`, `/industries/machinery-equipment`, `/locations/atlanta` | `&` → `&amp;`, `"` → `&quot;` in text | Equivalent HTML, 0 px |
+| `/privacy`, `/terms` | Site Markdown pipeline: curly quotes, small caps, autolinked URL, heading ids | Accepted (user answer, chunk 5) |
+| All page-builder/service/industry pages (before stripping CSS) | Stylesheet bundles renamed/split (`_slug_.css`), page CSS moved into block components, two HTML comments dropped | Build-internal, 0 px |
+
+No unaccepted visible change was found. The flatbed-open-deck RGN fix is CSS-only (the tile's HTML is unchanged), which is why it shows only in screenshots.
+
+### Decisions and why
+
+- **C6-1 — OG static card headline fallback is "Comet National", not a hardcoded per-page headline.** A missing entry would already fail its route's build, so the per-page fallback could only ever mask copy drift; matches `PAGE_ENTRY_PAGES`.
+- **C6-2 — HTML compared with CSS stripped.** Chunks 3–5 moved page CSS into components by design; that changes bundle names and `<style>` placement on every page without changing rendering. Visual equality is proven by the screenshots instead.
+- **C6-3 — `redirects:verify` substituted** by regenerating `vercel.json` and diffing it against `bbe81a2`: the script tests deployed hosts, which this check can't reach and which nothing in Phase 3 touched.
+- **C6-4 — Photo comparison uses editor builds on both sides** because `/_vercel/image` 404s outside Vercel; the main tree was rebuilt afterwards as a normal production build (uses `/_vercel/image`).
+
+### Open questions (default taken)
+
+1. **`pnpm redirects:verify` against staging** should run after the first preview deploy (`STAGING=<preview url> pnpm redirects:verify`). Default: leave for the build/deploy phase.
+2. **Pre-existing 1–2 px horizontal overflow at 390px** on `/services`, `/industries` (391 px) and `/why-comet` (392 px), identical in the baseline. Not a migration regression. Default: leave.
