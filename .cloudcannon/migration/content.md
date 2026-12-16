@@ -208,3 +208,7 @@ The 11 hand-built marketing and legal pages are now `pages` collection entries i
 3. **`blockMarkdown` (rich_text, origin_story body) has no backslash-escape support** — a literal `*` or `#` at line start needs rewording. Default: accept.
 4. **Chunk 9 note:** inset blocks nested in the hero and `nth-child` selectors on the services/industries listing groups are sensitive to extra editable wrappers; chunk 9 should wrap without adding siblings.
 5. **Catch-all reserved prefixes** (`blog/`, `og/`, `api/`) fail the build rather than skipping the entry, so a bad slug is caught at build, not silently missing. Default: keep.
+
+### User answer (recorded by orchestrator)
+
+- **Legal pages typography** — keep the site Markdown pipeline (smart quotes, small caps, autolinked URL, heading ids) for privacy and terms. No plain renderer.
