@@ -18,24 +18,39 @@ import {
 } from "@lib/services";
 import { SITE } from "@lib/site";
 import navData from "@/data/navigation.json";
+import { dataPath, filePath } from "@/cloudcannon/editable";
 
 export interface NavSubItem {
   title: string;
   href: string;
   /** One-line supporting copy shown under the title in the slab. */
   blurb?: string;
+  /**
+   * Visual Editor: the file this item's `title`/`blurb` come from
+   * (`@file[…]` for collection entries). Omitted for items inside an array
+   * region, whose paths are relative to the item.
+   */
+  source?: string;
 }
 
 export interface NavGroup {
   label: string;
   items: NavSubItem[];
+  /** Visual Editor: `data-prop` of the group label, when it is editable copy. */
+  labelSource?: string;
+  /** Visual Editor: `data-prop` of the items array, when the items come from a data-file array. */
+  itemsSource?: string;
 }
 
 export interface NavCta {
   eyebrow: string;
+  /** Text shown before `line` (the site tagline on the Industries menu). */
+  lead?: string;
   line: string;
   label: string;
   href: string;
+  /** Visual Editor: `false` when `label` isn't the menu's own copy (the phone number). */
+  labelEditable?: boolean;
 }
 
 export interface NavSection {
@@ -48,6 +63,8 @@ export interface NavSection {
   overviewLabel: string;
   groups: NavGroup[];
   cta: NavCta;
+  /** Visual Editor: `data-prop` of this section's object in navigation.json. */
+  source: string;
 }
 
 /** A plain top-level nav entry with no mega-menu slab — just a link. */
@@ -55,6 +72,8 @@ export interface NavLink {
   id: string;
   label: string;
   href: string;
+  /** Visual Editor: `data-prop` of this link's object in navigation.json. */
+  source: string;
 }
 
 export type NavItem = NavSection | NavLink;
@@ -79,9 +98,11 @@ export const NAV_ITEMS: NavItem[] = [
         title: s.title,
         href: `/services/${s.slug}`,
         blurb: s.blurb,
+        source: filePath("services", s.slug),
       })),
     })),
     cta: { ...services.cta },
+    source: dataPath("navigation", "services"),
   },
   {
     id: "industries",
@@ -91,18 +112,21 @@ export const NAV_ITEMS: NavItem[] = [
     groups: [
       {
         label: industries.groupLabel,
+        labelSource: dataPath("navigation", "industries.groupLabel"),
         items: INDUSTRIES.map((i) => ({
           title: i.title,
           href: `/industries/${i.slug}`,
           blurb: i.blurb,
+          source: filePath("industries", i.slug),
         })),
       },
     ],
     cta: {
       ...industries.cta,
       // The tagline leads the line, so it tracks site.json.
-      line: `${SITE.tagline} ${industries.cta.line}`,
+      lead: SITE.tagline,
     },
+    source: dataPath("navigation", "industries"),
   },
   {
     id: "company",
@@ -112,7 +136,9 @@ export const NAV_ITEMS: NavItem[] = [
     groups: [
       {
         label: company.groupLabel,
+        labelSource: dataPath("navigation", "company.groupLabel"),
         items: company.links.map((l) => ({ title: l.title, href: l.href, blurb: l.blurb })),
+        itemsSource: dataPath("navigation", "company.links"),
       },
     ],
     cta: {
@@ -121,12 +147,15 @@ export const NAV_ITEMS: NavItem[] = [
       // The button is the phone number — one source of truth in site.json.
       label: SITE.phone,
       href: `tel:${SITE.phoneE164}`,
+      labelEditable: false,
     },
+    source: dataPath("navigation", "company"),
   },
   {
     id: "blog",
     label: blog.label,
     href: "/blog",
+    source: dataPath("navigation", "blog"),
   },
 ];
 
@@ -136,4 +165,17 @@ export function isSectionActive(section: NavSection, pathname: string): boolean 
     !href.startsWith("tel:") && (pathname === href || pathname.startsWith(`${href}/`));
   if (matches(section.href)) return true;
   return section.groups.some((g) => g.items.some((i) => matches(i.href)));
+}
+
+/**
+ * Visual Editor `data-prop` for a sub-item's `title` / `blurb`: relative inside
+ * a data-file array region, the entry's own file for collection items.
+ */
+export function navItemProp(
+  group: NavGroup,
+  item: NavSubItem,
+  key: "title" | "blurb",
+): string | undefined {
+  if (group.itemsSource) return key;
+  return item.source ? `${item.source}.${key}` : undefined;
 }

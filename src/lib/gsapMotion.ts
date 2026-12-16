@@ -22,6 +22,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
+import { inEditor } from './editor-build';
 
 let registered = false;
 
@@ -34,9 +35,15 @@ export function ensureGsap(): typeof gsap {
   return gsap;
 }
 
+/**
+ * Reduced motion — also true inside CloudCannon's Visual Editor (editor build
+ * only), so every scene paints its static end state there instead of animating
+ * over content an editor is changing.
+ */
 export const reducedMotion = (): boolean =>
-  typeof window !== 'undefined' &&
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  inEditor() ||
+  (typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 /**
  * Shared easing vocabulary. Mirrors the CSS custom eases in tokens.css and the

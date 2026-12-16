@@ -8,14 +8,22 @@
  *   <Caps text="Machinery & Equipment" />    → & is safely escaped
  */
 import { smallCapsAcronyms } from "@lib/typography";
+import { edit } from "@/cloudcannon/editable";
 
 interface Props {
   text: string;
   /** Optional element tag to render as (defaults to an inline <span>). */
   as?: keyof HTMLElementTagNameMap;
   class?: string;
+  /**
+   * Visual Editor: `data-prop` path that makes this element a text region (editor
+   * build only). The editor loads the stored plain text, not this HTML, so the
+   * small-caps spans never reach the saved value; while a region is mounted its
+   * acronyms show at full size until the next build.
+   */
+  prop?: string;
 }
-const { text, as: Tag = "span", class: className } = Astro.props;
+const { text, as: Tag = "span", class: className, prop } = Astro.props;
 const html = smallCapsAcronyms(text);
 ---
-<Tag class={className} set:html={html} />
+<Tag class={className} set:html={html} data-editable={edit(prop && "text")} data-prop={edit(prop)} />

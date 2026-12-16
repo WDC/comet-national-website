@@ -1,0 +1,260 @@
+# Phase 4 — Visual editing
+
+Later chunks append their sections below (chunk 8: services + industries; chunk 9:
+pages blocks + blog posts). The census at the end covers every key page; chunk 7
+implemented the shared rows, chunks 8–9 own the rest and update their rows.
+
+## Shared (chunk 7)
+
+Scope: plan.md chunk 7 — editable-regions install and integration, component
+registration plumbing, editor-only gating, load-time patches, `Caps`, the quote-form
+guard, header and footer `@data` regions. No service/industry/page block or blog
+layout regions.
+
+### Files
+
+| File | Change |
+| --- | --- |
+| `package.json`, `pnpm-lock.yaml` | `@cloudcannon/editable-regions` **0.0.25** (exact pin — 0.0.x). `pnpm add`; lockfile additions only (8 packages: the library, `visual-editor-api`, `configuration-types`, `esbuild@0.28.2` + platform binaries, `zod@4`, `fastest-levenshtein`). All optional peers stay uninstalled. `npx pnpm@11.0.8 install --frozen-lockfile` passes. `pnpm-workspace.yaml` unchanged: the only new build script is `esbuild`'s postinstall, already `allowBuilds: esbuild: true` |
+| `astro.config.mjs` | `editableRegions()` added as the **last** integration (after `sitemapAlias()`, which stays directly after `sitemap()`) |
+| `src/lib/editor-build.ts` | New. `editorBuild` (= `PUBLIC_EDITOR_BUILD === "true"`, build-time constant) and `inEditor()` (`editorBuild && window.inEditorMode`) |
+| `src/cloudcannon/editable.ts` | New. `edit(value)` — the value on the editor build, `undefined` (attribute dropped) on production; `dataPath()` / `filePath()` path builders |
+| `src/cloudcannon/EditableText.astro`, `EditableComponent.astro` | New. `<editable-text>` / `<editable-component>` hosts on the editor build; just `<slot />` on production |
+| `src/cloudcannon/componentMap.ts`, `registerComponents.ts` | New. `astroComponents` map (empty — chunks 8/9 fill it) and the registration loop over it |
+| `src/cloudcannon/editor.css`, `EditorHead.astro` | New. Visual Editor CSS overrides, inlined in `<head>` on the editor build only (`?raw` import) |
+| `src/layouts/BaseLayout.astro` | `<EditorHead />`; the existing script imports `../cloudcannon/registerComponents` behind `editorBuild && window.inEditorMode` |
+| `src/components/layout/BaseHead.astro` | Editor build: the inline head script skips the `html.js` flag when `window.inEditorMode` |
+| `src/lib/motion.ts` | `bootMotion()` in the editor: mark every `[data-reveal]` visible, then return (no observers, marquee cloning, tilt, parallax, reading progress) |
+| `src/lib/gsapMotion.ts` | `reducedMotion()` is also true in the editor, so every GSAP scene (and `networkCycle`) paints its static end state |
+| `src/components/ui/Caps.astro` | Optional `prop` → the `Caps` element becomes a text region (editor build) |
+| `src/components/ui/QuoteForm.astro` | Editor build: no `action`/`method` on the form; submit shows a notice and never fetches |
+| `src/lib/nav.ts` | Editor paths on the nav model (`source`, `labelSource`, `itemsSource`, item `source`), `cta.lead` (tagline split from the line), `navItemProp()` |
+| `src/components/layout/Header.astro`, `MegaMenu.astro`, `Footer.astro` | Region attributes (header/footer census rows below) |
+
+The setup script (`cloudcannon-visual-editing/scripts/setup-editable-regions-astro.sh`) was
+read and its three steps done by hand: it uses BSD `sed -i ''` (fails on GNU sed) and
+inserts `editableRegions()` at the **start** of the integrations array, against the plan's
+placement.
+
+### How editor-only gating works (the contract chunks 8–9 follow)
+
+- **One flag.** `editorBuild` from `@lib/editor-build` is `import.meta.env.PUBLIC_EDITOR_BUILD === "true"`. CloudCannon sets it; Vercel never does. Vite inlines it, so production bundles drop every `if (editorBuild …)` branch.
+- **Region attributes are editor-build only.** Write the skill's attributes with each value wrapped in `edit()`:
+  `<h2 data-editable={edit("text")} data-prop={edit("heading")}>`. `edit()` returns `undefined` on production and Astro drops the attribute, so production HTML is byte-identical. Optional fields: `data-editable={edit(field && "text")}` alongside the usual guard.
+- **MUST NOT spread attribute objects** (`{...attrs}`) onto elements of a component with a scoped `<style>`: Astro then adds an `astro-<hash>` class to that element in **every** build (seen in the first attempt; it changed 68 production pages).
+- **Wrapper hosts** — `<EditableText prop=…>` for text without its own element; `<EditableComponent name=… prop=… literals={{…}}>` for the standalone-wrapper rule. Both render only `<slot />` on production. A `<template>` blueprint goes in `{editorBuild && (<template>…</template>)}`, written directly after the `))}` of the loop (any whitespace between the two expressions is emitted on production).
+- **Components the editor re-renders** go in `astroComponents` (`src/cloudcannon/componentMap.ts`); `registerComponents.ts` registers every entry. The dynamic import sits in BaseLayout behind `editorBuild && window.inEditorMode`, so production never emits the chunk and the CloudCannon preview outside the editor never loads it.
+- **ENV_CLIENT** (the integration's define) is available in `.astro` templates on both builds (`false` server-side, `true` in the editor re-render bundle) — use it, bare, to skip build-only work in a registered component.
+- **Grep for regions in the editor build**, not production: `PUBLIC_EDITOR_BUILD=true pnpm build`, then count `data-editable=` plus `<editable-text` in `.vercel/output/static`.
+
+### Load-time patches
+
+Audit § Load-time behaviour, each pattern:
+
+| Pattern | Files | In the Visual Editor |
+| --- | --- | --- |
+| `[data-reveal]` fade/rise (`.reveal`, `.reveal-stagger`, `.reveal-left/right/scale`, `.watermark`) | `motion.ts`, `motion.css`, `flourish.css` | Every hidden start state is gated on `html.js`; the inline head script skips `js` when `window.inEditorMode` (set before the first head script). `bootMotion()` marks `[data-reveal]` visible. `editor.css` overrides the hidden states under `html body.cms-editor-active` (outranks `html.js …`) in case `js` is present — covers initial HTML and re-rendered nodes |
+| Section accent bar (`.section-bar::before`, width 0 until `.is-visible`) | `motion.css` | `editor.css` draws it full width |
+| GSAP scenes (22 components) + hero network cycle | `gsapMotion.ts`, `networkCycle.ts` | `reducedMotion()` → true: each scene runs its `reduced` painter (static end state, no ScrollTrigger, no loops). Ships/calls the reduced-motion media query hides (`.hn-ship`, `.relay-call`, `.relay-ship`) are hidden by `editor.css` |
+| Count-up (`StatCountUp`) | `StatCountUp.astro` | Reduced painter writes the final value from `data-count` (same number the build rendered); no tween rewrites `textContent` |
+| Tickers (`[data-marquee]`: trust strip, managed-service hero, page-hero ticker) | `motion.ts`, `flourish.css` | `enhanceMarquees` doesn't run (no track cloning — the trust-strip clients are an array chunk 9 will wire); `editor.css` stops the animation and drops the edge mask → a static wrapped row |
+| Trust-strip pulse dot (CSS loop) | `TrustStrip.astro` | `editor.css`: no animation, full opacity |
+| Route-rule travelling dot | `flourish.css` | `editor.css`: no animation |
+| Tilt / parallax / reading progress | `motion.ts`, `flourish.css` | Not started; tilt/parallax transforms are `html.js`-gated |
+| Mega-menu (hover-open panels) | `Header.astro` | Left as is: opens on hover, closes on leave. Regions inside work while the pointer is over the panel (Open question 3) |
+
+Checked in a browser against the editor build with `window.inEditorMode = true` and
+`body.cms-editor-active` injected (Playwright): no `html.js`, 0 reveal elements below
+opacity 1 on `/`, `/get-a-quote`, `/services/dry-van-ltl` (the only one on the quote page
+is the honeypot input, hidden on purpose), no marquee cloned, registration chunk loaded
+once with no console errors, quote submit shows the notice and sends no request. Outside
+editor mode (CloudCannon preview) the same build animates normally and never loads the
+registration chunk.
+
+### `Caps` inside editable text
+
+`Caps` renders acronyms as `<span class="sc">` via `set:html`. A text region's editor
+**does not read `innerHTML`** — on mount it loads the stored value (`editor.setContent(value)`,
+checked in `editable-regions/dist/nodes/editable-text.js`), so the small-caps markup never
+reaches the saved value. So `<Caps text={x} prop="path" />` makes the `Caps` element itself
+the region host (editor build). While mounted, the region shows the plain value (acronyms at
+full size) until the next build — cosmetic, editor only. Use it for `text`/`textarea`
+fields (`data-type` span). Inside a **registered** component the re-render re-applies small
+caps, so no extra work there.
+
+Not for: values that also feed `<title>`, meta, `aria-label` or JSON-LD (Caps' own rule),
+and markdown/HTML fields (`inlineMarkdown`, `accentHtml`, `blockMarkdown` output) — those
+need `data-type="text"`/`"block"` on a host that renders the field's own HTML, or a
+registered component (chunks 8–9).
+
+### Quote form
+
+`QuoteForm` (rendered by the `quote_form` block on `/get-a-quote`): on the editor build the
+`<form>` has no `action`/`method` (a no-JS submit can't POST anywhere), and the submit handler
+returns before validation and `fetch`, showing "Preview only: quote requests are sent from
+the live site, not from CloudCannon. Nothing was sent." (`.quote-form__status.is-preview`,
+styled in `editor.css`). This applies in the Visual Editor and on the CloudCannon preview
+URL alike — neither can reach `/api/quote` (SSR, Vercel only), so the guard is `editorBuild`,
+not `window.inEditorMode`. Turnstile and the Google tag render only with their `PUBLIC_*`
+keys, which CloudCannon doesn't set. Production unchanged (same HTML, same JS).
+
+### Header and footer regions
+
+All primitive regions bound to data files — no registered component (see D7-5).
+
+**Header** (`Header.astro` + `MegaMenu.astro`; desktop bar, mega panels, mobile drawer):
+
+| Element | Binding |
+| --- | --- |
+| Top-level labels (bar + drawer) | `@data[navigation].<services\|industries\|company\|blog>.label` (`<editable-text>` beside the chevron; the drawer's existing `<span>`) |
+| Phone (bar + drawer) | `@data[site].phone` on the existing `<span>` |
+| Group labels | `@data[navigation].industries.groupLabel`, `.company.groupLabel`. Services group labels are the category names from `services.ts` (`SERVICE_CATEGORY_LABEL`) — code, not editable (Open question 2) |
+| Services / Industries items | `@file[/src/content/services/<slug>.md].title` / `.blurb` and `@file[/src/content/industries/<slug>.md].title` / `.blurb` on the `Caps` elements — edits write the entry files |
+| Company items | array `@data[navigation].company.links` on the `<ul>`; `<li>` array-items; relative `title`, `blurb` (Caps) |
+| CTA eyebrow / line / button | `@data[navigation].<id>.cta.eyebrow`, `.cta.line`, `.cta.label`. Industries line = `@data[site].tagline` + `@data[navigation].industries.cta.line` (two regions; `nav.ts` now keeps them as `cta.lead` + `cta.line`). Company button = the phone number: no region (edit `phone` in Site settings) |
+| Overview link | `@data[navigation].<id>.overviewLabel` |
+
+**Footer** (`Footer.astro`):
+
+| Element | Binding |
+| --- | --- |
+| Trust line | `@data[site].trustLine` |
+| Address | `@data[site].address.street`, `.locality`, `.region`, `.postal` (three `<editable-text>` on line 2) |
+| Phone / email links | `@data[site].phone`, `@data[site].email` |
+| Column headings | `@data[footer].trailerHeading`, `.facilityHeading`, `.companyHeading` |
+| Service links | `@file[/src/content/services/<slug>.md].title` (Caps) |
+| Company links | array `@data[footer].companyLinks`, relative `label` |
+| Authority statement | `@data[footer].authorityNote` (`<editable-text>`; PLACEHOLDER tag and bold reminder stay developer chrome, C2-4) |
+| Copyright | `@data[site].legalName` (`<editable-text>`); year computed |
+| Legal links | array `@data[footer].legalLinks`, relative `label` |
+| Social links | array `@data[site].socials`, relative `platform`; `<template>` blueprint so an emptied list can be refilled |
+
+Every bound key has an explicit input: `file_config` for `site`/`navigation`/`footer` and
+their structures (`address`, `social_links`, `nav_services`, `nav_industries`, `nav_company`,
+`nav_blog`, `nav_cta`, `nav_links`, `footer_links`), and the services/industries collection
+`_inputs` (`title` text, `blurb` textarea). All are strings → text regions take them.
+
+Hrefs (`navigation.*.cta.href`, `company.links[].href`, `footer.*Links[].href`,
+`site.socials[].url`, `phoneE164`) are sidebar fields — they appear after the next build.
+New array items clone the first item's markup (lists always have items) or, for socials,
+the blueprint.
+
+### Verification
+
+| Check | Result |
+| --- | --- |
+| `pnpm check` | 0 errors, 0 warnings, 4 hints (pre-existing) |
+| `pnpm prerender:verify` | 30/30 |
+| `rm -rf dist .vercel .astro && pnpm build` | pass |
+| `pnpm sitemap:verify` | 67/67 |
+| `npx @cloudcannon/cli validate .` | pass (29 files) |
+| `npx pnpm@11.0.8 install --frozen-lockfile` | pass |
+| Production output vs the pre-chunk build (HEAD + package only) | **byte-identical** — every file in `.vercel/output/static`, `_astro/` included (`diff -r` empty) |
+| Production `_astro` / HTML grep for `cc_components`, `registerAstroComponent`, `editable-regions`, `inEditorMode`, `cms-editor-active`, `data-editable`, `editable-text` | 0 hits |
+| Screenshots 1280px vs `baseline/static` (verify6 `shot.cjs`) | `/`, `/get-a-quote`, `/services/dry-van-ltl` **0.000 %**, heights identical |
+| Editor build (`PUBLIC_EDITOR_BUILD=true`) | pass; `registerComponents.*.js` present (74,438 B, 20,780 B gzip — loaded only in the Visual Editor); +79 KB JS total vs production (that chunk, a 1 KB `editor-build` chunk, BaseLayout script now a file); CSS identical |
+| Editor build regions, per page | **165** = header 119 (93 `text`, 2 `array`, 8 `array-item`, 16 `<editable-text>`) + footer 46 (25 `text`, 3 `array`, 9 `array-item`, 9 `<editable-text>`); 68 pages × 165 = 11,220. Every `@file[…]` path exists |
+
+The tree was rebuilt as a normal production build at the end.
+
+### Decisions and why
+
+- **D7-1 — Everything editor-only is gated on `editorBuild`, attributes included.** Production stays on Vercel and must not change; with the build-time flag, Vite/Rollup remove each branch and Astro drops `undefined` attributes, which made the production output byte-identical — a stronger proof than screenshots. The cost is the `edit()` idiom in templates (the skill writes attributes unconditionally). The integration itself stays registered on both builds: it adds no page script and left production byte-identical when added alone.
+- **D7-2 — `edit()` per attribute, not an attribute-object spread.** Spreads make Astro add `astro-<hash>` classes in production (D7-1 would fail).
+- **D7-3 — No `js` flag in the Visual Editor** rather than overriding every hidden state: every reveal/watermark/tilt/parallax/marquee hidden state is already gated on `html.js` (the no-JS fallback), so this one line shows the site's designed static state. `editor.css` overrides remain as the backstop.
+- **D7-4 — GSAP via `reducedMotion()`.** All 22 scenes already paint a legible static end state for reduced motion; reusing it is one line, keeps the scenes' DOM stable for the editor, and stops count-ups/loops.
+- **D7-5 — Header and footer use primitive regions, not registered components.** Both read their data at module scope (`NAV_ITEMS`, `footer.json`, `SITE`), and `Header` reads `Astro.url` (not shimmed in a re-render). Every visible string is a direct field value except the Industries CTA line (split into two regions instead) and the Caps-rendered titles (§ `Caps` inside editable text). Registering them would need a props refactor for no visible gain; sidebar-only href changes show after a build.
+- **D7-6 — Mega-menu service/industry items bind to the entry files (`@file`).** They are the entries' own `title`/`blurb`; the skill's cross-collection rule. The same values are edited on the service/industry pages (chunk 8).
+- **D7-7 — Quote form guard keys on `editorBuild`, not `inEditorMode`.** The CloudCannon preview URL (outside the editor) can't reach `/api/quote` either.
+- **D7-8 — `componentMap.ts` holds a single `astroComponents` map that spreads the existing dispatcher maps** (when chunks 8/9 add them) instead of moving them: `PageBlocks`/`ServiceBlocks` and their type-checked maps (`sections/index.ts`, `service-blocks/index.ts`) stay the one place each `_type` maps to a component. Empty in chunk 7 so no unchecked component enters the editor bundle.
+- **D7-9 — Exact version pin** `0.0.25`: 0.0.x releases can change behaviour.
+
+### Open questions (default taken)
+
+1. **Hardcoded shared labels** — header "Get a Quote" button, mobile "Get a Quote", sticky call bar "Call us" / "Get a Quote", Logo lockup ("Comet National", "Est. 1995 · Atlanta, GA"). Default: stay code (C2-9 already keeps the shared "Get a Quote" CTAs in code; the logo is brand artwork). Alternative: `navigation.quoteLabel` etc. (config + data change).
+2. **Services menu group labels** ("By trailer", "By facility", "Managed") come from `SERVICE_CATEGORY_LABEL` in `services.ts`. Default: code (they are category names, also used on hubs). Alternative: move to `navigation.json`.
+3. **Mega-menu regions need hover** — the panel closes when the pointer leaves it. Default: accept (regions work while the panel is open; the mobile drawer at narrow widths stays open). Alternative: keep panels open on click in the editor.
+4. **Phone edited inline without `phoneE164`** — the visible number can be changed in the header/footer while the dial link keeps the old number until `phoneE164` is changed in Site settings (its input comment says so). Default: accept.
+5. **`package-lock.json`** (stray, audit Q5) is not updated with the new dependency. Default: leave (CloudCannon and Vercel install with pnpm).
+
+### What chunks 8 and 9 must do (shared contract)
+
+Both chunks:
+- Use `edit()` / `EditableText` / `EditableComponent` / `Caps prop` — never unconditional attributes, never attribute spreads. Prove production stays byte-identical: build before and after (`diff -r` of `.vercel/output/static`).
+- Add each re-renderable component to `astroComponents` in `src/cloudcannon/componentMap.ts` — spread the existing maps, keys = `_type` exactly. Before adding one, grep it and everything it renders for `Astro.` reads beyond `props`/`slots`/`request` (none in the section/service blocks today; `Header`, `BaseHead`, `BaseLayout` read `Astro.url` and must not be registered), for `.svg` component imports (none today), and guard every optional field / `image?.src`.
+- Page-builder wrappers: `data-editable={edit("array")} data-prop={edit("content_blocks")} data-component-key={edit("_type")}` on the container and `data-editable={edit("array-item")} data-component={edit(block._type)}` on each block's own wrapper — in the route/view template that owns the loop (`PageBlocks.astro`, `ServiceBlocks.astro`), not inside the block. The skill wants the array-item in the page template; here the dispatchers are that loop.
+- Re-render inputs: registered blocks get only their block data plus `data-literal-*`. The per-page `look` (C3-4, C5-1) and `headingWidth` (C4-2) must be passed as `data-literal-look` / `data-literal-headingwidth` on the array-item (keys lowercase) or accepted as a preview-only difference (C3 OQ4, C4 OQ3).
+- Inside registered blocks, no hidden start state needs a patch (`html.js` is absent in the editor, D7-3); GSAP scenes inside re-rendered markup do **not** re-run (diffed-in scripts are inert) — keep hero-art scenes outside re-rendered regions, or accept their blank re-render state in the editor.
+- Check `<template>` blueprints for arrays that can be empty (`clients`, `stats`, `items`, `bullets`, `faqs`), using `:nth-of-type` if a selector counts children; and add `.cms-editor-active` min-size CSS for empty containers to `src/cloudcannon/editor.css`.
+- Fill in their census rows below and run the completeness checklist + pre-handoff sweep against the **editor** build.
+
+Chunk 8 (services + industries):
+- `ServicePillarLayout` hero (title, equityLine, blurb via Caps; category-dependent flavour → component or sidebar), FAQs (`faqs` array: `q`, `a`), related (`relatedSlugs` select → registered lookup component), industries-that-buy (derived), closer and fixed headings (`@data[layouts].service.*`), spec strip (`@data[layouts].service.facilityFacts` array), How it works (`@data[process].steps`, inside `HowItWorksFlow` — a GSAP scene; bind text by index or accept sidebar), service-blocks array (`content_blocks`, 4 types).
+- `IndustryLayout` / `IndustryPage`: hero (`title`, `equityLine`, `heroLede`, `buyer`), three section intros (`challengesSection.*`, `cargoSection.*`, `whySection.*`), `challenges` array, `cargoExamples` primitive array (`data-prop=""` items), services route card (from `serviceSlugs` → lookup), closer/headings (`@data[layouts].industry.*`).
+- Hero-art animation scenes are presentational (`animation` hidden) — no regions.
+
+Chunk 9 (pages + posts):
+- All 23 page blocks (`content_blocks` on `PageBlocks.astro`; inset blocks rendered inside `PageHero` stay items of the same flat array — wrap without adding siblings, C5 OQ4), photo pickers (`photo` is a key into `photos.json`, so a select, not an image region), `stat_band` values (count-up already static in the editor), `trust_strip.clients` (primitive array), `testimonials`, `post_list`/`service_listing`/`industry_listing` (derived → sidebar/`@file`).
+- `TextPage` (privacy/terms): `@content` on the body wrapper; `eyebrow`, `notice`, `title`.
+- `BlogPostLayout`: `@content` around `<slot />` (`.post-body`), `title`/`summary` via `Caps prop`, author/date/tags (date formatted → sidebar). The post CTA ("Have a load like this?", "Tell us about the freight.", body) is hardcoded in the layout — needs a data-file home (e.g. a `post` group in `layouts.json`: config + data change) or a recorded exception. Related posts are other entries (`@file` or sidebar).
+- `/get-a-quote`: the form fields stay developer-owned; the guard is done (above).
+
+## Section census
+
+Treatments per [visual-editing.md § Section census](../../.claude/skills/cloudcannon-visual-editing/visual-editing.md#section-census). "Status" says who implements the row. Block rows apply on every page that places the block.
+
+### Shared UI (all pages) — chunk 7, implemented
+
+| Page | Section | Treatment | Binding plan | Data completeness | Justification |
+| --- | --- | --- | --- | --- | --- |
+| All | Header bar labels | data-file | `@data[navigation].<id>.label` | All in `navigation.json` | — |
+| All | Header phone | data-file | `@data[site].phone` | `site.json`; dial link from `phoneE164` (sidebar) | — |
+| All | Header "Get a Quote" button, logo lockup | none (code) | — | Hardcoded label; brand artwork | Shared CTA label kept in code (C2-9); logo is artwork — Open question 1 |
+| All | Mega menu — Services groups | combined (`@file`) | items `@file[/src/content/services/<slug>.md].title/.blurb` | Group labels from `SERVICE_CATEGORY_LABEL` (code) | Group labels: Open question 2 |
+| All | Mega menu — Industries group | data-file + `@file` | `@data[navigation].industries.groupLabel`; items `@file[/src/content/industries/<slug>.md].title/.blurb` | Complete | — |
+| All | Mega menu — Company group | data-file + array | `@data[navigation].company.links` (array); relative `title`, `blurb`; `@data[navigation].company.groupLabel` | Complete (href sidebar) | — |
+| All | Mega menu CTAs | data-file | `@data[navigation].<id>.cta.eyebrow/.line/.label`; industries lead `@data[site].tagline` | Company button = phone (Site settings) | — |
+| All | Mega menu / drawer overview links | data-file | `@data[navigation].<id>.overviewLabel` | Complete | — |
+| All | Mobile drawer | data-file + array + `@file` | Same paths as the mega menu | Complete | — |
+| All | Sticky mobile call bar | none (code) | — | "Call us", "Get a Quote" hardcoded; phone link from `site.json` | Shared CTA labels kept in code (C2-9) — Open question 1 |
+| All | Footer brand (trust line, address, phone, email) | data-file | `@data[site].trustLine`, `.address.street/.locality/.region/.postal`, `.phone`, `.email` | Complete | — |
+| All | Footer service columns | data-file + `@file` | headings `@data[footer].trailerHeading/.facilityHeading`; links `@file[…services/<slug>.md].title` | Complete | — |
+| All | Footer company column | data-file + array | `@data[footer].companyHeading`; `@data[footer].companyLinks` array, relative `label` | Complete (href sidebar) | — |
+| All | Footer authority note | data-file | `@data[footer].authorityNote` | PLACEHOLDER tag is developer chrome (C2-4) | — |
+| All | Footer base (copyright, legal links, socials) | data-file + array | `@data[site].legalName`; `@data[footer].legalLinks` array (`label`); `@data[site].socials` array (`platform`, `<template>`) | Year computed | — |
+| `/get-a-quote` | Quote form behaviour | external | Editor build never posts; notice instead | Form fields developer-owned (audit) | Backend is Vercel SSR (`/api/quote`) |
+
+### Services, industries — chunk 8 (proposed)
+
+| Page | Section | Treatment | Binding plan | Data completeness | Justification |
+| --- | --- | --- | --- | --- | --- |
+| `/services/*` (12) | Hero (3 flavours by `category`) | component + text | `<EditableComponent>` around the hero or text regions on `title`, `equityLine`, `blurb` (Caps) | Eyebrow `Service · {categoryLabel}` computed (C2-9); breadcrumbs derived | — |
+| `/services/*` | Hero art scene | none | — | `animation` hidden, presentational | GSAP scene, no copy |
+| `/services/*` | Facility spec strip | data-file + array | `@data[layouts].service.facilityFacts` | Complete | — |
+| `/services/*` | Body blocks | array (page builder) | `content_blocks`, `data-component-key="_type"`; 4 registered service blocks with nested text/array regions | `look` from route (pass as literal) | — |
+| `/services/*` | How it works | data-file | `@data[layouts].service.howEyebrow/.howHeading`; steps `@data[process].steps` | Step icons index-derived | — |
+| `/services/*` | FAQ | array | `faqs` (`q`, `a`); headings `@data[layouts].service.faqEyebrow/.faqHeading` | Complete | — |
+| `/services/*` | Related services | select → component | `relatedSlugs` via a registered lookup component | Titles/blurbs from other entries | — |
+| `/services/*` | Industries that buy it | derived | headings `@data[layouts].service.industriesEyebrow/.industriesHeading`; items derived from industries `serviceSlugs` | Items edited on industries | — |
+| `/services/*` | Closer CTA | data-file | `@data[layouts].service.closers.<category>.title/.body` | Phone from `site.json` | — |
+| `/industries/*` (4) | Hero | text / component | `title`, `equityLine`, `heroLede`, `buyer` | Monogram `title.charAt(0)` computed | — |
+| `/industries/*` | Services route card | select → component | `serviceSlugs` lookup; `@data[layouts].industry.servicesHeading` | Eyebrow "Services we recombine for {industry}" computed (C2-9) | — |
+| `/industries/*` | Challenges / cargo / why sections | text + array | `challengesSection.*`, `challenges` (`challenge`, `answer`), `cargoSection.*`, `cargoExamples` (`data-prop=""`), `whySection.*` | `headingWidth` from route | — |
+| `/industries/*` | How it works, closer | data-file | `@data[layouts].industry.*`, `@data[process].steps` | Complete | — |
+
+### Pages, posts — chunk 9 (proposed)
+
+| Page | Section | Treatment | Binding plan | Data completeness | Justification |
+| --- | --- | --- | --- | --- | --- |
+| All page-builder pages (`/`, `/why-comet`, `/carriers`, `/contact`, `/get-a-quote`, `/locations/atlanta`, `/services`, `/industries`, `/blog`, editor-made pages) | Block list | array (page builder) | `content_blocks` on `PageBlocks.astro`, `data-component-key="_type"`, `data-component={_type}` per block; 23 blocks registered | Inset blocks render inside `page_hero` (C5-2) | — |
+| Page-builder pages | `home_hero` block | combined | `eyebrow`, `title`/`lede` (html → `data-type="text"`), `specsLabel`, `specs` (primitive array) | `showPhone` sidebar; phone from site | — |
+| Page-builder pages | `page_hero` block | combined | `eyebrow`, `title` (html), `lede`, `facts` array; `photo`/`tone`/`actions`/`visual`/`ticker`/`breadcrumbs` sidebar (re-render) | Ticker from `SERVICES`; post count live | — |
+| Page-builder pages | `photo_band` block | text + select | `eyebrow`, `caption`; `photo` select (key into `photos.json`) re-render | — | Photo is a select, not an image field |
+| Page-builder pages | Blocks `trust_strip`, `mode_selector`, `industries_band`, `coverage_map`, `how_it_works`, `quote_cta`, `comet_difference`, `origin_story`, `mission_vision`, `numbered_cards`, `checklist_panel`, `contact_details`, `quote_form`, `location_details`, `stat_band`, `testimonials`, `rich_text` | combined (text + array) | Every field in the chunk 1 contract; arrays (`clients`, `cards`, `stats`, `items`, `hours`, `bullets`, `specs`) with nested regions | Values from `site.json` shown in blocks: `@data[site]` or sidebar | — |
+| Page-builder pages | Blocks `service_listing`, `industry_listing`, `post_list` | text + derived | headings/`emptyMessage`; listed items from collections (`@file` or edited at source) | Items derived | — |
+| `/privacy`, `/terms`, editor-made text pages | Body + head | text | `@content` on the body wrapper; `eyebrow`, `notice`, `title`; `showContact` sidebar | Contact block from `site.json` | — |
+| `/blog/*` (40) | Post header | text | `title`, `summary` (Caps `prop`), `author`; tags array | Date, read time computed | — |
+| `/blog/*` | Body | text | `@content` around `<slot />` | — | — |
+| `/blog/*` | Post CTA | data-file (needs a home) | Proposed `@data[layouts].post.*` | **Hardcoded in `BlogPostLayout`** | — |
+| `/blog/*` | Related posts | derived | Other entries (`@file` or edit at source) | — | — |
+| `/404` | System page | none | — | Hardcoded template (audit census) | Not an editor page (no collection entry) |

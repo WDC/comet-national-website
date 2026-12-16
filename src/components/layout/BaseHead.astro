@@ -3,6 +3,7 @@ import { resolveSeo, type PageSeo } from "@lib/seo";
 import { organizationSchema, websiteSchema, breadcrumbSchema, breadcrumbsFromPath, crumbTitles } from "@lib/schema";
 import { ogImageForPath } from "@lib/og/pages";
 import { SITE } from "@lib/site";
+import { editorBuild } from "@lib/editor-build";
 import JsonLd from "@components/seo/JsonLd.astro";
 import "@styles/base.css";
 import "@styles/motion.css";
@@ -46,7 +47,13 @@ if (showBreadcrumbs) {
 <!-- Set the JS flag before first paint so `.reveal` hidden states only apply
      when JavaScript can un-hide them. No-JS users (and non-executing crawlers)
      see fully rendered content instead of blank scroll-reveal slabs. -->
-<script is:inline>document.documentElement.classList.add("js");</script>
+{editorBuild ? (
+  /* CloudCannon editor build: no `js` flag inside the Visual Editor, so the
+     hidden reveal states never apply there (see src/cloudcannon/editor.css). */
+  <script is:inline>if (!window.inEditorMode) document.documentElement.classList.add("js");</script>
+) : (
+  <script is:inline>document.documentElement.classList.add("js");</script>
+)}
 
 <title>{seo.title}</title>
 <meta name="description" content={seo.description} />

@@ -1,0 +1,9 @@
+---
+/**
+ * Editor-build-only additions to <head>: the Visual Editor CSS overrides.
+ * Renders nothing on the production build.
+ */
+import { editorBuild } from "@lib/editor-build";
+import editorCss from "./editor.css?raw";
+---
+{editorBuild && <Fragment set:html={`<style>${editorCss}</style>`} />}

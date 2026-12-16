@@ -5,8 +5,10 @@
  * treatment. Rendered inside the desktop navbar; the mobile drawer renders
  * the same NavSection data as expanding slabs (see Header.astro).
  */
-import type { NavSection } from "@lib/nav";
+import { navItemProp, type NavSection } from "@lib/nav";
 import Caps from "@components/ui/Caps.astro";
+import EditableText from "@/cloudcannon/EditableText.astro";
+import { edit, dataPath } from "@/cloudcannon/editable";
 
 interface Props {
   section: NavSection;
@@ -29,14 +31,14 @@ const columns = wide ? 2 : section.groups.length;
   <div class="mega-menu__inner container-content">
     {section.groups.map((g) => (
       <div class={`mega-menu__group${wide ? " mega-menu__group--wide" : ""}`}>
-        <div class="eyebrow mega-menu__group-label">{g.label}</div>
-        <ul class="mega-menu__list">
+        <div class="eyebrow mega-menu__group-label" data-editable={edit(g.labelSource && "text")} data-prop={edit(g.labelSource)}>{g.label}</div>
+        <ul class="mega-menu__list" data-editable={edit(g.itemsSource && "array")} data-prop={edit(g.itemsSource)}>
           {g.items.map((item) => (
-            <li>
+            <li data-editable={edit(g.itemsSource && "array-item")}>
               <a href={item.href} class="mega-menu__item">
-                <span class="mega-menu__item-title"><Caps text={item.title} /></span>
+                <span class="mega-menu__item-title"><Caps text={item.title} prop={navItemProp(g, item, "title")} /></span>
                 {item.blurb && (
-                  <span class="mega-menu__item-blurb"><Caps text={item.blurb} /></span>
+                  <span class="mega-menu__item-blurb"><Caps text={item.blurb} prop={navItemProp(g, item, "blurb")} /></span>
                 )}
               </a>
             </li>
@@ -45,13 +47,15 @@ const columns = wide ? 2 : section.groups.length;
       </div>
     ))}
     <div class="mega-menu__cta on-dark">
-      <div class="eyebrow">{section.cta.eyebrow}</div>
-      <p class="mega-menu__cta-line">{section.cta.line}</p>
-      <a href={section.cta.href} class="mega-menu__cta-link">{section.cta.label} →</a>
+      <div class="eyebrow" data-editable={edit("text")} data-prop={edit(`${section.source}.cta.eyebrow`)}>{section.cta.eyebrow}</div>
+      <p class="mega-menu__cta-line">{section.cta.lead && (
+        <><EditableText prop={dataPath("site", "tagline")}>{section.cta.lead}</EditableText>{" "}</>
+      )}<EditableText prop={`${section.source}.cta.line`}>{section.cta.line}</EditableText></p>
+      <a href={section.cta.href} class="mega-menu__cta-link"><EditableText prop={section.cta.labelEditable === false ? undefined : `${section.source}.cta.label`}>{section.cta.label}</EditableText> →</a>
     </div>
     <div class="mega-menu__footer">
       <a href={section.href} class="mega-menu__overview">
-        {section.overviewLabel} <span aria-hidden="true">→</span>
+        <EditableText prop={`${section.source}.overviewLabel`}>{section.overviewLabel}</EditableText> <span aria-hidden="true">→</span>
       </a>
     </div>
   </div>

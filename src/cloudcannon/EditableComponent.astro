@@ -1,0 +1,35 @@
+---
+/**
+ * `<editable-component>` wrapper at the call site of a standalone registered
+ * component (the skill's standalone-wrapper rule: the component root stays
+ * plain markup). Editor build only: on production it renders just its slot.
+ *
+ *   <EditableComponent name="industry-sections" prop="cargoSection">
+ *     <IndustrySection {...cargoSection} />
+ *   </EditableComponent>
+ *
+ * `name` must be a key registered in src/cloudcannon/registerComponents.ts.
+ * `literals` pass call-site props through a re-render (`data-literal-<key>`;
+ * keys are lowercased by the runtime, so use lowercase or snake_case names).
+ */
+import { editorBuild } from "@lib/editor-build";
+
+interface Props {
+  name: string;
+  /** `data-prop` path of the component's data. Never an empty string. */
+  prop: string;
+  literals?: Record<string, string>;
+}
+const { name, prop, literals = {} } = Astro.props;
+if (editorBuild && !prop) {
+  throw new Error(`EditableComponent "${name}": data-prop must not be empty`);
+}
+const literalAttrs = Object.fromEntries(
+  Object.entries(literals).map(([k, v]) => [`data-literal-${k.toLowerCase()}`, v]),
+);
+---
+{editorBuild ? (
+  <editable-component data-component={name} data-prop={prop} {...literalAttrs}><slot /></editable-component>
+) : (
+  <slot />
+)}
