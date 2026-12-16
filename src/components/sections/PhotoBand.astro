@@ -6,7 +6,7 @@
  * and captioned in the operator voice.
  */
 import { Image } from "astro:assets";
-import { PHOTOS, type PhotoKey } from "@lib/photos";
+import { getPhoto, type PhotoKey } from "@lib/photos";
 
 interface Props {
   photo: PhotoKey;
@@ -16,7 +16,7 @@ interface Props {
   priority?: boolean;
 }
 const { photo, eyebrow, caption, priority = false } = Astro.props;
-const p = PHOTOS[photo];
+const p = getPhoto(photo);
 ---
 <figure class="photo-band" data-reveal>
   <Image

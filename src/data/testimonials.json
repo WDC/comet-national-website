@@ -1,0 +1,23 @@
+[
+  {
+    "id": "waite",
+    "body": "I’ve shipped freight all over the country with Comet for years. Their team handles partial flatbed loads cleaner and cheaper than any LTL carrier I’ve quoted. They actually answer the phone.",
+    "author": "B. Waite",
+    "role": "Operations Manager",
+    "company": "Industrial supplier, Southeast"
+  },
+  {
+    "id": "villalobos",
+    "body": "When a container showed up at the wrong port we had 36 hours to get the freight to the jobsite. Comet transloaded it the same afternoon and split it across two trucks. They saved a multi-million-dollar program.",
+    "author": "L. Villalobos",
+    "role": "Logistics Coordinator",
+    "company": "Construction GC"
+  },
+  {
+    "id": "cabello",
+    "body": "Our broker dropped a distressed load on us at 9 p.m. Comet had a crew at the dock by midnight, restacked and rewrapped everything, and got it out by morning. That’s the kind of partner we needed.",
+    "author": "R. Cabello",
+    "role": "Plant Manager",
+    "company": "Building materials manufacturer"
+  }
+]

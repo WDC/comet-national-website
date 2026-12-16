@@ -10,11 +10,10 @@
  *
  * Reduced motion: all nodes lit, connectors full — a clean static end-state.
  */
-const steps = [
-  { id: 1, title: "Get a quote", body: "One call, every mode. We match the right trailer to your load." },
-  { id: 2, title: "Schedule the shipment", body: "Pickup, transload, paperwork, delivery — handled." },
-  { id: 3, title: "Rest easy", body: "Real updates, real people. We solve the whole problem." },
-];
+import processData from "@/data/process.json";
+
+// Copy lives in src/data/process.json; ids (and so the icons) follow position.
+const steps = processData.steps.map((s, i) => ({ id: i + 1, title: s.title, body: s.body }));
 ---
 <div class="how-flow" data-how-flow>
   <ol class="how-flow__steps">

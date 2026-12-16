@@ -1,0 +1,42 @@
+{
+  "trailerHeading": "By trailer",
+  "facilityHeading": "Facility & managed",
+  "companyHeading": "Company",
+  "companyLinks": [
+    {
+      "label": "Why Comet",
+      "href": "/why-comet"
+    },
+    {
+      "label": "Industries",
+      "href": "/industries"
+    },
+    {
+      "label": "Blog",
+      "href": "/blog"
+    },
+    {
+      "label": "Atlanta facility",
+      "href": "/locations/atlanta"
+    },
+    {
+      "label": "Carriers",
+      "href": "/carriers"
+    },
+    {
+      "label": "Contact",
+      "href": "/contact"
+    }
+  ],
+  "authorityNote": "MC #\u00a0______ · USDOT #\u00a0______ · Cargo & auto-liability insurance statement.",
+  "legalLinks": [
+    {
+      "label": "Privacy Policy",
+      "href": "/privacy"
+    },
+    {
+      "label": "Terms of Use",
+      "href": "/terms"
+    }
+  ]
+}

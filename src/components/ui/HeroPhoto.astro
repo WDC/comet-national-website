@@ -24,7 +24,7 @@
  * eagerly at high priority; quality sits low because the wash hides artefacts.
  */
 import { Image } from "astro:assets";
-import { PHOTOS, type PhotoKey } from "@lib/photos";
+import { getPhoto, type PhotoKey } from "@lib/photos";
 
 interface Props {
   photo: PhotoKey;
@@ -43,7 +43,7 @@ interface Props {
   class?: string;
 }
 const { photo, tone = "light", grid = false, wash = "left", priority = true, class: className } = Astro.props;
-const p = PHOTOS[photo];
+const p = getPhoto(photo);
 const classes = ["hero-photo", `hero-photo--${tone}`, `hero-photo--wash-${wash}`, grid ? "hero-photo--grid" : null, className]
   .filter(Boolean)
   .join(" ");

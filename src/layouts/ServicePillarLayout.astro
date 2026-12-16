@@ -8,6 +8,8 @@ import { SERVICES, type ServiceItem, type ServiceCategory, getService, getIndust
 import Caps from "@components/ui/Caps.astro";
 import HeroPhoto from "@components/ui/HeroPhoto.astro";
 import { photoForService } from "@lib/photos";
+import { escapeHtml } from "@lib/typography";
+import layouts from "@/data/layouts.json";
 
 interface Props {
   service: ServiceItem;
@@ -34,23 +36,21 @@ const watermarkWord = service.title.split(" ")[0];
 const categoryLabel =
   flavor === "trailer" ? "By trailer" : flavor === "facility" ? "By facility" : "Managed";
 
-// Vary the closing CTA by service family so all 12 pages don't end on the exact
-// same "Tell us about the load" block.
-const CLOSERS: Record<ServiceCategory, { title: string; body: string }> = {
-  trailer: {
-    title: "Tell us about the load.",
-    body: "Dimensions, weight, where it’s going, and when it has to be there. We’ll put the right trailer under it.",
-  },
-  facility: {
-    title: "Tell us what the dock needs to do.",
-    body: "Transload, cross-dock, recover, or store — describe the freight and the deadline, and we’ll handle it from our dock.",
-  },
-  managed: {
-    title: "Tell us about the problem.",
-    body: "One call, every mode. Describe the freight and we’ll figure out how it moves — and move it.",
-  },
-};
-const closer = CLOSERS[flavor];
+// Fixed headings, the facility spec strip and the per-family closing CTA
+// (varied so all 12 pages don't end on the same block) live in
+// src/data/layouts.json, editable in CloudCannon.
+const copy = layouts.service;
+const closer = copy.closers[flavor];
+
+// Spec-strip figures: all-digit values get tabular figures; acronyms render as
+// small-cap <abbr>s with an expansion where we know one.
+const ABBR_TITLES: Record<string, string> = { ATL: "Atlanta", US: "United States", CA: "Canada" };
+const factNumClass = (value: string) => (/^\d+$/.test(value) ? "spec-strip__num tnum" : "spec-strip__num");
+const factHtml = (value: string) =>
+  escapeHtml(value).replace(/\b([A-Z][A-Z0-9]*[A-Z])\b/g, (acro) => {
+    const expansion = ABBR_TITLES[acro];
+    return expansion ? `<abbr class="sc" title="${expansion}">${acro}</abbr>` : `<span class="sc">${acro}</span>`;
+  });
 
 // Photographic ground behind the hero copy — per-service image from the registry.
 const heroPhoto = photoForService(service.slug);
@@ -137,10 +137,9 @@ const heroPhoto = photoForService(service.slug);
           </div>
 
           <ul class="spec-strip pillar__facts reveal-stagger" data-reveal>
-            <li><span class="spec-strip__num tnum">1995</span><span class="spec-strip__label">On the dock since</span></li>
-            <li><span class="spec-strip__num"><abbr class="sc" title="Atlanta">ATL</abbr></span><span class="spec-strip__label">Home facility</span></li>
-            <li><span class="spec-strip__num"><abbr class="sc" title="United States">US</abbr> + <abbr class="sc" title="Canada">CA</abbr></span><span class="spec-strip__label">Coverage</span></li>
-            <li><span class="spec-strip__num tnum">1</span><span class="spec-strip__label">Call to place it</span></li>
+            {copy.facilityFacts.map((f) => (
+              <li><span class={factNumClass(f.value ?? "")} set:html={factHtml(f.value ?? "")} /><span class="spec-strip__label">{f.label}</span></li>
+            ))}
           </ul>
         </div>
       </header>
@@ -193,15 +192,15 @@ const heroPhoto = photoForService(service.slug);
       <slot />
 
       <section class="pillar__how">
-        <p class="eyebrow">How it works</p>
-        <h2 class="pillar__h2 display">Quote. Schedule. Rest easy.</h2>
+        <p class="eyebrow">{copy.howEyebrow}</p>
+        <h2 class="pillar__h2 display">{copy.howHeading}</h2>
         <HowItWorksFlow />
       </section>
 
       {service.faqs && service.faqs.length > 0 && (
         <section class="pillar__faq" data-reveal>
-          <p class="eyebrow">Common questions</p>
-          <h2 class="pillar__h2 display">Before you call, in case it helps.</h2>
+          <p class="eyebrow">{copy.faqEyebrow}</p>
+          <h2 class="pillar__h2 display">{copy.faqHeading}</h2>
           <ul class="pillar__faq-list reveal-stagger" data-reveal>
             {service.faqs.map((f) => (
               <li>
@@ -220,7 +219,7 @@ const heroPhoto = photoForService(service.slug);
 
       {relatedSlugs && relatedSlugs.length > 0 && (
         <section class="pillar__related" data-reveal>
-          <p class="eyebrow">Related services</p>
+          <p class="eyebrow">{copy.relatedEyebrow}</p>
           <ul class="pillar__related-list reveal-stagger" data-reveal>
             {relatedSlugs.map((slug) => {
               const s = getService(slug);
@@ -241,8 +240,8 @@ const heroPhoto = photoForService(service.slug);
 
       {industries.length > 0 && (
         <section class="pillar__industries" data-reveal>
-          <p class="eyebrow">Common industries</p>
-          <h2 class="pillar__h2 display">Who moves freight this way.</h2>
+          <p class="eyebrow">{copy.industriesEyebrow}</p>
+          <h2 class="pillar__h2 display">{copy.industriesHeading}</h2>
           <ul class="pillar__industries-list reveal-stagger" data-reveal>
             {industries.map((ind) => (
               <li>
