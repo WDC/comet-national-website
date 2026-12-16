@@ -1,0 +1,139 @@
+---
+/**
+ * `cost_compare` block: an explainer (inline Markdown) over two price tables
+ * side by side — the left the "standard" way, the right Comet's (highlighted).
+ */
+import { inlineMarkdown, smallCapsAcronyms } from "@lib/typography";
+import SectionHead from "./SectionHead.astro";
+import type { ServiceLook } from "./look";
+
+interface PriceTable {
+  title?: string | null;
+  titleNote?: string | null;
+  rows?: Array<{ label?: string | null; value?: string | null } | null> | null;
+  totalLabel?: string | null;
+  totalValue?: string | null;
+}
+interface Props {
+  eyebrow?: string | null;
+  heading?: string | null;
+  lede?: string | null;
+  illustrativeNote?: string | null;
+  standard?: PriceTable | null;
+  ours?: PriceTable | null;
+  footnote?: string | null;
+  look?: ServiceLook;
+}
+const { eyebrow, heading, lede, illustrativeNote, standard, ours, footnote, look } = Astro.props;
+const tables = [
+  { table: standard, ours: false },
+  { table: ours, ours: true },
+].filter((t): t is { table: PriceTable; ours: boolean } => !!t.table);
+---
+<section class="cost-trap" data-reveal>
+  <SectionHead eyebrow={eyebrow} heading={heading} ledeHtml={lede ? inlineMarkdown(lede) : null} spaced look={look} />
+  {illustrativeNote && <p class="cost-trap__illustrative mono">{illustrativeNote}</p>}
+  {tables.length > 0 && (
+    <div class="cost-trap__compare">
+      {tables.map(({ table, ours }) => (
+        <article class={ours ? "cost-trap__card cost-trap__card--ours" : "cost-trap__card"}>
+          <h3 class="display"><Fragment set:html={smallCapsAcronyms(table.title ?? "")} />{table.titleNote && <Fragment> <small>— {table.titleNote}</small></Fragment>}</h3>
+          <table>
+            <tbody>
+              {(table.rows ?? []).filter((r) => !!r).map((r) => <tr><th>{r!.label}</th><td class="mono">{r!.value}</td></tr>)}
+              {(table.totalLabel || table.totalValue) && <tr><th>{table.totalLabel}</th><td class="mono cost-trap__final">{table.totalValue}</td></tr>}
+            </tbody>
+          </table>
+        </article>
+      ))}
+    </div>
+  )}
+  {footnote && <p class="cost-trap__note mono">{footnote}</p>}
+</section>
+
+<style>
+  .cost-trap__illustrative {
+    margin-top: var(--s-6);
+    margin-bottom: var(--s-3);
+    color: var(--c-ink-muted);
+    font-size: var(--t-eyebrow);
+    letter-spacing: var(--ls-wide);
+    text-transform: uppercase;
+  }
+  .cost-trap__compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-4);
+    margin-top: 0;
+  }
+  .cost-trap__card {
+    background: var(--c-bg-elevated);
+    border: 1px solid var(--c-line);
+    padding: var(--s-6);
+    transition: transform var(--d-base) var(--ease-out), box-shadow var(--d-base) var(--ease-out);
+  }
+  .cost-trap__card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px -16px rgba(22, 29, 18, 0.18);
+  }
+  .cost-trap__card tr {
+    transition: background var(--d-fast) var(--ease-out);
+  }
+  .cost-trap__card tr:hover { background: rgba(22, 29, 18, 0.03); }
+  .cost-trap__card--ours tr:hover { background: rgba(255, 255, 255, 0.04); }
+  .cost-trap__final {
+    transition: transform var(--d-base) var(--ease-out);
+  }
+  .cost-trap__card:hover .cost-trap__final {
+    transform: scale(1.06);
+  }
+  .cost-trap__card--ours {
+    background: var(--c-pine-deep);
+    color: var(--c-bg);
+    border-color: var(--c-pine-deep);
+  }
+  .cost-trap__card h3 {
+    font-size: 1.25rem;
+    margin-bottom: var(--s-4);
+    color: var(--c-ink);
+  }
+  .cost-trap__card--ours h3 { color: var(--c-bg); }
+  .cost-trap__card h3 small {
+    font-size: 0.8em;
+    font-weight: 500;
+    color: var(--c-ink-muted);
+    margin-left: 6px;
+  }
+  .cost-trap__card--ours h3 small { color: rgba(255,255,255,0.6); }
+  .cost-trap__card table { width: 100%; border-collapse: collapse; }
+  .cost-trap__card th, .cost-trap__card td {
+    padding: var(--s-2) 0;
+    border-bottom: 1px solid var(--c-line-soft);
+    text-align: left;
+    font-size: var(--t-small);
+    font-weight: 500;
+  }
+  .cost-trap__card td { text-align: right; }
+  .cost-trap__card--ours th, .cost-trap__card--ours td {
+    border-color: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.85);
+  }
+  .cost-trap__final {
+    font-size: 1.25rem !important;
+    font-weight: 700 !important;
+    color: var(--c-warn);
+  }
+  .cost-trap__card--ours .cost-trap__final { color: var(--c-accent); }
+  .cost-trap__note {
+    margin-top: var(--s-6);
+    color: var(--c-ink-muted);
+    text-align: center;
+    letter-spacing: var(--ls-wider);
+    text-transform: uppercase;
+    font-size: var(--t-eyebrow);
+  }
+
+  @media (max-width: 760px) {
+    .cost-trap__compare { grid-template-columns: 1fr; }
+  }
+</style>

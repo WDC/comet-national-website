@@ -1,81 +1,10 @@
 ---
 export const prerender = true;
-import ServicePillarLayout from "@layouts/ServicePillarLayout.astro";
+// Copy lives in src/content/services/volume-ltl.md (editable in CloudCannon);
+// this route keeps the URL, the hero-art scene and the page's look.
+import ServicePage from "@components/service-blocks/ServicePage.astro";
 import VolumeLTLSpace from "@components/animations/VolumeLTLSpace.astro";
-import { getService } from "@lib/services";
-
-const service = getService("volume-ltl")!;
-const description =
-  "Volume LTL (partial truckload) for freight too big for standard LTL but too small for a full trailer. Atlanta-based, US + Canada, no phantom accessorials.";
-
-const relatedSlugs = ["flatbed-ltl", "full-truckload", "dry-van-ltl"];
 ---
-<ServicePillarLayout
-  service={service}
-  pageTitle="Volume LTL Shipping (Partial Truckload) | Comet National"
-  pageDescription={description}
-  relatedSlugs={relatedSlugs}
->
+<ServicePage slug="volume-ltl" look={{ headingWidth: 22, bullets: "plain" }}>
   <VolumeLTLSpace slot="hero-art" />
-
-  <section data-reveal>
-    <p class="eyebrow">Who Volume LTL is for</p>
-    <h2 class="t-h2 display">Bigger than <span class="sc">LTL</span>. Smaller than a truckload.</h2>
-    <p class="t-lede">
-      6 to 24 pallets. Six linear feet to twenty-eight. The middle slice of freight
-      that gets murdered by <span class="sc">LTL</span> accessorials and overpriced by full-truckload brokers.
-      We move it for what it actually costs.
-    </p>
-    <ul class="vol-ltl__bullets reveal-stagger" data-reveal>
-      <li>6–24 pallets · 6–28 linear feet · up to 30,000 lbs</li>
-      <li>No reclass risk · no density minimums · no surprise linear-foot charges</li>
-      <li>US + Canada · one carrier all the way</li>
-      <li>Single touchpoint dispatch from Atlanta</li>
-    </ul>
-  </section>
-
-  <section data-reveal>
-    <p class="eyebrow">Why Volume LTL vs FTL</p>
-    <h2 class="t-h2 display">Don’t buy capacity you can’t use.</h2>
-    <p class="t-lede">
-      Booking a full truckload for half a load means paying for half a truck full of air.
-      Volume <span class="sc">LTL</span> shares capacity intelligently — you pay for the space, the <span class="sc">FTL</span> customer
-      pays for theirs, and the trailer leaves full. Everyone wins.
-    </p>
-  </section>
-</ServicePillarLayout>
-
-<style>
-  .t-h2 { font-size: var(--t-h2); line-height: 1.05; margin-top: var(--s-3); margin-bottom: var(--s-5); max-width: 22ch; }
-  .t-lede { color: var(--c-ink-muted); max-width: 64ch; font-size: var(--t-body-sm); }
-
-  .vol-ltl__bullets {
-    list-style: none;
-    padding: 0;
-    margin: var(--s-6) 0 0;
-    display: grid;
-    gap: var(--s-3);
-  }
-  .vol-ltl__bullets li {
-    padding: var(--s-3) var(--s-4);
-    border-left: 2px solid var(--c-accent);
-    font-family: var(--ff-mono);
-    font-size: var(--t-small);
-    background: var(--c-bg-elevated);
-    transition: padding-left var(--d-fast) var(--ease-out), border-left-width var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out);
-  }
-  .vol-ltl__bullets li:hover {
-    padding-left: calc(var(--s-4) + 4px);
-    border-left-width: 4px;
-    background: var(--c-bg);
-  }
-  .vol-ltl__cta {
-    display: inline-block;
-    margin-top: var(--s-5);
-    color: var(--c-accent);
-    font-family: var(--ff-display);
-    font-weight: 600;
-    transition: color var(--d-fast) var(--ease-out);
-  }
-  .vol-ltl__cta:hover { color: var(--c-accent-hover); }
-</style>
+</ServicePage>

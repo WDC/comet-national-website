@@ -68,3 +68,50 @@ JSON file). Configuration.md's outstanding checklist item "Data files exist and 
 2. **Footer placeholder chrome (C2-4)** — once the client supplies MC/USDOT numbers an editor can change `authorityNote`, but the red PLACEHOLDER box stays until a developer removes it. Default: accept (pre-launch dev task). Alternative: a `showPlaceholder` switch in `footer.json`.
 3. **CLAUDE.md wording** — "`src/lib/site.ts` — NAP, phone, brand strings … One source of truth" and "change these, not the pages" now mean "change `src/data/*.json` (or CloudCannon); the singletons are the import surface". Default: leave CLAUDE.md to the orchestrator / final docs pass (out of this chunk's scope).
 4. **Spec-strip acronym titles** (ATL/US/CA expansions) live in a code map; a new acronym an editor types renders as small caps without a `title`. Default: accept.
+
+## Services (chunk 3)
+
+Scope: plan.md chunk 3 — the `services` collection (12 entries), its Zod schema, the
+`SERVICES` singleton rebuilt on the entries, and the 12 per-slug route files as thin
+readers. Services are editable, not creatable (audit Q3), so every route file stays.
+No industries, pages, visual-editing, `cloudcannon.config.yml`, `astro.config.mjs` or
+`vercel.json` changes.
+
+### Files
+
+| File | What |
+| --- | --- |
+| `src/content/services/<slug>.md` (12) | Front matter only, no `_schema`, keys exactly as configuration.md's contract (`title, order, category, blurb, equityLine, schemaServiceType, pageTitle, description, animation, relatedSlugs, faqs, content_blocks`). `order` 1–12 = old `SERVICES` order; `pageTitle`/`description`/`relatedSlugs` from each route file; `animation` = the scene each route slots (all 12) |
+| `src/content.config.ts` | `services` collection (glob loader), `content_blocks` = `z.discriminatedUnion("_type", …)` over the 4 service blocks; optional fields `.nullish()` |
+| `src/lib/services.ts` | `SERVICES` built synchronously from `import.meta.glob("/src/content/services/*.md", { eager: true })` front matter, sorted by `order`; nulls mapped to `undefined`. Exported names/types unchanged (`ServiceItem`, `SERVICES_BY_CATEGORY`, `SERVICE_CATEGORY_LABEL`, `getService`, `getIndustriesForService`). `INDUSTRIES` untouched (chunk 4) |
+| `src/components/service-blocks/` | `ServiceText`, `CargoGrid`, `FeatureGrid`, `CostCompare` (one per `_type`, beside their structure files), `SectionHead` (shared eyebrow/heading/paragraph), `ServiceBlocks` (dispatcher), `index.ts` (`_type` → component map), `look.ts` (per-page presentation), `ServicePage` (entry → `ServicePillarLayout` + blocks) |
+| `src/lib/typography.ts` | `+ inlineMarkdown()` — bold/italic/links + small caps, for the `cost_compare` explainer |
+| `src/pages/services/<slug>.astro` (12) | Thin readers: `prerender = true` on line 1, import the hero-art scene, `<ServicePage slug look>` |
+
+### Verification
+
+- `rm -rf dist .vercel .astro && pnpm build` passes (no warnings); `pnpm check` 0 errors (4 pre-existing hints); `pnpm prerender:verify` 29/29; `pnpm sitemap:verify` 67/67; `npx @cloudcannon/cli validate .` passes. A second clean build is byte-identical to the first.
+- Field completeness (scripted): every file has exactly the schema's 12 keys; every block, FAQ, grid item, price table and price row has exactly its structure value's keys; every `relatedSlugs` value names an entry; computed URL `/services/<slug>/` ↔ `services/<slug>/index.html` for all 12. No `{"` template artifacts.
+- HTML parity, all 68 pages vs the pre-migration build (norm2: hashed names, `data-astro-cid-*`, inter-tag whitespace, stylesheet links ignored): **56 pages identical**, including `/`, `/services` and every page that reads `SERVICES` (menu, footer, OG, 404, quote form). The 12 service pages differ only in (a) the inlined scoped CSS block, (b) unified class names — `t-h2`/`pillar-section__h2` → `svc-h2` (+ `svc-h2--w22|26|30`), `t-lede`/`pillar-section__lede` → `svc-lede` (+ `--spaced`), `vol-ltl__bullets`/`ftl-bullets` → `svc-list`, `modes-grid` → `svc-tiles`, (c) `&` → `&amp;` in three strings (same character), and (d) one copy-markup change: "HOS" in Distressed Load Recovery's "Driver Down" tile is now small-capped (C3-5).
+- Screenshots at 1280px (reduced motion, reveals forced), baseline vs new: `/`, `/services` and 10 service pages **0.000 %**; Flatbed / Open Deck 0.004 % (the "RGN" tile title, C3-5); Distressed Load Recovery 0.024 % ("HOS", C3-5). Page heights identical on all 14.
+
+### Decisions and why
+
+- **C3-1 — `SERVICES` reads the entry files through an eager `import.meta.glob` of the `.md` front matter**, not `getCollection()` (audit D3/D4 default). Why: ~30 consumers call it at module scope (nav, OG registry, schema, layouts); a sync read keeps every call site unchanged. The route files still read their entry with `getEntry()`, so Zod validates every file on each build. `services.ts` is not imported by any `scripts/*` (tsx), so the Vite-only `import.meta.glob` is safe there.
+- **C3-2 — One `ServicePage` component does the page; route files only keep the URL, the hero scene and the look.** Every route keeps `export const prerender = true` on line 1 (Q3: no dynamic route).
+- **C3-3 — Hero-art scenes stay imported by each route** (slotted into `hero-art`) instead of resolved from the hidden `animation` name. Why: Astro bundles the CSS of every component a page imports, so a name → component map would ship all twelve scenes' styles on every service page and change each page's CSS. `animation` records the scene for reference and chunk 8; changing it in CloudCannon does nothing (it's hidden).
+- **C3-4 — Per-page presentation lives in code as a typed `look` prop** (`look.ts`): heading measure 22/24/26/30 ch, `bullets: "plain"` (volume-ltl, full-truckload had un-numbered lists — the global `.svc-bullets` numbering in `flourish.css` never applied to them), `grid: "plain"` (transloading's tiles had no diagonal sweep). Why: these were per-page design choices, not content; the contract's keys have no slot for them, and keeping them reproduces every page at 0 % pixel diff. Class names were unified per variant; the global `motion.css`/`flourish.css` rules for `.svc-bullets`, `.svc-grid`, `.cargo-grid` still apply exactly where they did.
+- **C3-5 — Small caps are a render rule per field, not stored markup** (audit D5): headings, paragraphs, tile titles/bodies and price-table titles go through `smallCapsAcronyms`; eyebrows, bullets and cargo names stay plain — which is what the hand-written pages did everywhere but one tile ("HOS expired…", now small-capped like every other tile acronym). Separately, the "RGN" tile title on Flatbed / Open Deck used to render at body-text size and muted colour (the page's scoped `.svc-grid span` rule caught its `<span class="sc">`); it now matches the other five titles. Both are accepted as consistency fixes.
+- **C3-6 — `cost_compare.lede` renders with a small inline-Markdown helper** (`inlineMarkdown`: `**bold**`, `*italic*`, `[link](url)`, acronyms small-capped, newlines collapsed) into the existing `<p>`. Why: matches the input's toolbar (bold/italic/link), stays synchronous, and avoids a `<p>` inside `<p>`. `titleNote` is stored without its "— " lead-in; the component adds it.
+- **C3-7 — Non-breaking spaces kept as U+00A0 characters** in content ("750 cubic feet", "2 hours", "4 hours", "150,000 lbs"), per C2-4.
+- **C3-8 — Blocks render nothing for empty optional parts** (eyebrow, paragraph, empty list, missing price table, empty total row) and read every field with `??` guards — content fields arrive as `null`.
+- **C3-9 — Unknown `_type` renders nothing** in `ServiceBlocks` (Zod already rejects it at build).
+
+### Open questions (default taken)
+
+1. **`look` is invisible to editors** — a heading an editor lengthens on Freight Brokerage still wraps at 30 ch; a new `service_text` with bullets on Volume LTL gets the plain list. Default: accept (presentation stays in code). Alternative: a hidden/select `look` field per entry (config + structure change).
+2. **HOS / RGN rendering changes (C3-5)** — Default: accept as fixes. Alternative: a per-item "no small caps" escape, not worth the field.
+3. **`animation` is informational (C3-3)** — Default: keep hidden; chunk 8 may use it. Alternative: drop the field from schema/content.
+4. **Visual-editing re-render of blocks (chunk 8)** — registered block components re-rendered in the browser get only block data, not the route's `look`; a live preview would show default widths/list style until save. Default: chunk 8 passes `look` through (e.g. from the route via a data attribute) or accepts the preview-only difference.
+5. **CLAUDE.md "Add a mode here first" for `src/lib/services.ts`** is now "add `src/content/services/<slug>.md`, a route file and a photo". Default: orchestrator's docs pass (as C2 open question 3).
+6. **All four block components' CSS ships on every service page** (one dispatcher imports all four). Scoped, so no visual effect; a few hundred bytes. Default: accept.

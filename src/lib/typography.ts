@@ -49,3 +49,30 @@ export function smallCapsAcronyms(input: string): string {
     return `<span class="sc">${acro}</span>${plural ?? ""}`;
   });
 }
+
+/**
+ * Render a short inline-Markdown string (bold, italic, links — the toolbar the
+ * CloudCannon editor offers on those inputs) to HTML for use inside an
+ * existing block element, with acronyms small-capped. Line breaks collapse
+ * to spaces; there is no paragraph or block syntax. Safe for set:html: text is
+ * escaped first, and link URLs are escaped and never small-capped.
+ */
+export function inlineMarkdown(input: string): string {
+  const source = input.replace(/\s*\n\s*/g, " ").trim();
+  const LINK = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+  let html = "";
+  let last = 0;
+  let m: RegExpExecArray | null;
+  while ((m = LINK.exec(source)) !== null) {
+    html += inlineEmphasis(source.slice(last, m.index));
+    html += `<a href="${escapeHtml(m[2] ?? "")}">${inlineEmphasis(m[1] ?? "")}</a>`;
+    last = m.index + m[0].length;
+  }
+  return html + inlineEmphasis(source.slice(last));
+}
+
+function inlineEmphasis(text: string): string {
+  return smallCapsAcronyms(text)
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*(.+?)\*/g, "<em>$1</em>");
+}

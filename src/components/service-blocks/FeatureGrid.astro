@@ -1,0 +1,82 @@
+---
+/** `feature_grid` block: eyebrow, heading, optional paragraph and a grid of titled items. */
+import { smallCapsAcronyms } from "@lib/typography";
+import SectionHead from "./SectionHead.astro";
+import type { ServiceLook } from "./look";
+
+interface Props {
+  eyebrow?: string | null;
+  heading?: string | null;
+  lede?: string | null;
+  items?: Array<{ title?: string | null; body?: string | null } | null> | null;
+  look?: ServiceLook;
+}
+const { eyebrow, heading, lede, items, look } = Astro.props;
+const tiles = (items ?? []).filter((i): i is { title?: string | null; body?: string | null } => !!i);
+// "sweep" uses the global .svc-grid treatment (motion.css hover rule,
+// flourish.css diagonal sweep); "plain" keeps the rule-only hover.
+const gridClass = look?.grid === "plain" ? "svc-tiles" : "svc-grid";
+---
+<section data-reveal>
+  <SectionHead eyebrow={eyebrow} heading={heading} ledeHtml={lede ? smallCapsAcronyms(lede) : null} look={look} />
+  {tiles.length > 0 && (
+    <ul class={`${gridClass} reveal-stagger`} data-reveal>
+      {tiles.map((t) => (
+        <li><strong class="display" set:html={smallCapsAcronyms(t.title ?? "")} /><span set:html={smallCapsAcronyms(t.body ?? "")} /></li>
+      ))}
+    </ul>
+  )}
+</section>
+
+<style>
+  .svc-grid,
+  .svc-tiles {
+    list-style: none;
+    padding: 0;
+    margin: var(--s-6) 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--c-line);
+    border: 1px solid var(--c-line);
+  }
+  .svc-grid li,
+  .svc-tiles li {
+    background: var(--c-bg);
+    padding: var(--s-5);
+    display: grid;
+    gap: var(--s-2);
+  }
+  .svc-grid strong,
+  .svc-tiles strong { font-size: var(--t-body-sm); color: var(--c-ink); }
+  .svc-grid span,
+  .svc-tiles span { font-size: var(--t-small); color: var(--c-ink-muted); line-height: 1.5; }
+
+  .svc-tiles li {
+    position: relative;
+    overflow: hidden;
+    transition: background var(--d-fast) var(--ease-out), transform var(--d-base) var(--ease-out);
+  }
+  .svc-tiles li::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 2px;
+    background: var(--c-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--d-base) var(--ease-out);
+  }
+  .svc-tiles li:hover { background: var(--c-bg-elevated); }
+  .svc-tiles li:hover::before { transform: scaleX(1); }
+  .svc-tiles strong {
+    transition: transform var(--d-fast) var(--ease-out);
+    display: inline-block;
+  }
+  .svc-tiles li:hover strong { transform: translateX(3px); color: var(--c-accent); }
+
+  @media (max-width: 760px) {
+    .svc-grid,
+    .svc-tiles { grid-template-columns: 1fr; }
+  }
+</style>

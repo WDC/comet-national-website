@@ -1,0 +1,37 @@
+---
+/**
+ * Eyebrow, heading and optional paragraph shared by every service-body block.
+ * Renders three siblings (no wrapper) so each block's <section> keeps the
+ * page's flat structure. `ledeHtml` is already escaped/small-capped HTML.
+ */
+import { smallCapsAcronyms } from "@lib/typography";
+import { headingClass, type ServiceLook } from "./look";
+
+interface Props {
+  eyebrow?: string | null;
+  heading?: string | null;
+  ledeHtml?: string | null;
+  /** Extra space under the paragraph, for blocks whose next element sits close. */
+  spaced?: boolean;
+  look?: ServiceLook;
+}
+const { eyebrow, heading, ledeHtml, spaced, look } = Astro.props;
+---
+{eyebrow && <p class="eyebrow">{eyebrow}</p>}
+{heading && <h2 class={headingClass(look)} set:html={smallCapsAcronyms(heading)} />}
+{ledeHtml && <p class={spaced ? "svc-lede svc-lede--spaced" : "svc-lede"} set:html={ledeHtml} />}
+
+<style>
+  .svc-h2 {
+    font-size: var(--t-h2);
+    line-height: 1.05;
+    margin-top: var(--s-3);
+    margin-bottom: var(--s-5);
+    max-width: 24ch;
+  }
+  .svc-h2--w22 { max-width: 22ch; }
+  .svc-h2--w26 { max-width: 26ch; }
+  .svc-h2--w30 { max-width: 30ch; }
+  .svc-lede { color: var(--c-ink-muted); max-width: 64ch; font-size: var(--t-body-sm); }
+  .svc-lede--spaced { margin-bottom: var(--s-8); }
+</style>

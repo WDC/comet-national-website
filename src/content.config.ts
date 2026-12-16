@@ -39,4 +39,84 @@ const posts = defineCollection({
     }),
 });
 
-export const collections = { posts };
+/**
+ * Service pages — one file per service, front matter only (no body). The
+ * filename is the URL slug (/services/<slug>); the per-slug route files in
+ * src/pages/services/ read their entry, and src/lib/services.ts builds the
+ * SERVICES singleton (menu, OG cards, listings) from the same files.
+ *
+ * Optional fields are `.nullish()`: CloudCannon writes a cleared input as a
+ * bare key, which parses to null.
+ */
+const text = z.string().nullish();
+
+const serviceBlock = z.discriminatedUnion("_type", [
+  z.object({
+    _type: z.literal("service_text"),
+    eyebrow: text,
+    heading: z.string(),
+    lede: text,
+    bullets: z.array(z.string()).nullish(),
+  }),
+  z.object({
+    _type: z.literal("cargo_grid"),
+    eyebrow: text,
+    heading: z.string(),
+    lede: text,
+    items: z.array(z.string()).nullish(),
+  }),
+  z.object({
+    _type: z.literal("feature_grid"),
+    eyebrow: text,
+    heading: z.string(),
+    lede: text,
+    items: z.array(z.object({ title: text, body: text })).nullish(),
+  }),
+  z.object({
+    _type: z.literal("cost_compare"),
+    eyebrow: text,
+    heading: z.string(),
+    /** Inline Markdown (bold, italic, links). */
+    lede: text,
+    illustrativeNote: text,
+    standard: priceTable(),
+    ours: priceTable(),
+    footnote: text,
+  }),
+]);
+
+function priceTable() {
+  return z
+    .object({
+      title: text,
+      titleNote: text,
+      rows: z.array(z.object({ label: text, value: text })).nullish(),
+      totalLabel: text,
+      totalValue: text,
+    })
+    .nullish();
+}
+
+const services = defineCollection({
+  loader: glob({ pattern: "*.md", base: "./src/content/services" }),
+  schema: z.object({
+    title: z.string(),
+    /** Position in menus and listings (SERVICES order). */
+    order: z.number(),
+    category: z.enum(["trailer", "facility", "managed"]),
+    blurb: z.string(),
+    equityLine: text,
+    /** `serviceType` for the Service JSON-LD. */
+    schemaServiceType: z.string(),
+    /** Full <title>; falls back to "<title> | Comet National". */
+    pageTitle: text,
+    description: z.string(),
+    /** Hero-art component name from src/components/animations/ (developer-owned). */
+    animation: text,
+    relatedSlugs: z.array(z.string()).nullish(),
+    faqs: z.array(z.object({ q: z.string(), a: z.string() })).nullish(),
+    content_blocks: z.array(serviceBlock).nullish(),
+  }),
+});
+
+export const collections = { posts, services };

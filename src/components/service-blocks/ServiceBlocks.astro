@@ -1,0 +1,21 @@
+---
+/**
+ * Renders a service entry's `content_blocks` in order — the sections between
+ * the hero and the shared How it works / FAQ / related tail of
+ * ServicePillarLayout. Thin dispatcher: no markup of its own.
+ */
+import type { CollectionEntry } from "astro:content";
+import { serviceBlockComponents } from "./index";
+import type { ServiceLook } from "./look";
+
+interface Props {
+  blocks: CollectionEntry<"services">["data"]["content_blocks"];
+  look?: ServiceLook;
+}
+const { blocks, look } = Astro.props;
+---
+{(blocks ?? []).map((block) => {
+  const { _type, ...props } = block;
+  const Component = serviceBlockComponents[_type];
+  return Component ? <Component {...(props as Record<string, unknown>)} look={look} /> : null;
+})}
