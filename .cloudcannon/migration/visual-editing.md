@@ -20,7 +20,7 @@ layout regions.
 | `src/lib/editor-build.ts` | New. `editorBuild` (= `PUBLIC_EDITOR_BUILD === "true"`, build-time constant) and `inEditor()` (`editorBuild && window.inEditorMode`) |
 | `src/cloudcannon/editable.ts` | New. `edit(value)` — the value on the editor build, `undefined` (attribute dropped) on production; `dataPath()` / `filePath()` path builders |
 | `src/cloudcannon/EditableText.astro`, `EditableComponent.astro` | New. `<editable-text>` / `<editable-component>` hosts on the editor build; just `<slot />` on production |
-| `src/cloudcannon/componentMap.ts`, `registerComponents.ts` | New. `astroComponents` map (empty — chunks 8/9 fill it) and the registration loop over it |
+| `src/cloudcannon/componentMap.ts`, `registerComponents.ts` | New. `astroComponents` map (empty — chunks 8/9 fill it) and the registration loop over it; `registerComponents.ts` carries commented-out examples (spreading a block map, a standalone `registerAstroComponent` + `<EditableComponent>` call site, framework note) |
 | `src/cloudcannon/editor.css`, `EditorHead.astro` | New. Visual Editor CSS overrides, inlined in `<head>` on the editor build only (`?raw` import) |
 | `src/layouts/BaseLayout.astro` | `<EditorHead />`; the existing script imports `../cloudcannon/registerComponents` behind `editorBuild && window.inEditorMode` |
 | `src/components/layout/BaseHead.astro` | Editor build: the inline head script skips the `html.js` flag when `window.inEditorMode` |
@@ -62,6 +62,7 @@ Audit § Load-time behaviour, each pattern:
 | Route-rule travelling dot | `flourish.css` | `editor.css`: no animation |
 | Tilt / parallax / reading progress | `motion.ts`, `flourish.css` | Not started; tilt/parallax transforms are `html.js`-gated |
 | Mega-menu (hover-open panels) | `Header.astro` | Left as is: opens on hover, closes on leave. Regions inside work while the pointer is over the panel (Open question 3) |
+| Click handlers around text regions (drawer section labels inside `<button data-accordion-toggle>`, drawer items inside `<a>`, touch-mode mega-menu triggers) | `Header.astro` | Editor build only: a capture-phase `click` listener sets `editClick` when `inEditorMode` and the target is inside `[data-editable="text"]`/`<editable-text>`; the accordion, drawer close-on-link and touch-menu handlers return early on `editorBuild && editClick`. So clicking a region edits it without toggling the accordion or closing the drawer; clicking the chevron/elsewhere still works. A flag rather than an `(e)` parameter, because the extra parameter changed the minifier's variable names in production |
 
 Checked in a browser against the editor build with `window.inEditorMode = true` and
 `body.cms-editor-active` injected (Playwright): no `html.js`, 0 reveal elements below
@@ -70,6 +71,13 @@ is the honeypot input, hidden on purpose), no marquee cloned, registration chunk
 once with no console errors, quote submit shows the notice and sends no request. Outside
 editor mode (CloudCannon preview) the same build animates normally and never loads the
 registration chunk.
+
+Drawer click-test (Playwright, editor build, 390 × 844, same injection; a capture
+listener stands in for the runtime's `preventDefault` on links): open the drawer, click
+the first section-label region, open a panel by its chevron, click an item's title
+region — the drawer stays open (`hidden` absent, toggle `aria-expanded="true"`) and the
+accordion state is unchanged by both region clicks. The same steps without
+`inEditorMode` toggle the accordion and close the drawer (control).
 
 ### `Caps` inside editable text
 
@@ -173,7 +181,7 @@ The tree was rebuilt as a normal production build at the end.
 
 1. **Hardcoded shared labels** — header "Get a Quote" button, mobile "Get a Quote", sticky call bar "Call us" / "Get a Quote", Logo lockup ("Comet National", "Est. 1995 · Atlanta, GA"). Default: stay code (C2-9 already keeps the shared "Get a Quote" CTAs in code; the logo is brand artwork). Alternative: `navigation.quoteLabel` etc. (config + data change).
 2. **Services menu group labels** ("By trailer", "By facility", "Managed") come from `SERVICE_CATEGORY_LABEL` in `services.ts`. Default: code (they are category names, also used on hubs). Alternative: move to `navigation.json`.
-3. **Mega-menu regions need hover** — the panel closes when the pointer leaves it. Default: accept (regions work while the panel is open; the mobile drawer at narrow widths stays open). Alternative: keep panels open on click in the editor.
+3. **Mega-menu regions need hover** — the desktop panel closes when the pointer leaves it. Default: accept (regions work while the panel is open). At narrow widths the mobile drawer is the easier place to edit nav text: clicking a region there no longer toggles its accordion or closes the drawer (§ Load-time patches, click handlers). Alternative: keep desktop panels open on click in the editor.
 4. **Phone edited inline without `phoneE164`** — the visible number can be changed in the header/footer while the dial link keeps the old number until `phoneE164` is changed in Site settings (its input comment says so). Default: accept.
 5. **`package-lock.json`** (stray, audit Q5) is not updated with the new dependency. Default: leave (CloudCannon and Vercel install with pnpm).
 
