@@ -155,6 +155,32 @@ capabilities the company hasn't confirmed. Acronyms use the `<Caps>` component
 (or plain text in Markdown, handled by the rehype plugin). Em dashes are real
 em dashes in `.astro` copy.
 
+## CloudCannon
+
+CloudCannon is the editing layer; Vercel stays the production host. The
+CloudCannon agent skills are vendored in `.claude/skills/` (see its README for
+the upstream commit) — use `migrate-to-cloudcannon` for the onboarding work.
+
+CloudCannon site settings (Site Settings → Build):
+
+| Setting | Value |
+| --- | --- |
+| SSG | Astro |
+| Install command | `npx pnpm@11.0.8 install --frozen-lockfile` |
+| Build command | `pnpm build` |
+| Output path | `.vercel/output/static` |
+| Node version | `22` (pnpm 11 needs ≥ 22.13) |
+| Env var | `PUBLIC_EDITOR_BUILD=true` |
+
+The output path is the Vercel adapter's static folder, not `dist`. Only
+prerendered pages exist there, which is one more reason every editable route
+keeps `prerender = true`. `PUBLIC_EDITOR_BUILD` switches off the Vercel image
+service and analytics in `astro.config.mjs`, because `/_vercel/*` URLs 404
+outside Vercel; never set it on Vercel. Keep the pnpm pin in the install
+command in step with `packageManager` in `package.json`. The quote form's
+`/api/quote` is SSR and does not run in CloudCannon's preview — SES secrets
+stay on Vercel only.
+
 ## Deploy notes
 
 - `vercel.json` holds legacy-host redirects (flatbedltl.com, transload911.com,
