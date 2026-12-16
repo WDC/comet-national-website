@@ -1,0 +1,124 @@
+---
+/**
+ * `location_details` block — the facility card (address, phone and email
+ * from Site settings, plus the card lines and directions), the facility and
+ * managed services run from the dock (Services collection), and a quote card.
+ * Inside the page hero when it follows it (`inset`), otherwise a section of
+ * its own.
+ */
+import Button from "@components/ui/Button.astro";
+import { SITE } from "@lib/site";
+import { SERVICES_BY_CATEGORY } from "@lib/services";
+import Wrap from "./Wrap.astro";
+
+interface Props {
+  facilityEyebrow?: string | null;
+  hours?: Array<string | null> | null;
+  servicesEyebrow?: string | null;
+  servicesNote?: string | null;
+  ctaEyebrow?: string | null;
+  ctaHeading?: string | null;
+  ctaBody?: string | null;
+  inset?: boolean;
+}
+const p = Astro.props;
+const hours = (p.hours ?? []).filter((h): h is string => !!h);
+const dockServices = [...SERVICES_BY_CATEGORY.facility, ...SERVICES_BY_CATEGORY.managed];
+const mapsQuery = encodeURIComponent(
+  `${SITE.address.street}, ${SITE.address.locality}, ${SITE.address.region} ${SITE.address.postal}`,
+);
+const directionsUrl = `https://www.google.com/maps/search/?api=1&query=${mapsQuery}`;
+---
+<Wrap when={!p.inset} as="section" class="section" reveal>
+  <Wrap when={!p.inset} class="container-content">
+    <div class="loc__grid reveal-stagger" data-reveal>
+      <div class="loc__card loc__card--nap frame-ticks card-sweep">
+        {p.facilityEyebrow && <p class="eyebrow">{p.facilityEyebrow}</p>}
+        <address class="loc__addr display">
+          {SITE.address.street}<br/>
+          {SITE.address.locality}, {SITE.address.region} {SITE.address.postal}
+        </address>
+        {hours.map((line) => <p class="loc__hours mono">{line}</p>)}
+        <div class="loc__actions">
+          <a class="loc__phone display" href={`tel:${SITE.phoneE164}`}>{SITE.phone}</a>
+          <a class="loc__email mono" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+          <a class="loc__directions mono" href={directionsUrl} rel="noopener" target="_blank">
+            Get directions <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="loc__card card-sweep">
+        {p.servicesEyebrow && <p class="eyebrow">{p.servicesEyebrow}</p>}
+        <ul class="loc__services">
+          {dockServices.map((s) => (
+            <li><a href={`/services/${s.slug}`}>{s.title}</a></li>
+          ))}
+        </ul>
+        {p.servicesNote && <p class="loc__note mono">{p.servicesNote}</p>}
+      </div>
+
+      {(p.ctaEyebrow || p.ctaHeading || p.ctaBody) && (
+        <div class="loc__card loc__card--cta on-dark">
+          {p.ctaEyebrow && <p class="eyebrow">{p.ctaEyebrow}</p>}
+          {p.ctaHeading && <h2 class="loc__cta-title display">{p.ctaHeading}</h2>}
+          {p.ctaBody && <p class="loc__cta-body">{p.ctaBody}</p>}
+          <Button href="/get-a-quote" size="lg">Get a Quote</Button>
+        </div>
+      )}
+    </div>
+  </Wrap>
+</Wrap>
+
+<style>
+  .loc__grid {
+    margin-top: var(--s-12);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-4);
+  }
+  .loc__card {
+    background: var(--c-bg-elevated);
+    border: 1px solid var(--c-line);
+    padding: var(--s-8);
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+  }
+  .loc__card--cta {
+    grid-column: 1 / -1;
+    background: var(--c-pine-deep);
+    color: var(--c-bg);
+    border-color: var(--c-pine-deep);
+  }
+  .loc__card--cta .eyebrow { color: var(--c-accent); }
+  .loc__addr { font-style: normal; font-size: 1.35rem; line-height: 1.3; color: var(--c-ink); }
+  .loc__hours { color: var(--c-ink-muted); font-size: var(--t-eyebrow); letter-spacing: var(--ls-wide); text-transform: uppercase; }
+  .loc__actions { display: grid; gap: var(--s-2); margin-top: var(--s-4); }
+  .loc__phone {
+    font-size: 1.5rem; line-height: 1; color: var(--c-ink); width: max-content;
+    border-bottom: 2px solid var(--c-accent); padding-bottom: 4px;
+    transition: color var(--d-fast) var(--ease-out);
+  }
+  .loc__phone:hover { color: var(--c-accent); }
+  .loc__email { color: var(--c-ink-muted); }
+  .loc__email:hover { color: var(--c-accent); }
+  .loc__directions {
+    color: var(--c-accent-deep);
+    font-weight: 600;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    transition: color var(--d-fast) var(--ease-out);
+  }
+  .loc__directions:hover { color: var(--c-accent); }
+  .loc__services { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+  .loc__services a { color: var(--c-ink); font-family: var(--ff-display); font-weight: 600; }
+  .loc__services a:hover { color: var(--c-accent); }
+  .loc__note { color: var(--c-ink-muted); font-size: var(--t-eyebrow); text-transform: uppercase; letter-spacing: var(--ls-wide); margin-top: var(--s-2); }
+  .loc__cta-title { font-size: var(--t-h3); line-height: 1.05; color: var(--c-bg); max-width: 20ch; }
+  .loc__cta-body { color: rgba(247, 246, 238, 0.72); max-width: 52ch; line-height: var(--lh-relaxed); }
+  @media (max-width: 760px) {
+    .loc__grid { grid-template-columns: 1fr; }
+  }
+</style>

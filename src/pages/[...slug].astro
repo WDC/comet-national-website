@@ -1,0 +1,52 @@
+---
+export const prerender = true;
+/**
+ * Pages editors create in CloudCannon (src/content/pages/<slug>.md, page
+ * builder or text page) that have no route file of their own.
+ *
+ * Every entry with a dedicated route (index, why-comet, carriers, the hubs,
+ * blog, privacy, …) is skipped here, so no URL is built twice: the set of
+ * routed ids is read from src/pages at build time, so a new route file takes
+ * its entry over without a list to keep in step. Prerendered like every other
+ * route, so new pages ship as static HTML and land in the sitemap.
+ */
+import { readdirSync, statSync } from "node:fs";
+import { join, relative, resolve } from "node:path";
+import { getCollection } from "astro:content";
+import PageView from "@components/page/PageView.astro";
+
+export async function getStaticPaths() {
+  // Declared in here: Astro hoists getStaticPaths out of the frontmatter, so
+  // it can't see top-level constants. Path prefixes owned by dynamic routes
+  // (blog posts, OG cards, the quote API).
+  const RESERVED = ["blog/", "og/", "api/"];
+  const pagesDir = resolve("src/pages");
+  const routed = new Set<string>();
+  const walk = (dir: string) => {
+    for (const name of readdirSync(dir)) {
+      const full = join(dir, name);
+      if (statSync(full).isDirectory()) walk(full);
+      else if (name.endsWith(".astro") && !name.includes("[")) {
+        const id = relative(pagesDir, full).replace(/\.astro$/, "").replace(/\/index$/, "");
+        routed.add(id);
+      }
+    }
+  };
+  walk(pagesDir);
+
+  const entries = await getCollection("pages");
+  return entries
+    .filter((entry) => !routed.has(entry.id))
+    .map((entry) => {
+      if (RESERVED.some((prefix) => entry.id.startsWith(prefix))) {
+        throw new Error(
+          `src/content/pages/${entry.id}.md: /${entry.id} is reserved for ${entry.id.split("/")[0]} routes. Move or rename the page.`,
+        );
+      }
+      return { params: { slug: entry.id }, props: { id: entry.id } };
+    });
+}
+
+const { id } = Astro.props;
+---
+<PageView id={id} />

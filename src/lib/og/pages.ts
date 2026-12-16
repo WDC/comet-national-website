@@ -7,9 +7,14 @@
  * are derived from the taxonomy so a new mode gets a card for free.
  *
  * Blog posts have their own generator (src/pages/blog/[slug]/og.png.ts); this
- * covers the hand-built marketing pages, which otherwise all shared one image.
+ * covers the marketing pages, which otherwise all shared one image.
+ *
+ * Page headlines are read from the pages collection (src/content/pages), so a
+ * card follows its page's hero when an editor changes it; keys, paths and
+ * kickers stay here. Pages editors create get a card too (PAGE_ENTRY_PAGES).
  */
 import { SERVICES, INDUSTRIES, SERVICE_CATEGORY_LABEL } from "../services";
+import { plainText } from "../typography";
 
 export interface OgPage {
   /** Slug used in the image URL: /og/<key>.png */
@@ -25,7 +30,39 @@ export interface OgPage {
 /** Shared bottom-left brand line (upper-cased by the renderer). */
 export const OG_META = "Atlanta · every mode since 1995";
 
-const STATIC_PAGES: OgPage[] = [
+interface PageFrontmatter {
+  title?: string | null;
+  content_blocks?: Array<{ _type?: string; title?: string | null; eyebrow?: string | null }> | null;
+}
+
+/** Front matter of every pages entry, keyed by its site path ("/" for index). */
+const pageFiles = import.meta.glob<{ frontmatter: PageFrontmatter }>("/src/content/pages/**/*.md", {
+  eager: true,
+});
+const PAGE_ENTRIES = Object.entries(pageFiles).map(([file, mod]) => {
+  const id = file.slice("/src/content/pages/".length, -".md".length);
+  return { id, path: id === "index" ? "/" : `/${id}`, data: mod.frontmatter ?? {} };
+});
+const ENTRY_BY_PATH = new Map(PAGE_ENTRIES.map((e) => [e.path, e]));
+
+/** A page's hero block (home or inner), if it opens with one. */
+function heroOf(data: PageFrontmatter) {
+  return (data.content_blocks ?? []).find((b) => b._type === "page_hero" || b._type === "home_hero");
+}
+
+/**
+ * Card headline for a page: its hero headline (markup and line breaks
+ * flattened), else its title without the "| Comet National" suffix.
+ */
+function headlineFor(data: PageFrontmatter): string | undefined {
+  const hero = plainText(heroOf(data)?.title);
+  if (hero) return hero;
+  const title = (data.title ?? "").split(" | ")[0]?.trim();
+  return title || undefined;
+}
+
+/** The marketing pages with their own routes: key, path and kicker are fixed; the headline is read from the page. */
+const STATIC_CARDS: Array<OgPage> = [
   { key: "home", path: "/", title: "We ship anything to anywhere.", eyebrow: "Atlanta · since 1995" },
   { key: "services", path: "/services", title: "Every mode. One team.", eyebrow: "Services" },
   { key: "industries", path: "/industries", title: "Built around how you buy freight.", eyebrow: "Industries" },
@@ -38,6 +75,23 @@ const STATIC_PAGES: OgPage[] = [
   { key: "privacy", path: "/privacy", title: "Privacy Policy", eyebrow: "Legal" },
   { key: "terms", path: "/terms", title: "Terms of Use", eyebrow: "Legal" },
 ];
+
+const STATIC_PAGES: OgPage[] = STATIC_CARDS.map((card) => {
+  const entry = ENTRY_BY_PATH.get(card.path);
+  return { ...card, title: (entry && headlineFor(entry.data)) || card.title };
+});
+
+/**
+ * Pages editors created (served by src/pages/[...slug].astro): a card from the
+ * page's hero headline and eyebrow, keyed `page-<path with / as ->`.
+ */
+const STATIC_PATHS = new Set(STATIC_CARDS.map((c) => c.path));
+const PAGE_ENTRY_PAGES: OgPage[] = PAGE_ENTRIES.filter((e) => !STATIC_PATHS.has(e.path)).map((e) => ({
+  key: `page-${e.id.replace(/\//g, "-")}`,
+  path: e.path,
+  title: headlineFor(e.data) ?? "Comet National",
+  eyebrow: heroOf(e.data)?.eyebrow?.trim() || "Comet National",
+}));
 
 const SERVICE_PAGES: OgPage[] = SERVICES.map((s) => ({
   key: `services-${s.slug}`,
@@ -53,7 +107,7 @@ const INDUSTRY_PAGES: OgPage[] = INDUSTRIES.map((i) => ({
   eyebrow: "Industry",
 }));
 
-export const OG_PAGES: OgPage[] = [...STATIC_PAGES, ...SERVICE_PAGES, ...INDUSTRY_PAGES];
+export const OG_PAGES: OgPage[] = [...STATIC_PAGES, ...SERVICE_PAGES, ...INDUSTRY_PAGES, ...PAGE_ENTRY_PAGES];
 
 const BY_PATH = new Map(OG_PAGES.map((p) => [p.path, p]));
 

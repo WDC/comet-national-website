@@ -25,8 +25,9 @@ _inputs:
     type: text
     label: Eyebrow
   heading:
-    type: text
+    type: textarea
     label: Heading
+    comment: Press Enter to break the heading onto a new line.
     options:
       required: true
   body:

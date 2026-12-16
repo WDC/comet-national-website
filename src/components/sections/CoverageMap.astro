@@ -1,22 +1,30 @@
 ---
+/** `coverage_map` block — heading, intro and short stats beside the animated map. */
 import CoverageReveal from "@components/animations/CoverageReveal.astro";
+import { smallCapsAcronyms } from "@lib/typography";
+
+interface Props {
+  eyebrow?: string | null;
+  heading?: string | null;
+  lede?: string | null;
+  stats?: Array<{ value?: string | null; label?: string | null }> | null;
+}
+const { eyebrow, heading, lede, stats } = Astro.props;
+const items = (stats ?? []).filter((s) => s.value || s.label);
 ---
 <section class="coverage-section section">
   <div class="container-content coverage-section__inner">
     <div class="coverage-section__copy">
-      <p class="eyebrow">06 · Coverage</p>
-      <h2 class="coverage-section__title display">
-        Atlanta-rooted. Continental reach.
-      </h2>
-      <p class="coverage-section__lead">
-        Our Lilburn dock, just off I-85, is the hub. Lanes run east to west,
-        north to south, and across the Canadian border. We ship anything to anywhere.
-      </p>
-      <ul class="coverage-section__stats mono reveal-stagger" data-reveal>
-        <li><span class="coverage-section__stat-num">48</span> <span>states</span></li>
-        <li><span class="coverage-section__stat-num">+</span> <span>southern Canada</span></li>
-        <li><span class="coverage-section__stat-num">24/7</span> <span>distressed-load dispatch</span></li>
-      </ul>
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      {heading && <h2 class="coverage-section__title display" set:html={smallCapsAcronyms(heading)} />}
+      {lede && <p class="coverage-section__lead" set:html={smallCapsAcronyms(lede)} />}
+      {items.length > 0 && (
+        <ul class="coverage-section__stats mono reveal-stagger" data-reveal>
+          {items.map((s) => (
+            <li><span class="coverage-section__stat-num">{s.value}</span> <span>{s.label}</span></li>
+          ))}
+        </ul>
+      )}
     </div>
 
     <div class="coverage-section__visual">

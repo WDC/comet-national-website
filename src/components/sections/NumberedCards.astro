@@ -1,0 +1,145 @@
+---
+/**
+ * `numbered_cards` block — numbered cards with a title and text.
+ *
+ *   grid — a section of light cards three across (Why Comet's values).
+ *   list — a ruled row of cards (Carriers' reasons). Directly after a page
+ *          hero it sits inside the hero (`inset`); elsewhere it gets a
+ *          section of its own.
+ */
+import { lineBreaks } from "@lib/typography";
+import Wrap from "./Wrap.astro";
+
+interface Props {
+  variant?: "grid" | "list" | null;
+  eyebrow?: string | null;
+  heading?: string | null;
+  items?: Array<{ title?: string | null; body?: string | null }> | null;
+  inset?: boolean;
+}
+const { variant, eyebrow, heading, items, inset } = Astro.props;
+const cards = items ?? [];
+const num = (i: number) => String(i + 1).padStart(2, "0");
+---
+{variant === "list" ? (
+  <Wrap when={!inset} as="section" class="section" reveal>
+    <Wrap when={!inset} class="container-content">
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      {heading && <h2 class="car__heading display" set:html={lineBreaks(heading)} />}
+      <ul class="car__reasons reveal-stagger" data-reveal>
+        {cards.map((r, i) => (
+          <li class="car__reason card-sweep">
+            <span class="mono car__num">{num(i)}</span>
+            {r.title && (heading
+              ? <h3 class="car__reason-title display">{r.title}</h3>
+              : <h2 class="car__reason-title display">{r.title}</h2>)}
+            {r.body && <p class="car__reason-body">{r.body}</p>}
+          </li>
+        ))}
+      </ul>
+    </Wrap>
+  </Wrap>
+) : (
+  <section class="vals section" data-reveal>
+    <div class="container-content">
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      {heading && <h2 class="vals__heading display" set:html={lineBreaks(heading)} />}
+
+      <ul class="vals__grid reveal-stagger" data-reveal>
+        {cards.map((v, i) => (
+          <li class="vals__card card-sweep hover-lift">
+            <span class="mono vals__num">{num(i)}</span>
+            {v.title && <h3 class="vals__name display">{v.title}</h3>}
+            {v.body && <p class="vals__body">{v.body}</p>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+
+<style>
+  /* ─── grid ─── */
+  /* ─── Values ─── */
+  .vals__heading {
+    font-size: var(--t-h2);
+    line-height: 1.05;
+    margin-top: var(--s-3);
+    margin-bottom: var(--s-12);
+    max-width: 16ch;
+  }
+  .vals__grid {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--s-4);
+  }
+  .vals__card {
+    background: var(--c-bg-elevated);
+    border: 1px solid var(--c-line);
+    padding: var(--s-8);
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+    position: relative;
+    overflow: hidden;
+  }
+  .vals__card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: var(--c-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--d-base) var(--ease-out);
+  }
+  .vals__card:hover::before { transform: scaleX(1); }
+  .vals__num {
+    font-size: var(--t-eyebrow);
+    letter-spacing: var(--ls-wider);
+    color: var(--c-accent);
+  }
+  .vals__name {
+    font-size: var(--t-h3);
+    line-height: 1;
+    color: var(--c-ink);
+  }
+  .vals__body {
+    color: var(--c-ink-muted);
+    font-size: var(--t-small);
+    line-height: var(--lh-relaxed);
+  }
+  @media (max-width: 880px) {
+    .vals__grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 560px) {
+    .vals__grid { grid-template-columns: 1fr; }
+  }
+  /* ─── list ─── */
+  .car__reasons {
+    list-style: none; padding: 0; margin: var(--s-16) 0 0;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+    background: var(--c-line); border: 1px solid var(--c-line);
+  }
+  .car__reason {
+    background: var(--c-bg-elevated); padding: var(--s-8);
+    display: grid; gap: var(--s-3); align-content: start;
+    position: relative; overflow: hidden;
+  }
+  .car__reason::before {
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 2px;
+    background: var(--c-accent); transform: scaleX(0); transform-origin: left;
+    transition: transform var(--d-base) var(--ease-out);
+  }
+  .car__reason:hover::before { transform: scaleX(1); }
+  .car__num { font-size: var(--t-eyebrow); letter-spacing: var(--ls-wider); color: var(--c-accent-deep); }
+  .car__reason-title { font-size: var(--t-h3); line-height: 1.05; color: var(--c-ink); }
+  .car__reason-body { color: var(--c-ink-muted); font-size: var(--t-small); line-height: var(--lh-relaxed); }
+  @media (max-width: 880px) {
+    .car__reasons { grid-template-columns: 1fr; }
+  }
+  .car__heading { font-size: var(--t-h2); line-height: 1.05; margin-top: var(--s-3); max-width: 22ch; }
+</style>

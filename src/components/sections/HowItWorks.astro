@@ -1,16 +1,25 @@
 ---
+/**
+ * `how_it_works` block — heading (accent span) and intro over the three-step
+ * animation, whose steps come from src/data/process.json.
+ */
 import HowItWorksFlow from "@components/animations/HowItWorksFlow.astro";
+import { accentHtml, smallCapsAcronyms } from "@lib/typography";
+
+interface Props {
+  eyebrow?: string | null;
+  heading?: string | null;
+  sub?: string | null;
+}
+const { eyebrow, heading, sub } = Astro.props;
+const headingHtml = accentHtml(heading, "how__accent");
 ---
 <section class="how section section-progress" data-reveal>
   <div class="container-content">
     <header class="how__head reveal" data-reveal>
-      <p class="eyebrow">05 · How it works</p>
-      <h2 class="how__title display">
-        Quote. Schedule. <span class="how__accent">Rest easy.</span>
-      </h2>
-      <p class="how__sub">
-        Three steps. One team. No handoffs. Industrial freight done by people who pick up the phone.
-      </p>
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      {headingHtml && <h2 class="how__title display" set:html={headingHtml} />}
+      {sub && <p class="how__sub" set:html={smallCapsAcronyms(sub)} />}
     </header>
 
     <HowItWorksFlow />
@@ -36,7 +45,8 @@ import HowItWorksFlow from "@components/animations/HowItWorksFlow.astro";
     line-height: 1.02;
     margin-top: var(--s-3);
   }
-  .how__accent { color: var(--c-accent-deep); }
+  /* Arrives through set:html, outside this component's scope. */
+  :global(.how__accent) { color: var(--c-accent-deep); }
   .how__sub {
     margin-top: var(--s-5);
     color: var(--c-ink-muted);

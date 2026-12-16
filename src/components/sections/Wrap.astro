@@ -1,0 +1,23 @@
+---
+/**
+ * Renders its children inside an element (a <div> unless `as` says otherwise)
+ * when `when` is true, or bare otherwise — for blocks whose wrapper depends on
+ * the page look or on where the block sits. `reveal` adds `data-reveal`. The
+ * children keep the calling component's scoped styles, but the wrapper itself
+ * is outside them: give it global classes only.
+ */
+export interface Props {
+  when: boolean;
+  as?: "div" | "section";
+  class?: string;
+  reveal?: boolean;
+}
+const { when, as, class: className, reveal } = Astro.props;
+---
+{when ? (
+  as === "section"
+    ? <section class={className} data-reveal={reveal ? "" : undefined}><slot /></section>
+    : <div class={className} data-reveal={reveal ? "" : undefined}><slot /></div>
+) : (
+  <slot />
+)}

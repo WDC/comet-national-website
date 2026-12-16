@@ -1,0 +1,142 @@
+---
+/**
+ * `contact_details` block — phone, email and address cards (numbers and
+ * address from Site settings, with directions and facility links) and a
+ * Get a Quote card. Inside the page hero when it follows it (`inset`),
+ * otherwise a section of its own.
+ */
+import Button from "@components/ui/Button.astro";
+import { SITE } from "@lib/site";
+import Wrap from "./Wrap.astro";
+
+interface Props {
+  callEyebrow?: string | null;
+  callNote?: string | null;
+  emailEyebrow?: string | null;
+  emailNote?: string | null;
+  facilityEyebrow?: string | null;
+  facilityNote?: string | null;
+  ctaEyebrow?: string | null;
+  ctaHeading?: string | null;
+  inset?: boolean;
+}
+const p = Astro.props;
+const mapsQuery = encodeURIComponent(
+  `${SITE.address.street}, ${SITE.address.locality}, ${SITE.address.region} ${SITE.address.postal}`,
+);
+const directionsUrl = `https://www.google.com/maps/search/?api=1&query=${mapsQuery}`;
+---
+<Wrap when={!p.inset} as="section" class="section" reveal>
+  <Wrap when={!p.inset} class="container-content">
+    <div class="contact__grid reveal-stagger" data-reveal>
+      <div class="contact__card card-sweep">
+        {p.callEyebrow && <p class="eyebrow">{p.callEyebrow}</p>}
+        <a class="contact__phone display" href={`tel:${SITE.phoneE164}`}>{SITE.phone}</a>
+        {p.callNote && <p class="contact__hours mono">{p.callNote}</p>}
+      </div>
+
+      <div class="contact__card card-sweep">
+        {p.emailEyebrow && <p class="eyebrow">{p.emailEyebrow}</p>}
+        <a class="contact__email display" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        {p.emailNote && <p class="contact__hours mono">{p.emailNote}</p>}
+      </div>
+
+      <div class="contact__card contact__card--ad card-sweep">
+        {p.facilityEyebrow && <p class="eyebrow">{p.facilityEyebrow}</p>}
+        <address class="contact__addr display">
+          {SITE.address.street}<br/>
+          {SITE.address.locality}, {SITE.address.region} {SITE.address.postal}
+        </address>
+        {p.facilityNote && <p class="contact__hours mono">{p.facilityNote}</p>}
+        <div class="contact__links">
+          <a class="contact__link mono" href={directionsUrl} rel="noopener" target="_blank">
+            Get directions <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="contact__link mono" href="/locations/atlanta">
+            About the facility <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="contact__card contact__card--cta on-dark">
+        {p.ctaEyebrow && <p class="eyebrow">{p.ctaEyebrow}</p>}
+        {p.ctaHeading && <h2 class="contact__cta-title display">{p.ctaHeading}</h2>}
+        <Button href="/get-a-quote">Get a Quote</Button>
+      </div>
+    </div>
+  </Wrap>
+</Wrap>
+
+<style>
+  .contact__grid {
+    margin-top: var(--s-12);
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--s-4);
+  }
+  .contact__card {
+    background: var(--c-bg-elevated);
+    border: 1px solid var(--c-line);
+    padding: var(--s-8);
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+    position: relative;
+    overflow: hidden;
+    transition:
+      transform var(--d-base) var(--ease-out),
+      border-color var(--d-fast) var(--ease-out),
+      box-shadow var(--d-base) var(--ease-out);
+  }
+  .contact__card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: var(--c-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--d-base) var(--ease-out);
+  }
+  .contact__card:hover {
+    transform: translateY(-3px);
+    border-color: var(--c-ink);
+    box-shadow: 0 12px 26px -18px rgba(22, 29, 18, 0.22);
+  }
+  .contact__card:hover::before { transform: scaleX(1); }
+  .contact__card--cta { background: var(--c-pine-deep); color: var(--c-bg); border-color: var(--c-pine-deep); }
+  .contact__card--cta:hover { background: var(--c-pine); border-color: var(--c-pine); }
+  .contact__card--cta .eyebrow { color: var(--c-accent); }
+  .contact__phone, .contact__email {
+    font-size: 1.75rem;
+    line-height: 1;
+    color: var(--c-ink);
+    word-break: break-all;
+    transition: color var(--d-fast) var(--ease-out);
+  }
+  .contact__phone:hover,
+  .contact__email:hover { color: var(--c-accent); }
+  .contact__phone { border-bottom: 2px solid var(--c-accent); padding-bottom: 4px; width: max-content; }
+  .contact__addr {
+    font-style: normal;
+    font-size: 1.25rem;
+    line-height: 1.3;
+    color: var(--c-ink);
+  }
+  .contact__hours { color: var(--c-ink-muted); font-size: var(--t-eyebrow); letter-spacing: var(--ls-wide); text-transform: uppercase; }
+  .contact__links { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); margin-top: var(--s-3); }
+  .contact__link {
+    font-size: var(--t-small);
+    color: var(--c-accent-deep);
+    font-weight: 600;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    transition: color var(--d-fast) var(--ease-out);
+  }
+  .contact__link:hover { color: var(--c-accent); }
+  .contact__cta-title { font-size: 1.75rem; line-height: 1.05; color: var(--c-bg); }
+  @media (max-width: 760px) {
+    .contact__grid { grid-template-columns: 1fr; }
+  }
+</style>

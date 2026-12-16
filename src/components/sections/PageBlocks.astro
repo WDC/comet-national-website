@@ -1,0 +1,55 @@
+---
+/**
+ * Renders a page's `content_blocks` in order. Thin dispatcher: the only markup
+ * decision it makes is grouping — inset card blocks that directly follow a
+ * `page_hero` render inside the hero (see `isInset`).
+ */
+import type { PageBlock } from "../../content.config";
+import { pageBlockComponents, isInset } from "./index";
+import PageHero from "./PageHero.astro";
+import type { PageLook } from "./looks";
+
+interface Props {
+  blocks: PageBlock[] | null | undefined;
+  look?: PageLook;
+  /** The page's title, for breadcrumbs. */
+  pageTitle?: string;
+}
+const { blocks, look, pageTitle } = Astro.props;
+
+interface Group {
+  block: PageBlock;
+  insets: PageBlock[];
+}
+const groups: Group[] = [];
+for (const block of blocks ?? []) {
+  const prev = groups[groups.length - 1];
+  if (prev && prev.block._type === "page_hero" && isInset(block)) {
+    prev.insets.push(block);
+  } else {
+    groups.push({ block, insets: [] });
+  }
+}
+const propsOf = (block: PageBlock) => {
+  const { _type, ...props } = block;
+  return props as Record<string, unknown>;
+};
+// Each block component types its own fields; the union of them all can't be
+// spread from a PageBlock, which Zod has already validated.
+type AnyBlock = (props: Record<string, unknown>) => unknown;
+const componentFor = (block: PageBlock) => pageBlockComponents[block._type] as unknown as AnyBlock;
+---
+{groups.map(({ block, insets }) => {
+  if (block._type === "page_hero") {
+    return (
+      <PageHero {...propsOf(block)} look={look} pageTitle={pageTitle}>
+        {insets.map((inset) => {
+          const Inset = componentFor(inset);
+          return <Inset {...propsOf(inset)} look={look} inset />;
+        })}
+      </PageHero>
+    );
+  }
+  const Component = componentFor(block);
+  return Component ? <Component {...propsOf(block)} look={look} /> : null;
+})}

@@ -44,3 +44,12 @@ export const SITE: SiteConfig = {
   url: "https://www.cometnational.com",
   ...(siteData as Omit<SiteConfig, "url">),
 };
+
+/**
+ * Fill `{phone}` and `{email}` in an editor-written string (page search
+ * descriptions) with the Site settings values, so a page never holds its own
+ * copy of the number. Unknown `{tokens}` are left as written.
+ */
+export function fillSiteTokens(text: string): string {
+  return text.replace(/\{(phone|email)\}/g, (_, key: "phone" | "email") => SITE[key]);
+}

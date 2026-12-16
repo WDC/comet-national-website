@@ -103,7 +103,7 @@ collections_config:
       description:
         type: textarea
         label: Search description
-        comment: One or two sentences for search results and link previews.
+        comment: One or two sentences for search results and link previews. Write {phone} or {email} to insert the number or address from Site settings.
         options:
           required: true
       eyebrow:

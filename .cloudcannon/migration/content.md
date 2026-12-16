@@ -159,3 +159,52 @@ stays. Plus one cross-phase fix: `inlineMarkdown()` link URLs. No pages, visual-
 2. **`headingWidth` is invisible to editors** (as C3 open question 1). Default: accept.
 3. **Visual-editing re-render (chunk 8)** gets entry data, not the route's `headingWidth`; a live preview of a section heading would show 26 ch until save on two pages. Default: chunk 8 passes it through or accepts the preview-only difference.
 4. **`IndustryPage` lives in `src/components/industry/`**, not a `*-blocks` folder, since industries have no block array. Default: keep; chunk 8 registers it there if needed.
+
+## Pages (chunk 5)
+
+The 11 hand-built marketing and legal pages are now `pages` collection entries in `src/content/pages/`, rendered through one block component per `_type`. Route files are thin readers that keep every URL and `prerender = true`; a prerendered catch-all serves pages editors add.
+
+### Files
+
+| File | Change |
+| --- | --- |
+| `src/content/pages/*.md` (11) | `index`, `why-comet`, `carriers`, `contact`, `get-a-quote`, `locations/atlanta`, `services`, `industries`, `blog` → `_schema: page_builder` (`content_blocks`); `privacy`, `terms` → `_schema: default` (Markdown body, `showContact`). Copy is today's text verbatim; titles keep today's `<title>` strings |
+| `src/content.config.ts` | `pages` collection (glob `**/*.md`): `z.union([pageBuilderSchema, defaultPageSchema])`; `pageBlock` is a `z.discriminatedUnion("_type", …)` over all 23 block types; optional fields `.nullish()` |
+| `src/components/sections/*.astro` | Existing sections take props (Hero, PhotoBand, TrustStrip, ModeSelector, CometDifference, IndustriesBand, HowItWorks, CoverageMap, StatBand + `animations/StatCountUp`, QuoteCTA, Testimonials). New: PageHero, OriginStory, MissionVision, NumberedCards, ChecklistPanel, ContactDetails, QuoteFormBlock, LocationDetails, ServiceListing, IndustryListing, PostList, RichText, Wrap. Each page's CSS moved verbatim into the block that renders it |
+| `src/components/sections/index.ts`, `PageBlocks.astro`, `looks.ts` | `_type` → component map (type-checked against the schema union) and the dispatcher; `look` names the page's visual variant |
+| `src/components/page/PageView.astro`, `TextPage.astro` | Entry → `BaseLayout` + blocks, or the legal text layout for default-schema entries |
+| `src/pages/{index,why-comet,carriers,contact,get-a-quote,privacy,terms}.astro`, `locations/atlanta.astro`, `services/index.astro`, `industries/index.astro`, `blog/index.astro` | Thin readers: `<PageView id look />` (+ the LocalBusiness / Blog JSON-LD they already emitted) |
+| `src/pages/[...slug].astro` | New. Prerendered catch-all over entries with no route file of their own (routed ids read from `src/pages` at build time); throws on ids under `blog/`, `og/`, `api/` |
+| `src/lib/og/pages.ts` | Static cards' headlines now read from the entries (same text, PNGs byte-identical); every non-routed entry gets a card at `/og/page-<id with / → ->>.png` |
+| `src/lib/typography.ts` | `accentHtml`, `plainText`, `lineBreaks`, `blockMarkdown` helpers |
+| `src/lib/site.ts` | `fillSiteTokens()` — `{phone}` / `{email}` in a page description |
+| `cloudcannon.config.yml` (chunk 1) | `pages` description comment documents `{phone}` / `{email}` |
+| `origin_story`, `numbered_cards`, `comet_difference` structure values (chunk 1) | `heading` is a `textarea` ("Press Enter to break the heading onto a new line") — these headings carry line breaks today |
+
+### Verification
+
+- `rm -rf dist .vercel .astro && pnpm build` passes; `pnpm check` 0 errors (4 pre-existing hints); `pnpm prerender:verify` 30/30; `pnpm sitemap:verify` 67/67; `npx @cloudcannon/cli validate .` passes.
+- HTML vs the build just before this chunk (normalised): 64 pages identical. `/` and `/services` differ only by two removed HTML comments. `/privacy` and `/terms` differ by Markdown typography (see open question 1). Against the pre-migration baseline the only other diffs are the 10 service/industry pages chunks 3–4 already accounted for. All 27 OG PNGs byte-identical.
+- Screenshots baseline vs new (reduced motion, reveals forced), 1280px and 390px: all 9 page-builder pages **0.000 %**, plus `/services/flatbed-ltl` and `/industries/construction` 0.000 % at 1280. `/privacy` 0.298 % / 0.598 %, `/terms` 0.749 % / 1.769 % (open question 1).
+- Catch-all proof: scratch entries `zz-test-page` (page builder) and `zz-guides/text-test` (default, nested) built to `/zz-test-page` and `/zz-guides/text-test`, both in `sitemap-0.xml` (sitemap guard 69/69), self-canonical, indexable, with `og:image` → `/og/page-zz-test-page.png` / `/og/page-zz-guides-text-test.png` (both generated). Entries deleted and rebuilt afterwards. Guards still bite: dropping `prerender` from `[...slug].astro` fails `prerender:verify`; removing the scratch URL from the sitemap fails `sitemap:verify`.
+- Field completeness (scripted): every key and visible input in each of the 23 structure values is read by its component.
+
+### Decisions and why
+
+- **C5-1 — Per-page `look` in code**, as C3-4/C4-2. The nine pages each styled the same kind of block differently (`why-hero`, `car`, `loc`, `services-hero`…); `look` selects the class prefix so each page's CSS carries over verbatim and renders at 0 %. Presentation, not content, so editors never see it.
+- **C5-2 — "Inset" blocks render inside the preceding hero** (`checklist_panel`, `contact_details`, `quote_form`, `location_details`, `numbered_cards` list). That is where those pages placed them; the dispatcher groups them so the block list stays flat for editors.
+- **C5-3 — Headings keep their line breaks.** HTML headings keep `<br>` and accent spans (`accentHtml` keeps only those); plain-text headings use real newlines, rendered as `<br/>`. Deviates from configuration.md D6 (headings as single lines) because dropping the breaks would reflow production headings.
+- **C5-4 — Values that equal Site settings stay literal in copy** (founding year in prose, "Comet National Shipping Company", "Atlanta, GA", the site URL in legal text), following config OQ1/OQ2. Descriptions use `{phone}` / `{email}` tokens, filled from `site.ts`, because the contact description is the one place the number appeared in page copy.
+- **C5-5 — Code-owned bits:** the blog dateline ("Atlanta, GA" · Est. year · live post count), the carriers mail subject, the ticker (from `SERVICES`), and the contact block on text pages (from `SITE`). These are derived data, not copy.
+- **C5-6 — Every block's CSS ships on every page-builder page** (the dispatcher imports all 23). No block styles are global, so nothing leaks; cost is a few KB of CSS per page.
+- **C5-7 — Accent and injected-paragraph rules are `:global()`**, scoped under their block class. Markup from `set:html` doesn't carry Astro's scope attribute; without this the accent colour silently disappeared.
+- **C5-8 — Empty `testimonials.ids` shows all testimonials**; an empty optional field never renders an empty wrapper.
+- **C5-9 — Catch-all derives routed ids from `src/pages`**, so adding a route file takes an entry over with no list to maintain.
+
+### Open questions (default taken)
+
+1. **Legal pages now go through the site Markdown pipeline** (smartypants, small caps, GFM autolinks): straight quotes become curly, "IP" small-capped, the bare site URL becomes a link, headings get ids. Visible at 0.3–1.8 % on `/privacy` and `/terms`. Default: accept (matches blog typography). Alternative: render the legal body with a plain renderer (no smartypants/autolinks) for identical output.
+2. **`look` is invisible to editors**: a page created in CloudCannon gets the default hero/CTA styling. Default: accept; a `look` select could come later.
+3. **`blockMarkdown` (rich_text, origin_story body) has no backslash-escape support** — a literal `*` or `#` at line start needs rewording. Default: accept.
+4. **Chunk 9 note:** inset blocks nested in the hero and `nth-child` selectors on the services/industries listing groups are sensitive to extra editable wrappers; chunk 9 should wrap without adding siblings.
+5. **Catch-all reserved prefixes** (`blog/`, `og/`, `api/`) fail the build rather than skipping the entry, so a bad slug is caught at build, not silently missing. Default: keep.

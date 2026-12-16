@@ -1,10 +1,18 @@
 ---
+/** `stat_band` block — counting-up numbers with labels. */
 import StatCountUp from "@components/animations/StatCountUp.astro";
+import type { StatInput } from "@components/animations/StatCountUp.astro";
+
+interface Props {
+  eyebrow?: string | null;
+  stats?: StatInput[] | null;
+}
+const { eyebrow, stats } = Astro.props;
 ---
 <section class="stat-section section-tight">
   <div class="container-content">
-    <p class="eyebrow stat-section__eyebrow">07 · By the numbers</p>
-    <StatCountUp />
+    {eyebrow && <p class="eyebrow stat-section__eyebrow">{eyebrow}</p>}
+    <StatCountUp stats={stats} />
   </div>
 </section>
 

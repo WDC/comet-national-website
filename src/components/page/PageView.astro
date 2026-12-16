@@ -1,0 +1,34 @@
+---
+/**
+ * A whole page from its `pages` entry (src/content/pages/<id>.md):
+ * BaseLayout with the entry's title and search description, then either its
+ * page-builder blocks or, for a text page, TextPage.
+ *
+ * Dedicated routes render this with their entry id and page look (plus any
+ * JSON-LD of their own); src/pages/[...slug].astro renders every other entry
+ * with no look.
+ */
+import { getEntry } from "astro:content";
+import BaseLayout from "@layouts/BaseLayout.astro";
+import PageBlocks from "@components/sections/PageBlocks.astro";
+import type { PageLook } from "@components/sections/looks";
+import TextPage from "./TextPage.astro";
+import { fillSiteTokens } from "@lib/site";
+
+interface Props {
+  id: string;
+  look?: PageLook;
+  extraSchema?: Array<Record<string, unknown>>;
+}
+const { id, look, extraSchema } = Astro.props;
+const entry = await getEntry("pages", id);
+if (!entry) throw new Error(`No page entry src/content/pages/${id}.md`);
+const { data } = entry;
+---
+<BaseLayout title={data.title} description={fillSiteTokens(data.description)} extraSchema={extraSchema}>
+  {"content_blocks" in data ? (
+    <PageBlocks blocks={data.content_blocks} look={look} pageTitle={data.title} />
+  ) : (
+    <TextPage entry={entry} />
+  )}
+</BaseLayout>
