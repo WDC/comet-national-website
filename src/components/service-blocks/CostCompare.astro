@@ -6,6 +6,9 @@
 import { inlineMarkdown, smallCapsAcronyms } from "@lib/typography";
 import SectionHead from "./SectionHead.astro";
 import type { ServiceLook } from "./look";
+import { editorBuild } from "@lib/editor-build";
+import { edit } from "@/cloudcannon/editable";
+import EditableText from "@/cloudcannon/EditableText.astro";
 
 interface PriceTable {
   title?: string | null;
@@ -26,29 +29,38 @@ interface Props {
 }
 const { eyebrow, heading, lede, illustrativeNote, standard, ours, footnote, look } = Astro.props;
 const tables = [
-  { table: standard, ours: false },
-  { table: ours, ours: true },
-].filter((t): t is { table: PriceTable; ours: boolean } => !!t.table);
+  { table: standard, ours: false, key: "standard" },
+  { table: ours, ours: true, key: "ours" },
+].filter((t): t is { table: PriceTable; ours: boolean; key: string } => !!t.table);
 ---
 <section class="cost-trap" data-reveal>
-  <SectionHead eyebrow={eyebrow} heading={heading} ledeHtml={lede ? inlineMarkdown(lede) : null} spaced look={look} />
-  {illustrativeNote && <p class="cost-trap__illustrative mono">{illustrativeNote}</p>}
+  <SectionHead eyebrow={eyebrow} heading={heading} ledeHtml={lede ? inlineMarkdown(lede) : null} spaced look={look} ledeType="text" />
+  {illustrativeNote && <p class="cost-trap__illustrative mono" data-editable={edit("text")} data-prop={edit("illustrativeNote")}>{illustrativeNote}</p>}
   {tables.length > 0 && (
     <div class="cost-trap__compare">
-      {tables.map(({ table, ours }) => (
-        <article class={ours ? "cost-trap__card cost-trap__card--ours" : "cost-trap__card"}>
-          <h3 class="display"><Fragment set:html={smallCapsAcronyms(table.title ?? "")} />{table.titleNote && <Fragment> <small>— {table.titleNote}</small></Fragment>}</h3>
-          <table>
-            <tbody>
-              {(table.rows ?? []).filter((r) => !!r).map((r) => <tr><th>{r!.label}</th><td class="mono">{r!.value}</td></tr>)}
-              {(table.totalLabel || table.totalValue) && <tr><th>{table.totalLabel}</th><td class="mono cost-trap__final">{table.totalValue}</td></tr>}
-            </tbody>
-          </table>
-        </article>
-      ))}
+      {tables.map(({ table, ours, key }) => {
+        const rows = (table.rows ?? []).filter((r) => !!r).map((r) => <tr data-editable={edit("array-item")}><th data-editable={edit("text")} data-prop={edit("label")}>{r!.label}</th><td class="mono" data-editable={edit("text")} data-prop={edit("value")}>{r!.value}</td></tr>);
+        const total = (table.totalLabel || table.totalValue) && <tr><th data-editable={edit("text")} data-prop={edit(`${key}.totalLabel`)}>{table.totalLabel}</th><td class="mono cost-trap__final" data-editable={edit("text")} data-prop={edit(`${key}.totalValue`)}>{table.totalValue}</td></tr>;
+        return (
+          <article class={ours ? "cost-trap__card cost-trap__card--ours" : "cost-trap__card"}>
+            <h3 class="display"><EditableText prop={`${key}.title`}><Fragment set:html={smallCapsAcronyms(table.title ?? "")} /></EditableText>{table.titleNote && <Fragment> <small>— <EditableText prop={`${key}.titleNote`}>{table.titleNote}</EditableText></small></Fragment>}</h3>
+            <table>
+              {editorBuild ? (
+                /* Editor build: the rows get a <tbody> of their own (an array region holds only its items); the total row sits in a second one. */
+                <Fragment><tbody data-editable="array" data-prop={`${key}.rows`}>{rows}</tbody>{total && <tbody>{total}</tbody>}</Fragment>
+              ) : (
+                <tbody>
+                  {rows}
+                  {total}
+                </tbody>
+              )}
+            </table>
+          </article>
+        );
+      })}
     </div>
   )}
-  {footnote && <p class="cost-trap__note mono">{footnote}</p>}
+  {footnote && <p class="cost-trap__note mono" data-editable={edit("text")} data-prop={edit("footnote")}>{footnote}</p>}
 </section>
 
 <style>

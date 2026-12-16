@@ -3,6 +3,7 @@
 import { smallCapsAcronyms } from "@lib/typography";
 import SectionHead from "./SectionHead.astro";
 import type { ServiceLook } from "./look";
+import { edit } from "@/cloudcannon/editable";
 
 interface Props {
   eyebrow?: string | null;
@@ -20,9 +21,9 @@ const gridClass = look?.grid === "plain" ? "svc-tiles" : "svc-grid";
 <section data-reveal>
   <SectionHead eyebrow={eyebrow} heading={heading} ledeHtml={lede ? smallCapsAcronyms(lede) : null} look={look} />
   {tiles.length > 0 && (
-    <ul class={`${gridClass} reveal-stagger`} data-reveal>
+    <ul class={`${gridClass} reveal-stagger`} data-reveal data-editable={edit("array")} data-prop={edit("items")}>
       {tiles.map((t) => (
-        <li><strong class="display" set:html={smallCapsAcronyms(t.title ?? "")} /><span set:html={smallCapsAcronyms(t.body ?? "")} /></li>
+        <li data-editable={edit("array-item")}><strong class="display" set:html={smallCapsAcronyms(t.title ?? "")} data-editable={edit("text")} data-prop={edit("title")} /><span set:html={smallCapsAcronyms(t.body ?? "")} data-editable={edit("text")} data-prop={edit("body")} /></li>
       ))}
     </ul>
   )}

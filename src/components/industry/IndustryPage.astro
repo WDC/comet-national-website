@@ -32,6 +32,13 @@ const cargo = data.cargoSection;
 const why = data.whySection;
 const challenges = data.challenges ?? [];
 const cargoExamples = data.cargoExamples ?? [];
+
+// Visual Editor regions (editor build only): paths are relative to this page's
+// entry. The flag is read inline instead of importing edit()/EditableText from
+// src/cloudcannon/: Astro orders a page's stylesheets by import position, and
+// extra imports here move this page's CSS behind the shared scene CSS on the
+// industry pages (production must not change). `edit(x)` = `ed ? x : undefined`.
+const ed = import.meta.env.PUBLIC_EDITOR_BUILD === "true";
 ---
 <IndustryLayout
   industry={industry}
@@ -42,17 +49,19 @@ const cargoExamples = data.cargoExamples ?? [];
 
   {(problems?.heading || problems?.lede || challenges.length > 0) && (
     <section data-reveal>
-      {problems?.eyebrow && <p class="eyebrow">{problems.eyebrow}</p>}
-      {problems?.heading && <h2 class={h2Class} set:html={smallCapsAcronyms(problems.heading)} />}
-      {problems?.lede && <p class="ind-lede" set:html={smallCapsAcronyms(problems.lede)} />}
+      {problems?.eyebrow && <p class="eyebrow" data-editable={ed ? "text" : undefined} data-prop={ed ? "challengesSection.eyebrow" : undefined}>{problems.eyebrow}</p>}
+      {problems?.heading && <h2 class={h2Class} set:html={smallCapsAcronyms(problems.heading)} data-editable={ed ? "text" : undefined} data-prop={ed ? "challengesSection.heading" : undefined} />}
+      {problems?.lede && <p class="ind-lede" set:html={smallCapsAcronyms(problems.lede)} data-editable={ed ? "text" : undefined} data-prop={ed ? "challengesSection.lede" : undefined} />}
       {challenges.length > 0 && (
-        <ul class="ind-grid reveal-stagger" data-reveal>
+        <ul class="ind-grid reveal-stagger" data-reveal data-editable={ed ? "array" : undefined} data-prop={ed ? "challenges" : undefined}>
           {challenges.map(({ challenge, answer }) => (
-            <li>
-              <strong class="display">{challenge}</strong>
-              <span>{answer}</span>
+            <li data-editable={ed ? "array-item" : undefined}>
+              <strong class="display" data-editable={ed ? "text" : undefined} data-prop={ed ? "challenge" : undefined}>{challenge}</strong>
+              <span data-editable={ed ? "text" : undefined} data-prop={ed ? "answer" : undefined}>{answer}</span>
             </li>
-          ))}
+          ))}{ed && (
+            <template><li data-editable="array-item"><strong class="display" data-editable="text" data-prop="challenge"></strong><span data-editable="text" data-prop="answer"></span></li></template>
+          )}
         </ul>
       )}
     </section>
@@ -60,14 +69,16 @@ const cargoExamples = data.cargoExamples ?? [];
 
   {(cargo?.heading || cargo?.lede || cargoExamples.length > 0) && (
     <section data-reveal>
-      {cargo?.eyebrow && <p class="eyebrow">{cargo.eyebrow}</p>}
-      {cargo?.heading && <h2 class={h2Class} set:html={smallCapsAcronyms(cargo.heading)} />}
-      {cargo?.lede && <p class="ind-lede" set:html={smallCapsAcronyms(cargo.lede)} />}
+      {cargo?.eyebrow && <p class="eyebrow" data-editable={ed ? "text" : undefined} data-prop={ed ? "cargoSection.eyebrow" : undefined}>{cargo.eyebrow}</p>}
+      {cargo?.heading && <h2 class={h2Class} set:html={smallCapsAcronyms(cargo.heading)} data-editable={ed ? "text" : undefined} data-prop={ed ? "cargoSection.heading" : undefined} />}
+      {cargo?.lede && <p class="ind-lede" set:html={smallCapsAcronyms(cargo.lede)} data-editable={ed ? "text" : undefined} data-prop={ed ? "cargoSection.lede" : undefined} />}
       {cargoExamples.length > 0 && (
-        <ul class="ind-cargo reveal-stagger" data-reveal>
+        <ul class="ind-cargo reveal-stagger" data-reveal data-editable={ed ? "array" : undefined} data-prop={ed ? "cargoExamples" : undefined}>
           {cargoExamples.map((item) => (
-            <li><span class="ind-cargo__tick">·</span>{item}</li>
-          ))}
+            <li data-editable={ed ? "array-item" : undefined}><span class="ind-cargo__tick">·</span>{ed ? <editable-text data-prop="">{item}</editable-text> : item}</li>
+          ))}{ed && (
+            <template><li data-editable="array-item"><span class="ind-cargo__tick">·</span><editable-text data-prop=""></editable-text></li></template>
+          )}
         </ul>
       )}
     </section>
@@ -75,9 +86,9 @@ const cargoExamples = data.cargoExamples ?? [];
 
   {(why?.heading || why?.lede) && (
     <section data-reveal>
-      {why?.eyebrow && <p class="eyebrow">{why.eyebrow}</p>}
-      {why?.heading && <h2 class={h2Class} set:html={smallCapsAcronyms(why.heading)} />}
-      {why?.lede && <p class="ind-lede">{why.lede}</p>}
+      {why?.eyebrow && <p class="eyebrow" data-editable={ed ? "text" : undefined} data-prop={ed ? "whySection.eyebrow" : undefined}>{why.eyebrow}</p>}
+      {why?.heading && <h2 class={h2Class} set:html={smallCapsAcronyms(why.heading)} data-editable={ed ? "text" : undefined} data-prop={ed ? "whySection.heading" : undefined} />}
+      {why?.lede && <p class="ind-lede" data-editable={ed ? "text" : undefined} data-prop={ed ? "whySection.lede" : undefined}>{why.lede}</p>}
     </section>
   )}
 </IndustryLayout>

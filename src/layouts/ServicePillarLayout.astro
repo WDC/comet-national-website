@@ -4,12 +4,17 @@ import Button from "@components/ui/Button.astro";
 import ServiceSchema from "@components/seo/ServiceSchema.astro";
 import HowItWorksFlow from "@components/animations/HowItWorksFlow.astro";
 import { SITE } from "@lib/site";
-import { SERVICES, type ServiceItem, type ServiceCategory, getService, getIndustriesForService } from "@lib/services";
+import { SERVICES, type ServiceItem, type ServiceCategory, getIndustriesForService } from "@lib/services";
 import Caps from "@components/ui/Caps.astro";
 import HeroPhoto from "@components/ui/HeroPhoto.astro";
 import { photoForService } from "@lib/photos";
 import { escapeHtml } from "@lib/typography";
 import layouts from "@/data/layouts.json";
+import { editorBuild } from "@lib/editor-build";
+import { edit, dataPath, filePath } from "@/cloudcannon/editable";
+import EditableText from "@/cloudcannon/EditableText.astro";
+import EditableComponent from "@/cloudcannon/EditableComponent.astro";
+import ServiceRelated from "@components/service-blocks/ServiceRelated.astro";
 
 interface Props {
   service: ServiceItem;
@@ -87,14 +92,14 @@ const heroPhoto = photoForService(service.slug);
           <div class="pillar__hero-grid">
             <div class="reveal-stagger" data-reveal>
               <p class="eyebrow">Service · {categoryLabel}</p>
-              <h1 class="pillar__headline display"><Caps text={service.title} /></h1>
+              <h1 class="pillar__headline display"><Caps text={service.title} prop={edit("title")} /></h1>
               {service.equityLine && (
-                <p class="pillar__equity display"><Caps text={service.equityLine} /></p>
+                <p class="pillar__equity display"><Caps text={service.equityLine} prop={edit("equityLine")} /></p>
               )}
-              <p class="pillar__blurb"><Caps text={service.blurb} /></p>
+              <p class="pillar__blurb"><Caps text={service.blurb} prop={edit("blurb")} /></p>
               <div class="pillar__cta">
                 <Button href="/get-a-quote" size="lg">Get a Quote</Button>
-                <a class="pillar__phone mono" href={`tel:${SITE.phoneE164}`}>or call {SITE.phone}</a>
+                <a class="pillar__phone mono" href={`tel:${SITE.phoneE164}`}>or call <EditableText prop={dataPath("site", "phone")}>{SITE.phone}</EditableText></a>
               </div>
             </div>
             <aside class="pillar__art pillar__art--framed frame-ticks reveal-scale" data-reveal data-tilt="3" style="--reveal-delay: 200ms">
@@ -121,14 +126,14 @@ const heroPhoto = photoForService(service.slug);
           <div class="pillar__hero-grid">
             <div class="pillar__ledger-copy reveal-stagger" data-reveal>
               <p class="eyebrow">Service · {categoryLabel}</p>
-              <h1 class="pillar__headline display"><Caps text={service.title} /></h1>
+              <h1 class="pillar__headline display"><Caps text={service.title} prop={edit("title")} /></h1>
               {service.equityLine && (
-                <p class="pillar__equity display"><Caps text={service.equityLine} /></p>
+                <p class="pillar__equity display"><Caps text={service.equityLine} prop={edit("equityLine")} /></p>
               )}
-              <p class="pillar__blurb"><Caps text={service.blurb} /></p>
+              <p class="pillar__blurb"><Caps text={service.blurb} prop={edit("blurb")} /></p>
               <div class="pillar__cta">
                 <Button href="/get-a-quote" size="lg">Get a Quote</Button>
-                <a class="pillar__phone mono" href={`tel:${SITE.phoneE164}`}>or call {SITE.phone}</a>
+                <a class="pillar__phone mono" href={`tel:${SITE.phoneE164}`}>or call <EditableText prop={dataPath("site", "phone")}>{SITE.phone}</EditableText></a>
               </div>
             </div>
             <aside class="pillar__art reveal-right" data-reveal data-parallax="18" style="--reveal-delay: 200ms">
@@ -136,10 +141,12 @@ const heroPhoto = photoForService(service.slug);
             </aside>
           </div>
 
-          <ul class="spec-strip pillar__facts reveal-stagger" data-reveal>
+          <ul class="spec-strip pillar__facts reveal-stagger" data-reveal data-editable={edit("array")} data-prop={edit(dataPath("layouts", "service.facilityFacts"))}>
             {copy.facilityFacts.map((f) => (
-              <li><span class={factNumClass(f.value ?? "")} set:html={factHtml(f.value ?? "")} /><span class="spec-strip__label">{f.label}</span></li>
-            ))}
+              <li data-editable={edit("array-item")}><span class={factNumClass(f.value ?? "")} set:html={factHtml(f.value ?? "")} data-editable={edit("text")} data-prop={edit("value")} /><span class="spec-strip__label" data-editable={edit("text")} data-prop={edit("label")}>{f.label}</span></li>
+            ))}{editorBuild && (
+              <template><li data-editable="array-item"><span class="spec-strip__num" data-editable="text" data-prop="value"></span><span class="spec-strip__label" data-editable="text" data-prop="label"></span></li></template>
+            )}
           </ul>
         </div>
       </header>
@@ -159,14 +166,14 @@ const heroPhoto = photoForService(service.slug);
 
           <div class="pillar__editorial reveal-stagger" data-reveal>
             <p class="eyebrow">Service · {categoryLabel}</p>
-            <h1 class="pillar__headline pillar__headline--xl display"><Caps text={service.title} /></h1>
+            <h1 class="pillar__headline pillar__headline--xl display"><Caps text={service.title} prop={edit("title")} /></h1>
             {service.equityLine && (
-              <p class="pillar__equity pillar__equity--serif"><Caps text={service.equityLine} /></p>
+              <p class="pillar__equity pillar__equity--serif"><Caps text={service.equityLine} prop={edit("equityLine")} /></p>
             )}
-            <p class="pillar__blurb"><Caps text={service.blurb} /></p>
+            <p class="pillar__blurb"><Caps text={service.blurb} prop={edit("blurb")} /></p>
             <div class="pillar__cta pillar__cta--center">
               <Button href="/get-a-quote" size="lg">Get a Quote</Button>
-              <a class="pillar__phone mono" href={`tel:${SITE.phoneE164}`}>or call {SITE.phone}</a>
+              <a class="pillar__phone mono" href={`tel:${SITE.phoneE164}`}>or call <EditableText prop={dataPath("site", "phone")}>{SITE.phone}</EditableText></a>
             </div>
           </div>
 
@@ -192,61 +199,59 @@ const heroPhoto = photoForService(service.slug);
       <slot />
 
       <section class="pillar__how">
-        <p class="eyebrow">{copy.howEyebrow}</p>
-        <h2 class="pillar__h2 display">{copy.howHeading}</h2>
+        <p class="eyebrow" data-editable={edit("text")} data-prop={edit(dataPath("layouts", "service.howEyebrow"))}>{copy.howEyebrow}</p>
+        <h2 class="pillar__h2 display" data-editable={edit("text")} data-prop={edit(dataPath("layouts", "service.howHeading"))}>{copy.howHeading}</h2>
         <HowItWorksFlow />
       </section>
 
       {service.faqs && service.faqs.length > 0 && (
         <section class="pillar__faq" data-reveal>
-          <p class="eyebrow">{copy.faqEyebrow}</p>
-          <h2 class="pillar__h2 display">{copy.faqHeading}</h2>
-          <ul class="pillar__faq-list reveal-stagger" data-reveal>
+          <p class="eyebrow" data-editable={edit("text")} data-prop={edit(dataPath("layouts", "service.faqEyebrow"))}>{copy.faqEyebrow}</p>
+          <h2 class="pillar__h2 display" data-editable={edit("text")} data-prop={edit(dataPath("layouts", "service.faqHeading"))}>{copy.faqHeading}</h2>
+          <ul class="pillar__faq-list reveal-stagger" data-reveal data-editable={edit("array")} data-prop={edit("faqs")}>
             {service.faqs.map((f) => (
-              <li>
+              <li data-editable={edit("array-item")}>
                 <details class="pillar__faq-item">
                   <summary class="pillar__faq-q">
-                    <span>{f.q}</span>
+                    <span data-editable={edit("text")} data-prop={edit("q")}>{f.q}</span>
                     <span class="pillar__faq-mark" aria-hidden="true"></span>
                   </summary>
-                  <p class="pillar__faq-a">{f.a}</p>
+                  <p class="pillar__faq-a" data-editable={edit("text")} data-prop={edit("a")}>{f.a}</p>
                 </details>
               </li>
-            ))}
-          </ul>
+            ))}{editorBuild && (
+              <template><li data-editable="array-item"><details class="pillar__faq-item" open><summary class="pillar__faq-q"><span data-editable="text" data-prop="q"></span><span class="pillar__faq-mark" aria-hidden="true"></span></summary><p class="pillar__faq-a" data-editable="text" data-prop="a"></p></details></li></template>
+            )}
+          </ul>{editorBuild && (
+            <script is:inline>
+              // CloudCannon Visual Editor (editor build only): every answer stays
+              // open so it can be edited, and a click into a question's text
+              // region edits it instead of toggling the accordion.
+              if (window.inEditorMode) {
+                document.querySelectorAll(".pillar__faq-item").forEach((d) => { d.open = true; });
+                document.addEventListener("click", (e) => {
+                  const t = e.target;
+                  if (t instanceof Element && t.closest(".pillar__faq-q") && t.closest('[data-editable="text"], editable-text')) e.preventDefault();
+                }, true);
+              }
+            </script>
+          )}
         </section>
       )}
 
       {relatedSlugs && relatedSlugs.length > 0 && (
-        <section class="pillar__related" data-reveal>
-          <p class="eyebrow">{copy.relatedEyebrow}</p>
-          <ul class="pillar__related-list reveal-stagger" data-reveal>
-            {relatedSlugs.map((slug) => {
-              const s = getService(slug);
-              if (!s) return null;
-              return (
-                <li class="card-sweep">
-                  <a href={`/services/${s.slug}`} class="link-arrow">
-                    <span class="pillar__related-title display"><Caps text={s.title} /></span>
-                    <span class="pillar__related-blurb"><Caps text={s.blurb} /></span>
-                    <span class="pillar__related-cta arrow">→</span>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
+        <EditableComponent name="service_related" prop="relatedSlugs"><ServiceRelated {...relatedSlugs} /></EditableComponent>
       )}
 
       {industries.length > 0 && (
         <section class="pillar__industries" data-reveal>
-          <p class="eyebrow">{copy.industriesEyebrow}</p>
-          <h2 class="pillar__h2 display">{copy.industriesHeading}</h2>
+          <p class="eyebrow" data-editable={edit("text")} data-prop={edit(dataPath("layouts", "service.industriesEyebrow"))}>{copy.industriesEyebrow}</p>
+          <h2 class="pillar__h2 display" data-editable={edit("text")} data-prop={edit(dataPath("layouts", "service.industriesHeading"))}>{copy.industriesHeading}</h2>
           <ul class="pillar__industries-list reveal-stagger" data-reveal>
             {industries.map((ind) => (
               <li>
                 <a href={`/industries/${ind.slug}`} class="link-arrow">
-                  <span class="pillar__industries-title display"><Caps text={ind.title} /></span>
+                  <span class="pillar__industries-title display"><Caps text={ind.title} prop={edit(filePath("industries", ind.slug, "title"))} /></span>
                   <span class="pillar__industries-cta arrow" aria-hidden="true">→</span>
                 </a>
               </li>
@@ -258,8 +263,8 @@ const heroPhoto = photoForService(service.slug);
       <hr class="route-rule" data-reveal />
 
       <section class="pillar__final-cta section-tight reveal on-dark" data-reveal>
-        <h2 class="pillar__h2 display">{closer.title}</h2>
-        <p class="pillar__final-body">{closer.body}</p>
+        <h2 class="pillar__h2 display" data-editable={edit("text")} data-prop={edit(dataPath("layouts", `service.closers.${flavor}.title`))}>{closer.title}</h2>
+        <p class="pillar__final-body" data-editable={edit("text")} data-prop={edit(dataPath("layouts", `service.closers.${flavor}.body`))}>{closer.body}</p>
         <Button href="/get-a-quote" size="lg">Get a Quote</Button>
       </section>
     </div>
@@ -454,52 +459,6 @@ const heroPhoto = photoForService(service.slug);
     margin-bottom: var(--s-8);
   }
 
-  .pillar__related-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1px;
-    background: var(--c-line);
-    border: 1px solid var(--c-line);
-  }
-  .pillar__related-list li {
-    background: var(--c-bg);
-    position: relative;
-    overflow: hidden;
-    transition: transform var(--d-base) var(--ease-out);
-  }
-  .pillar__related-list li::before {
-    content: "";
-    position: absolute;
-    inset: auto 0 0 0;
-    height: 2px;
-    background: var(--c-accent);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform var(--d-base) var(--ease-out);
-    z-index: 1;
-  }
-  .pillar__related-list li:hover::before { transform: scaleX(1); }
-  .pillar__related-list a {
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    gap: var(--s-3);
-    padding: var(--s-6);
-    color: var(--c-ink);
-    min-height: 160px;
-    transition: background var(--d-fast) var(--ease-out);
-  }
-  .pillar__related-list a:hover { background: var(--c-bg-elevated); }
-  .pillar__related-title { font-size: 1.25rem; line-height: 1.1; }
-  .pillar__related-blurb { font-size: var(--t-small); color: var(--c-ink-muted); }
-  .pillar__related-cta {
-    color: var(--c-accent-deep);
-    font-family: var(--ff-display);
-    font-weight: 600;
-  }
-
   /* Common industries — compact chip row of the buyers who use this service. */
   .pillar__industries-list {
     list-style: none;
@@ -623,12 +582,5 @@ const heroPhoto = photoForService(service.slug);
     .pillar__watermark { display: none; }
     .pillar__ledger-copy { border-left: 0; padding-left: 0; }
     .pillar__facts > li { padding: var(--s-3) var(--s-4); }
-  }
-  /* Related services: 3 → 2 → 1 so the tablet range keeps a two-up grid. */
-  @media (max-width: 960px) {
-    .pillar__related-list { grid-template-columns: repeat(2, 1fr); }
-  }
-  @media (max-width: 600px) {
-    .pillar__related-list { grid-template-columns: 1fr; }
   }
 </style>

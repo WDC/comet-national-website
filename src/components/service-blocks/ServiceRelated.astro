@@ -1,0 +1,97 @@
+---
+/**
+ * "Related services" on a service page: the services named in the entry's
+ * `relatedSlugs`, looked up here so the Visual Editor can re-render the cards
+ * when the selection changes (registered as `service_related` in
+ * src/cloudcannon/componentMap.ts; the call site wraps it in
+ * <EditableComponent prop="relatedSlugs">).
+ *
+ * Prop contract: the slugs array itself, spread — `<ServiceRelated {...slugs} />`
+ * — so the props are `{ 0: slug, 1: slug, … }` both at build time and in an
+ * editor re-render. The call site skips the section when there are no slugs;
+ * a re-render with none shows the eyebrow over an empty list.
+ Card titles and blurbs are the other services' own fields
+ * (`@file` regions); the eyebrow is `layouts.json` → service.relatedEyebrow.
+ */
+import Caps from "@components/ui/Caps.astro";
+import { getService } from "@lib/services";
+import { edit, dataPath, filePath } from "@/cloudcannon/editable";
+import layouts from "@/data/layouts.json";
+
+const slugs = Object.entries(Astro.props as Record<string, unknown>)
+  .filter(([key, value]) => /^\d+$/.test(key) && typeof value === "string")
+  .map(([, value]) => value as string);
+const copy = layouts.service;
+---
+<section class="pillar__related" data-reveal>
+  <p class="eyebrow" data-editable={edit("text")} data-prop={edit(dataPath("layouts", "service.relatedEyebrow"))}>{copy.relatedEyebrow}</p>
+  <ul class="pillar__related-list reveal-stagger" data-reveal>
+    {slugs.map((slug) => {
+      const s = getService(slug);
+      if (!s) return null;
+      return (
+        <li class="card-sweep">
+          <a href={`/services/${s.slug}`} class="link-arrow">
+            <span class="pillar__related-title display"><Caps text={s.title} prop={edit(filePath("services", s.slug, "title"))} /></span>
+            <span class="pillar__related-blurb"><Caps text={s.blurb} prop={edit(filePath("services", s.slug, "blurb"))} /></span>
+            <span class="pillar__related-cta arrow">→</span>
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+</section><style>
+  .pillar__related-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--c-line);
+    border: 1px solid var(--c-line);
+  }
+  .pillar__related-list li {
+    background: var(--c-bg);
+    position: relative;
+    overflow: hidden;
+    transition: transform var(--d-base) var(--ease-out);
+  }
+  .pillar__related-list li::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 2px;
+    background: var(--c-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--d-base) var(--ease-out);
+    z-index: 1;
+  }
+  .pillar__related-list li:hover::before { transform: scaleX(1); }
+  .pillar__related-list a {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: var(--s-3);
+    padding: var(--s-6);
+    color: var(--c-ink);
+    min-height: 160px;
+    transition: background var(--d-fast) var(--ease-out);
+  }
+  .pillar__related-list a:hover { background: var(--c-bg-elevated); }
+  .pillar__related-title { font-size: 1.25rem; line-height: 1.1; }
+  .pillar__related-blurb { font-size: var(--t-small); color: var(--c-ink-muted); }
+  .pillar__related-cta {
+    color: var(--c-accent-deep);
+    font-family: var(--ff-display);
+    font-weight: 600;
+  }
+
+  /* Related services: 3 → 2 → 1 so the tablet range keeps a two-up grid. */
+  @media (max-width: 960px) {
+    .pillar__related-list { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .pillar__related-list { grid-template-columns: 1fr; }
+  }
+</style>

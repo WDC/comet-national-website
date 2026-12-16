@@ -54,3 +54,21 @@ html body.cms-editor-active :is(.hn-ship, .relay-call, .relay-ship) {
   border-color: var(--c-accent);
   color: var(--c-ink);
 }
+
+/* Service-body blocks (ServiceBlocks.astro): on the editor build the blocks sit
+   in a `content_blocks` array region, one array-item wrapper each, inside the
+   page's .pillar__body grid — space them as the blocks themselves are spaced. */
+.svc-blocks {
+  display: grid;
+  gap: var(--s-20);
+}
+.svc-blocks__item {
+  min-width: 0;
+}
+
+/* An array region emptied in the Visual Editor keeps a clickable target, so
+   its "Add" control can bring items back (lists here have no padding of
+   their own). Only arrays with no item children match. */
+html body.cms-editor-active main [data-editable="array"]:not(:has(> [data-editable="array-item"])) {
+  min-height: 3rem;
+}

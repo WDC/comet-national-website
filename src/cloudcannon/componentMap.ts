@@ -16,8 +16,19 @@
  * reads beyond props/slots/request, no `.svg` component imports, guards on
  * every optional field.
  *
- * Chunk 8 adds `...serviceBlockComponents` (+ any industry/service section
- * components); chunk 9 adds `...pageBlockComponents`. The site renders only
- * `.astro` components, so there is no React/Vue/Svelte map.
+ * Chunk 8: the service-body blocks (`content_blocks` array items on service
+ * pages) and the two lookup components placed with <EditableComponent> —
+ * `service_related` (ServicePillarLayout, `relatedSlugs`) and
+ * `industry_services` (IndustryLayout, `serviceSlugs`). Chunk 9 adds
+ * `...pageBlockComponents`. The site renders only `.astro` components, so
+ * there is no React/Vue/Svelte map.
  */
-export const astroComponents: Record<string, unknown> = {};
+import { serviceBlockComponents } from "@components/service-blocks/index";
+import ServiceRelated from "@components/service-blocks/ServiceRelated.astro";
+import IndustryServices from "@components/industry/IndustryServices.astro";
+
+export const astroComponents: Record<string, unknown> = {
+  ...serviceBlockComponents,
+  service_related: ServiceRelated,
+  industry_services: IndustryServices,
+};

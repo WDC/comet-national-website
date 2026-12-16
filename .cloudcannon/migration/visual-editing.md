@@ -232,7 +232,7 @@ Treatments per [visual-editing.md § Section census](../../.claude/skills/cloudc
 | All | Footer base (copyright, legal links, socials) | data-file + array | `@data[site].legalName`; `@data[footer].legalLinks` array (`label`); `@data[site].socials` array (`platform`, `<template>`) | Year computed | — |
 | `/get-a-quote` | Quote form behaviour | external | Editor build never posts; notice instead | Form fields developer-owned (audit) | Backend is Vercel SSR (`/api/quote`) |
 
-### Services, industries — chunk 8 (proposed)
+### Services, industries — chunk 8, implemented (final bindings: § Services + industries (chunk 8))
 
 | Page | Section | Treatment | Binding plan | Data completeness | Justification |
 | --- | --- | --- | --- | --- | --- |
@@ -266,3 +266,117 @@ Treatments per [visual-editing.md § Section census](../../.claude/skills/cloudc
 | `/blog/*` | Post CTA | data-file (needs a home) | Proposed `@data[layouts].post.*` | **Hardcoded in `BlogPostLayout`** | — |
 | `/blog/*` | Related posts | derived | Other entries (`@file` or edit at source) | — | — |
 | `/404` | System page | none | — | Hardcoded template (audit census) | Not an editor page (no collection entry) |
+
+## Services + industries (chunk 8)
+
+Scope: plan.md chunk 8 — editable regions on the 12 service pages (`ServicePillarLayout`,
+`ServicePage` → `ServiceBlocks`, `src/components/service-blocks/*`) and the 4 industry pages
+(`IndustryLayout`, `IndustryPage`). No page blocks, no blog layout (chunk 9). Follows the
+§ Shared (chunk 7) contract; deviations are D8-3 and D8-4.
+
+### Files
+
+| File | Change |
+| --- | --- |
+| `src/components/service-blocks/ServiceBlocks.astro` | Editor build: `<div class="svc-blocks" data-editable="array" data-prop="content_blocks" data-component-key="_type">`, one `<div class="svc-blocks__item" data-editable="array-item" data-component={_type} data-literal-look={JSON look}>` per block. Production branch is the original map |
+| `SectionHead.astro` | `eyebrow`, `heading`, `lede` text regions; new `ledeType` prop (`data-type`) |
+| `ServiceText.astro`, `CargoGrid.astro`, `FeatureGrid.astro` | `bullets` / `items` arrays; primitive items via `<editable-text data-prop="">`; `feature_grid` items `title`, `body` |
+| `CostCompare.astro` | `lede` (`data-type="text"`, inline Markdown), `illustrativeNote`, `footnote`; per table `standard.`/`ours.` `title`, `titleNote`, `rows` array (`label`, `value`), `totalLabel`, `totalValue`. Editor build splits the `<tbody>`: rows in one (the array), total row in a second |
+| `ServiceRelated.astro` | **New**, registered `service_related`. The "Related services" section moved out of the layout; looks up `relatedSlugs` itself; cards' `title`/`blurb` are `@file` regions; eyebrow `@data[layouts].service.relatedEyebrow` |
+| `src/components/industry/IndustryServices.astro` | **New**, registered `industry_services`. The services route card moved out of `IndustryLayout`; looks up `serviceSlugs`; `industry` name by `data-literal-industry` (eyebrow); count re-computed; `@file` titles/blurbs; heading `@data[layouts].industry.servicesHeading` |
+| `src/layouts/ServicePillarLayout.astro` | Hero `title`/`equityLine`/`blurb` (Caps `prop`), phone `@data[site].phone`; facility spec strip array; How it works headings; FAQ array + editor-only inline script (D8-5) + blueprint; `<EditableComponent name="service_related" prop="relatedSlugs">`; industries-that-buy headings + `@file` chip titles; closer `@data[layouts].service.closers.<category>.title/.body`. Related-section CSS moved to `ServiceRelated.astro` |
+| `src/layouts/IndustryLayout.astro` | Hero `title`/`equityLine`/`heroLede` (Caps `prop`), `buyer` (`<editable-text>` inside an editor-only `<span>`, D8-6), eyebrow `@data[layouts].industry.eyebrow`, phone; `<EditableComponent name="industry_services" prop="serviceSlugs" literals={{ industry }}>`; How it works headings; closer `@data[layouts].industry.closer.*`. Route-card CSS moved to `IndustryServices.astro` (its `.ind__h2` rules duplicated there) |
+| `src/components/industry/IndustryPage.astro` | `challengesSection.*`, `cargoSection.*`, `whySection.*` text regions; `challenges` array (`challenge`, `answer`); `cargoExamples` primitive array; blueprints for both. Flag read inline (D8-3) |
+| `src/components/animations/HowItWorksFlow.astro` | `@data[process].steps` array, `title`/`body` text regions (also on the home page's How it works block). Flag read inline (D8-3) |
+| `src/cloudcannon/componentMap.ts` | `...serviceBlockComponents` (`service_text`, `cargo_grid`, `feature_grid`, `cost_compare`), `service_related`, `industry_services` |
+| `src/cloudcannon/editor.css` | `.svc-blocks` grid (same `--s-20` gap as `.pillar__body`); empty array regions in `<main>` keep a 3rem target under `.cms-editor-active` |
+
+### Census rows covered
+
+| Page | Section | Implemented as |
+| --- | --- | --- |
+| `/services/*` | Hero (3 flavours) | text regions: `title`, `equityLine` (when set), `blurb` via Caps `prop`; phone `@data[site].phone` |
+| `/services/*` | Facility spec strip | array `@data[layouts].service.facilityFacts`, items `value`, `label`; `<template>` blueprint |
+| `/services/*` | Body blocks | page-builder array `content_blocks` (`data-component-key="_type"`), 4 registered blocks with nested text/array regions; `look` passed as `data-literal-look` |
+| `/services/*` | How it works | `@data[layouts].service.howEyebrow/.howHeading`; array `@data[process].steps` (`title`, `body`) |
+| `/services/*` | FAQ | array `faqs` (`q`, `a`); `@data[layouts].service.faqEyebrow/.faqHeading`; blueprint |
+| `/services/*` | Related services | component `service_related` on `relatedSlugs`; nested `@file` and `@data` regions |
+| `/services/*` | Industries that buy it | `@data[layouts].service.industriesEyebrow/.industriesHeading`; chip titles `@file[/src/content/industries/<slug>.md].title` |
+| `/services/*` | Closer | `@data[layouts].service.closers.<category>.title/.body` |
+| `/industries/*` | Hero | `title`, `equityLine`, `heroLede` (Caps `prop`), `buyer`; eyebrow `@data[layouts].industry.eyebrow`; phone |
+| `/industries/*` | Services route card | component `industry_services` on `serviceSlugs` |
+| `/industries/*` | Challenges / cargo / why | `challengesSection.*`, `cargoSection.*`, `whySection.*`; arrays `challenges`, `cargoExamples` |
+| `/industries/*` | How it works, closer | `@data[layouts].industry.howEyebrow/.howHeading/.closer.title/.closer.body`; `@data[process].steps` |
+
+Every bound key has an explicit input (services/industries `_inputs`, the four
+`*.cloudcannon.structure-value.yml` blocks, `_structures.faqs/challenges/section_intro/price_tables/price_rows/title_body_items/facts/closer/service_closers`, `file_config` for `layouts`/`process`/`site`); text regions sit only on `text`/`textarea` fields, plus `cost_compare.lede` (`markdown`, `data-type="text"`).
+
+**Not wired (visible, no region), and why:**
+
+| Element | Why |
+| --- | --- |
+| Hero eyebrow `Service · {category}` | Category name from code (`SERVICE_CATEGORY_LABEL`, C2-9 / chunk 7 OQ2); `category` is a sidebar select |
+| Breadcrumbs, watermark word, industry monogram | Derived from `title` (edited on the heading) or fixed labels |
+| Managed-flavour mode ticker | Decorative, `aria-hidden`, every service's `title` (edited on that service) |
+| Hero-art scenes | Presentational GSAP scenes (`animation` hidden) |
+| "Get a Quote" buttons | Shared CTA label in code (C2-9, chunk 7 OQ1) |
+| Industry card eyebrow "Services we recombine for {industry}", "NN modes" | Computed in `industry_services`; re-render on selection change |
+| Which industries list a service ("Industries that buy it") | Derived from each industry's `serviceSlugs` — edited on the industry pages; shows on service pages after a build |
+| How it works step numbers/icons | Index-derived |
+| Empty optional fields (`equityLine` on pages without one, empty `bullets`, a null `lede`) | No element to host a region (conditional guards). Set in the sidebar: inside a block the block re-renders at once; in the layouts (`equityLine`) it shows after a build |
+
+### Production output
+
+`diff -r` of `.vercel/output/static` against the pre-chunk build (HEAD) — 22 entries, all from
+moving two sections into registered components (D8-2):
+
+- 16 HTML files (12 service, 4 industry pages): the moved sections' `data-astro-cid-*` values
+  change (`aaw5fb3k` → `apxdov3e` on the related-services section, `hqjii6ef` → `bksuleeb` on the
+  industry route card) and the one changed CSS filename in each page's `<link>`. With
+  `data-astro-cid-*` and CSS hashes masked, every HTML file is byte-identical — same elements,
+  attributes, text, whitespace and stylesheet order.
+- 2 CSS files renamed (`cross-docking.*.css`, `building-materials.*.css`): the moved rules under
+  the new scope id (and `.ind__h2` duplicated into `IndustryServices`, +157 B).
+- 2 new 1-byte JS files (`cross-docking.149100a3.l0sNRNKZ.js`, `building-materials.af35ed60.l0sNRNKZ.js`):
+  empty Rollup stubs from the editor-only registration graph (`componentMap.ts` now imports the
+  two new components; the dead dynamic import is dropped but its modules are still loaded). No
+  page references them (only the SSR function's static-asset list). Gating the import with an
+  inline `import.meta.env` check did not remove them.
+- Full-page screenshots (`reducedMotion: reduce`, after scrolling) of all 16 pages at 1280 and 390
+  px: **PNG bytes identical** before/after (32 pairs).
+
+### Verification
+
+| Check | Result |
+| --- | --- |
+| `pnpm check` | 0 errors, 0 warnings, 4 hints (pre-existing) |
+| `pnpm prerender:verify` / `pnpm build` / `pnpm sitemap:verify` | 30/30 · pass · 67/67 |
+| `npx @cloudcannon/cli validate .` | pass |
+| Editor build regions in `<main>` (`data-editable` + `<editable-text>` + `<editable-component>`) | services 58–112 (cross-docking 93, distressed-load-recovery 94, dry-van-ltl 86, flatbed-ltl 112, flatbed-open-deck 81, freight-brokerage 77, full-truckload 58, hotshot 87, refrigerated 77, transloading 85, volume-ltl 59, warehousing-fulfillment 95); industries 83 each. Plus 164 header/footer per page (chunk 7) |
+| Path resolution (script: every region's `data-prop` walked from the page's entry file, `@data[…]` data file or `@file[…]`, array-items by index; `_type` = `data-component`; components registered; text values are strings) | 0 errors on all 16 pages |
+| Playwright, editor build, `inEditorMode` + `cms-editor-active` injected — `/services/dry-van-ltl`, `/warehousing-fulfillment`, `/freight-brokerage`, `/flatbed-ltl`, `/industries/construction`, `/machinery-equipment` | 0 console errors/warnings; 0 regions hidden (`checkVisibility` with opacity/visibility, non-zero box); FAQ answers all open; registration chunk loaded, 6 components in `cc_components` |
+| Re-render check (each `cc_components[_type]` called with the entry's block data + literal look; lookup components with the slugs, then with one slug) | Same text and same region count as the build output for every block and both lookups; `look` heading class preserved; one slug → one card |
+| Click test | Click on an FAQ question region: accordion stays open; click on the +/− mark: closes (control). Click on a related-card title region inside its link: no navigation (stand-in for the runtime's link guard, as chunk 7) |
+| Preview (editor build, no `inEditorMode`) | Animates as production, FAQ toggles normally, no registration chunk, 0 errors |
+| Layout in the editor build vs production (page heights, 16 pages × 2 widths) | Identical (after D8-6) |
+| Registration chunk | 207,553 B (50,446 B gzip), was 74 KB: the six components plus `services.ts`'s eager glob of the 16 entry files. Editor-only |
+
+### Decisions and why
+
+- **D8-1 — Service hero and industry sections stay primitive regions in their layouts, not registered components.** The layouts read `SITE`, photo registry and hero-art slots, and extracting them would move their styles (production diff). Every hero/section value is a direct field; the computed bits (watermark, crumbs, category eyebrow, small caps) are covered by the Caps decision (chunk 7) or listed above. Changing `category` (hero flavour) or an empty-to-set `equityLine` shows after a build.
+- **D8-2 — Related services and the industry route card became registered lookup components** (`service_related`, `industry_services`), per the cross-collection select rule: the slug lookup must run inside a re-renderable component. The markup and CSS moved unchanged; the cost is the scope-id-only production diff above, accepted as justified (pixel-identical). Prop contract: the slugs array spread (numeric keys; `industry` via `data-literal-industry`); both filter out non-numeric keys, which also drops the `data-astro-cid-*` prop Astro passes from the layout.
+- **D8-3 — `ServiceText`, `HowItWorksFlow` and `IndustryPage` read `import.meta.env.PUBLIC_EDITOR_BUILD` inline instead of importing `edit()`/`EditableText`.** Astro orders a page's stylesheets by import position (`getParentExtendedModuleInfos` sums import indices; ties go to the deeper module). One extra import in these styled components (each the lowest-order module of its CSS chunk) moved the global stylesheet ahead of the component CSS on all 12 service pages, or swapped the industry/scene CSS on the 4 industry pages — a cascade change on production. Inline flag = same semantics (`ed ? value : undefined`, `<editable-text>` only when `ed`), zero new imports. New imports elsewhere are placed **after** existing ones. Anyone adding an import to a styled service/industry component should re-check the `<link>` order.
+- **D8-4 — Block array-item wrappers exist on the editor build only** (`.svc-blocks` / `.svc-blocks__item` divs). The runtime renders a component's output *into* its array-item element, so the block's own `<section>` can't be the item; production keeps the flat `.pillar__body` grid and `editor.css` gives the wrapper the same gap (page heights identical).
+- **D8-5 — FAQ accordions in the Visual Editor:** an `is:inline` script rendered only on the editor build (`{editorBuild && <script is:inline>}`, no bundle, nothing on production) opens every `<details>` when `inEditorMode` and calls `preventDefault()` on clicks inside a text region in a `<summary>`. The mark still toggles. The FAQ blueprint is `open`.
+- **D8-6 — `buyer` sits in an editor-only `<span>`** with "For:": `.ind__buyer` is `inline-flex`, so a bare `<editable-text>` became its own flex item and changed the wrap (+22 px at 390 px).
+- **D8-7 — `cost_compare` rows:** editor build renders two `<tbody>`s so the rows array holds only rows (array purity); table styles target `th`/`td`, unaffected.
+- **D8-8 — `HowItWorksFlow` steps are bound by index** (`@data[process].steps`, min/max 3 in config). Reordering moves text, not icons, until the next build.
+- **D8-9 — No `<template>` blueprints inside registered blocks:** an emptied list re-renders away (its `length > 0` guard) and is refilled from the sidebar, where the block re-renders live. Layout-level arrays (facts, FAQs, challenges, cargo) have blueprints.
+
+### Open questions (default taken)
+
+1. **Category eyebrow and hero flavour** — `Service · By trailer` etc. stay code; a `category` change re-styles the hero only after a build. Alternative: register the hero (needs the hero CSS moved out of the layout — production diff).
+2. **Industries that buy a service** are edited on the industry pages only. Alternative: none needed; noted for editors (input comment on `serviceSlugs`?).
+3. **`componentMap` keys `service_text` … `cost_compare`** share the registration namespace with chunk 9's page blocks: chunk 9 must not reuse these `_type` names for different components.
+4. **Empty stub JS files** (2 × 1 B) from the editor-only registration graph. Default: accept. Alternative: a Vite alias that resolves `registerComponents` to an empty module on production builds (astro.config change).
+5. **`relatedSlugs` emptied in the editor** shows the eyebrow over an empty list until the next build removes the section. Default: accept.

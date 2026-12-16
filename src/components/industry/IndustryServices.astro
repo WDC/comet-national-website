@@ -1,0 +1,104 @@
+---
+/**
+ * Industry page route card: the services in the entry's `serviceSlugs`, as a
+ * numbered manifest. The lookup lives here so the Visual Editor can re-render
+ * the card when the selection changes (registered as `industry_services` in
+ * src/cloudcannon/componentMap.ts; IndustryLayout wraps it in
+ * <EditableComponent prop="serviceSlugs" literals={{ industry }}>).
+ *
+ * Prop contract: the slugs array spread — `{ 0: slug, 1: slug, … }` — plus
+ * `industry` (the industry's name, for the eyebrow; `data-literal-industry` in
+ * a re-render). Titles and blurbs are the services' own fields (`@file`
+ * regions); the heading is `layouts.json` → industry.servicesHeading.
+ */
+import Caps from "@components/ui/Caps.astro";
+import { getService } from "@lib/services";
+import { edit, dataPath, filePath } from "@/cloudcannon/editable";
+import layouts from "@/data/layouts.json";
+
+const props = Astro.props as Record<string, unknown>;
+const industry = typeof props.industry === "string" ? props.industry : "";
+const industryServices = Object.entries(props)
+  .filter(([key, value]) => /^\d+$/.test(key) && typeof value === "string")
+  .map(([, slug]) => getService(slug as string))
+  .filter((s): s is NonNullable<typeof s> => Boolean(s));
+const copy = layouts.industry;
+---
+<section class="ind__services" data-reveal>
+  <div class="ind__services-head">
+    <div>
+      <p class="eyebrow">Services we recombine for {industry.toLowerCase()}</p>
+      <h2 class="ind__h2 display" data-editable={edit("text")} data-prop={edit(dataPath("layouts", "industry.servicesHeading"))}>{copy.servicesHeading}</h2>
+    </div>
+    <span class="ind__services-count mono tnum" aria-hidden="true">
+      {String(industryServices.length).padStart(2, "0")} modes
+    </span>
+  </div>
+  <ol class="manifest ind__manifest reveal-stagger" data-reveal>
+    {industryServices.map((s) => (
+      <li>
+        <a href={`/services/${s.slug}`} class="ind__manifest-link link-arrow">
+          <span class="ind__manifest-main">
+            <span class="ind__manifest-title display"><Caps text={s.title} prop={edit(filePath("services", s.slug, "title"))} /></span>
+            <span class="ind__manifest-blurb"><Caps text={s.blurb} prop={edit(filePath("services", s.slug, "blurb"))} /></span>
+          </span>
+          <span class="ind__manifest-cta mono">Explore <span class="arrow" aria-hidden="true">→</span></span>
+        </a>
+      </li>
+    ))}
+  </ol>
+</section><style>
+  .ind__h2 {
+    font-size: var(--t-h1);
+    line-height: 1;
+    margin-top: var(--s-3);
+    margin-bottom: var(--s-8);
+    max-width: 24ch;
+  }
+
+  .ind__services-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--s-6);
+  }
+  .ind__services-head .ind__h2 { margin-bottom: var(--s-6); }
+  .ind__services-count {
+    flex: none;
+    margin-bottom: var(--s-6);
+    font-size: var(--t-small);
+    letter-spacing: var(--ls-wider);
+    text-transform: uppercase;
+    color: var(--c-accent-deep);
+  }
+  .ind__manifest-link {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-6);
+    color: var(--c-ink);
+  }
+  .ind__manifest-main {
+    display: grid;
+    gap: var(--s-1);
+  }
+  .ind__manifest-title {
+    font-size: 1.375rem;
+    line-height: 1.1;
+    transition: color var(--d-fast) var(--ease-out);
+  }
+  .ind__manifest-link:hover .ind__manifest-title { color: var(--c-accent-deep); }
+  .ind__manifest-blurb { font-size: var(--t-small); color: var(--c-ink-muted); line-height: 1.5; }
+  .ind__manifest-cta {
+    flex: none;
+    font-size: var(--t-small);
+    letter-spacing: var(--ls-wide);
+    text-transform: uppercase;
+    color: var(--c-accent-deep);
+  }
+
+  @media (max-width: 880px) {
+    .ind__services-head { flex-direction: column; align-items: flex-start; gap: 0; }
+    .ind__manifest-link { flex-direction: column; gap: var(--s-2); }
+  }
+</style>
