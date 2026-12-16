@@ -20,20 +20,27 @@ interface Props {
 const { variant, eyebrow, heading, items, inset } = Astro.props;
 const cards = items ?? [];
 const num = (i: number) => String(i + 1).padStart(2, "0");
+// Visual Editor regions (editor build only). Read inline, not imported from
+// src/cloudcannon/, so this styled block's imports — and with them the page's
+// stylesheet order — stay as they are (visual-editing.md D8-3).
+const ed = import.meta.env.PUBLIC_EDITOR_BUILD === "true";
+const e = <T,>(value: T) => (ed ? value : undefined);
+// Multi-line headings (textarea, Enter = line break) stay sidebar-only: a
+// span region can't be trusted to keep the newlines (visual-editing.md, chunk 9).
 ---
 {variant === "list" ? (
   <Wrap when={!inset} as="section" class="section" reveal>
     <Wrap when={!inset} class="container-content">
-      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      {eyebrow && <p class="eyebrow" data-editable={e("text")} data-prop={e("eyebrow")}>{eyebrow}</p>}
       {heading && <h2 class="car__heading display" set:html={lineBreaks(heading)} />}
-      <ul class="car__reasons reveal-stagger" data-reveal>
+      <ul class="car__reasons reveal-stagger" data-reveal data-editable={e("array")} data-prop={e("items")}>
         {cards.map((r, i) => (
-          <li class="car__reason card-sweep">
+          <li class="car__reason card-sweep" data-editable={e("array-item")}>
             <span class="mono car__num">{num(i)}</span>
             {r.title && (heading
-              ? <h3 class="car__reason-title display">{r.title}</h3>
-              : <h2 class="car__reason-title display">{r.title}</h2>)}
-            {r.body && <p class="car__reason-body">{r.body}</p>}
+              ? <h3 class="car__reason-title display" data-editable={e("text")} data-prop={e("title")}>{r.title}</h3>
+              : <h2 class="car__reason-title display" data-editable={e("text")} data-prop={e("title")}>{r.title}</h2>)}
+            {r.body && <p class="car__reason-body" data-editable={e("text")} data-prop={e("body")}>{r.body}</p>}
           </li>
         ))}
       </ul>
@@ -42,15 +49,15 @@ const num = (i: number) => String(i + 1).padStart(2, "0");
 ) : (
   <section class="vals section" data-reveal>
     <div class="container-content">
-      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      {eyebrow && <p class="eyebrow" data-editable={e("text")} data-prop={e("eyebrow")}>{eyebrow}</p>}
       {heading && <h2 class="vals__heading display" set:html={lineBreaks(heading)} />}
 
-      <ul class="vals__grid reveal-stagger" data-reveal>
+      <ul class="vals__grid reveal-stagger" data-reveal data-editable={e("array")} data-prop={e("items")}>
         {cards.map((v, i) => (
-          <li class="vals__card card-sweep hover-lift">
+          <li class="vals__card card-sweep hover-lift" data-editable={e("array-item")}>
             <span class="mono vals__num">{num(i)}</span>
-            {v.title && <h3 class="vals__name display">{v.title}</h3>}
-            {v.body && <p class="vals__body">{v.body}</p>}
+            {v.title && <h3 class="vals__name display" data-editable={e("text")} data-prop={e("title")}>{v.title}</h3>}
+            {v.body && <p class="vals__body" data-editable={e("text")} data-prop={e("body")}>{v.body}</p>}
           </li>
         ))}
       </ul>

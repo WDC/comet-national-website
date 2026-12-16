@@ -5,6 +5,19 @@
  * edited on each industry; the block has no fields of its own.
  */
 import { INDUSTRIES, getService } from "@lib/services";
+
+interface Props {
+  /** Link to each industry's page; `{industry}` becomes its name, lower case. */
+  linkLabel?: string | null;
+}
+const linkLabel = Astro.props.linkLabel ?? "See the full {industry} page";
+const linkText = (title: string) => linkLabel.replace("{industry}", title.toLowerCase());
+// Visual Editor regions (editor build only). Read inline, not imported from
+// src/cloudcannon/, so this styled block's imports — and with them the page's
+// stylesheet order — stay as they are (visual-editing.md D8-3).
+const ed = import.meta.env.PUBLIC_EDITOR_BUILD === "true";
+const e = <T,>(value: T) => (ed ? value : undefined);
+const file = (collection: string, slug: string, key: string) => `@file[/src/content/${collection}/${slug}.md].${key}`;
 ---
 {INDUSTRIES.map((ind, gi) => (
   <section class="industries-group section">
@@ -13,11 +26,11 @@ import { INDUSTRIES, getService } from "@lib/services";
         <span class="mono industries-group__num">{String(gi + 1).padStart(2, "0")}</span>
         <div>
           <p class="eyebrow">Industry · {ind.title}</p>
-          <h2 class="industries-group__title display">
+          <h2 class="industries-group__title display" data-editable={e("text")} data-prop={e(file("industries", ind.slug, ind.equityLine != null ? "equityLine" : "blurb"))}>
             {ind.equityLine ?? ind.blurb}
           </h2>
           {ind.heroLede && (
-            <p class="industries-group__lede">{ind.heroLede}</p>
+            <p class="industries-group__lede" data-editable={e("text")} data-prop={e(file("industries", ind.slug, "heroLede"))}>{ind.heroLede}</p>
           )}
         </div>
       </header>
@@ -30,16 +43,15 @@ import { INDUSTRIES, getService } from "@lib/services";
             return (
               <li class="card-sweep">
                 <a href={`/services/${s.slug}`}>
-                  <span class="industries-group__svc-title display">{s.title}</span>
-                  <span class="industries-group__svc-blurb">{s.blurb}</span>
+                  <span class="industries-group__svc-title display" data-editable={e("text")} data-prop={e(file("services", s.slug, "title"))}>{s.title}</span>
+                  <span class="industries-group__svc-blurb" data-editable={e("text")} data-prop={e(file("services", s.slug, "blurb"))}>{s.blurb}</span>
                 </a>
               </li>
             );
           })}
         </ul>
 
-        <a href={`/industries/${ind.slug}`} class="industries-group__cta link-arrow">
-          See the full {ind.title.toLowerCase()} page <span class="arrow" aria-hidden="true">→</span>
+        <a href={`/industries/${ind.slug}`} class="industries-group__cta link-arrow">{ed ? <><editable-text data-prop="linkLabel">{linkText(ind.title)}</editable-text>{" "}</> : `\n${linkText(ind.title)} `}<span class="arrow" aria-hidden="true">→</span>
         </a>
       </div>
     </div>

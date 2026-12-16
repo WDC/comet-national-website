@@ -33,6 +33,8 @@ content_blocks:
     eyebrow: 02 · Modes
     heading: Pick your freight. We do the rest.
     sub: Every trailer, every facility service — under one roof. Hover a tile to see what fits.
+    cardCta: Explore
+    allLabel: See all {count} services in detail
   - _type: comet_difference
     eyebrow: 03 · The Comet difference
     heading: Trucking is commodity. We aren’t.
@@ -56,6 +58,7 @@ content_blocks:
     eyebrow: 04 · Industries
     heading: Built around how you buy freight.
     sub: We recombine our services around the way construction GMs, plant managers, distributors, and equipment dealers actually move loads. Pick yours.
+    cardCta: See how
   - _type: how_it_works
     eyebrow: 05 · How it works
     heading: 'Quote. Schedule. <span class="accent">Rest easy.</span>'

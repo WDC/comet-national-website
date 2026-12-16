@@ -72,3 +72,29 @@ html body.cms-editor-active :is(.hn-ship, .relay-call, .relay-ship) {
 html body.cms-editor-active main [data-editable="array"]:not(:has(> [data-editable="array-item"])) {
   min-height: 3rem;
 }
+
+/* Page-builder pages (PageBlocks.astro): on the editor build each block sits in
+   a `content_blocks` array-item wrapper inside .page-blocks. The services and
+   industries listings shade every other group with a scoped
+   `:nth-child(even)` counted among <main>'s children; inside the wrapper the
+   count restarts, so the wrapper's `data-alt` says which of its groups
+   production shades. These selectors outrank the scoped rule (0,3,0). */
+html body .page-blocks__item[data-alt] > :is(.services-group, .industries-group):nth-child(n) {
+  background: transparent;
+}
+html body .page-blocks__item[data-alt="even"] > :is(.services-group, .industries-group):nth-child(even),
+html body .page-blocks__item[data-alt="odd"] > :is(.services-group, .industries-group):nth-child(odd) {
+  background: var(--c-bg-elevated);
+}
+
+/* Panel lines (`hours`) in the location and quote-form blocks: on the editor
+   build they sit in an array wrapper inside the card's grid; space them as the
+   card spaces its children. */
+.loc__hours-list {
+  display: grid;
+  gap: var(--s-3);
+}
+.quote-page__hours {
+  display: grid;
+  gap: var(--s-2);
+}

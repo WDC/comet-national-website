@@ -13,7 +13,7 @@
  * Reduced motion: renders the first hub fully drawn, static, no travel.
  */
 import { gsap } from 'gsap';
-import { ensureGsap, reducedMotion as reduced } from './gsapMotion';
+import { ensureGsap, reducedMotion as reduced, keepStatic } from './gsapMotion';
 
 export interface NetStop {
   hub: { label: string; x: number; y: number };
@@ -25,6 +25,8 @@ export interface CycleOpts {
   vbW: number;
   /** Optional ScrollTrigger vars to gate the start (e.g. Coverage below fold). */
   scrollTrigger?: gsap.TimelineVars['scrollTrigger'];
+  /** Visual Editor only: a repaint of the static end state (don't register it again). */
+  repaint?: boolean;
 }
 
 export function runNetworkCycle(
@@ -86,6 +88,8 @@ export function runNetworkCycle(
     });
     ships.forEach((sp) => (sp.style.opacity = '0'));
     if (label) label.style.opacity = '1';
+    // Visual Editor: paint again after a block re-render (gsapMotion keepStatic).
+    if (import.meta.env.PUBLIC_EDITOR_BUILD === 'true' && !opts.repaint) keepStatic(root, () => runNetworkCycle(root, tour, { ...opts, repaint: true }));
     return;
   }
 

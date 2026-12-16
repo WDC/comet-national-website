@@ -46,6 +46,29 @@ export const reducedMotion = (): boolean =>
     window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 /**
+ * Visual Editor (editor build only): remember a scene's static end-state
+ * painter. A block the editor re-renders gets its markup's attributes reset
+ * to the server render, which drops the inline styles a painter set;
+ * src/cloudcannon/registerComponents.ts calls
+ * `window.__ccRepaintStatic()` after each re-render to paint them again.
+ * On production the call sites are compiled out (`PUBLIC_EDITOR_BUILD`).
+ */
+export function keepStatic(root: Element, paint: () => void): void {
+  const w = window as Window & { __ccStaticPainters?: Array<[Element, () => void]>; __ccRepaintStatic?: () => void };
+  (w.__ccStaticPainters ??= []).push([root, paint]);
+  w.__ccRepaintStatic ??= () => {
+    for (const [el, fn] of w.__ccStaticPainters ?? []) {
+      if (!el.isConnected) continue;
+      try {
+        fn();
+      } catch {
+        // A painter that can't run on changed markup leaves the scene as rendered.
+      }
+    }
+  };
+}
+
+/**
  * Shared easing vocabulary. Mirrors the CSS custom eases in tokens.css and the
  * hero timeline — use these names everywhere instead of raw strings so a change
  * to the house feel is a one-line edit.
@@ -102,6 +125,10 @@ export function scene(
   g.context(() => {
     if (reduce && opts.reduced) {
       opts.reduced(g);
+      if (import.meta.env.PUBLIC_EDITOR_BUILD === 'true' && inEditor()) {
+        const paint = opts.reduced;
+        keepStatic(root, () => g.context(() => paint(g), root));
+      }
       return;
     }
 
@@ -116,6 +143,7 @@ export function scene(
 
     if (reduce) {
       tl.progress(1).pause();
+      if (import.meta.env.PUBLIC_EDITOR_BUILD === 'true' && inEditor()) keepStatic(root, () => tl.progress(0).progress(1).pause());
       return;
     }
 

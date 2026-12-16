@@ -13,3 +13,9 @@ preview:
     - factory
 value:
   _type: industry_listing
+  linkLabel: See the full {industry} page
+_inputs:
+  linkLabel:
+    type: text
+    label: Industry page link
+    comment: Link at the foot of each industry. {industry} is replaced by the industry name in lower case.

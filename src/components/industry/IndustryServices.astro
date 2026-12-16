@@ -42,7 +42,7 @@ const copy = layouts.industry;
             <span class="ind__manifest-title display"><Caps text={s.title} prop={edit(filePath("services", s.slug, "title"))} /></span>
             <span class="ind__manifest-blurb"><Caps text={s.blurb} prop={edit(filePath("services", s.slug, "blurb"))} /></span>
           </span>
-          <span class="ind__manifest-cta mono">Explore <span class="arrow" aria-hidden="true">→</span></span>
+          <span class="ind__manifest-cta mono">{edit(true) ? <editable-text data-prop={dataPath("layouts", "industry.servicesCta")}>{copy.servicesCta}</editable-text> : copy.servicesCta} <span class="arrow" aria-hidden="true">→</span></span>
         </a>
       </li>
     ))}

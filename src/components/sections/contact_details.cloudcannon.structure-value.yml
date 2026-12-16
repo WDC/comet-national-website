@@ -21,6 +21,8 @@ value:
   emailNote:
   facilityEyebrow:
   facilityNote:
+  directionsLabel: Get directions
+  facilityLinkLabel: About the facility
   ctaEyebrow:
   ctaHeading:
 _inputs:
@@ -42,6 +44,14 @@ _inputs:
   facilityNote:
     type: text
     label: Address card note
+  directionsLabel:
+    type: text
+    label: Directions link text
+    comment: Opens the address from Site settings in Google Maps.
+  facilityLinkLabel:
+    type: text
+    label: Facility link text
+    comment: Links to the Atlanta location page.
   ctaEyebrow:
     type: text
     label: Quote card label

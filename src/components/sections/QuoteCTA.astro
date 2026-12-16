@@ -12,6 +12,7 @@ import Button from "@components/ui/Button.astro";
 import { SITE } from "@lib/site";
 import { accentHtml, smallCapsAcronyms } from "@lib/typography";
 import type { PageLook } from "./looks";
+import layouts from "@/data/layouts.json";
 
 interface Props {
   variant?: "dark" | "light" | "compact" | null;
@@ -28,28 +29,34 @@ const c = (el: string) => `${prefix}__${el}`;
 const headingHtml = accentHtml(heading, c("accent"));
 const bodyHtml = body ? smallCapsAcronyms(body) : "";
 const reveal = !(v === "compact" && look === "industries");
+const callLead = layouts.shared.callLead;
+// Visual Editor regions (editor build only). Read inline, not imported from
+// src/cloudcannon/, so this styled block's imports — and with them the page's
+// stylesheet order — stay as they are (visual-editing.md D8-3).
+const ed = import.meta.env.PUBLIC_EDITOR_BUILD === "true";
+const e = <T,>(value: T) => (ed ? value : undefined);
+const phoneProp = "@data[site].phone";
 ---
 {v === "compact" ? (
   <section class={reveal ? `section container-content ${prefix} reveal-stagger` : `section container-content ${prefix}`} data-reveal={reveal ? "" : undefined}>
-    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
-    {headingHtml && <h2 class={`display ${c("title")}`} set:html={headingHtml} />}
-    {bodyHtml && <p set:html={bodyHtml} />}
+    {eyebrow && <p class="eyebrow" data-editable={e("text")} data-prop={e("eyebrow")}>{eyebrow}</p>}
+    {headingHtml && <h2 class={`display ${c("title")}`} set:html={headingHtml} data-editable={e("text")} data-prop={e("heading")} data-type={e("text")} />}
+    {bodyHtml && <p set:html={bodyHtml} data-editable={e("text")} data-prop={e("body")} />}
     <div class={c("actions")}>
       <Button href="/get-a-quote" size="lg">Get a Quote</Button>
-      {showPhone && <a class="mono" href={`tel:${SITE.phoneE164}`}>or call {SITE.phone}</a>}
+      {showPhone && <a class="mono" href={`tel:${SITE.phoneE164}`}>{ed ? <><editable-text data-prop="@data[layouts].shared.callLead">{callLead}</editable-text> <editable-text data-prop={phoneProp}>{SITE.phone}</editable-text></> : `${callLead} ${SITE.phone}`}</a>}
     </div>
   </section>
 ) : (
   <section class={v === "light" ? "why-cta section section-bar" : "quote-cta section section-inverse section-bar"} data-reveal>
     <div class={`container-content ${c("inner")} reveal-stagger`} data-reveal>
-      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
-      {headingHtml && <h2 class={`${c("title")} display`} set:html={headingHtml} />}
-      {bodyHtml && <p class={c("body")} set:html={bodyHtml} />}
+      {eyebrow && <p class="eyebrow" data-editable={e("text")} data-prop={e("eyebrow")}>{eyebrow}</p>}
+      {headingHtml && <h2 class={`${c("title")} display`} set:html={headingHtml} data-editable={e("text")} data-prop={e("heading")} data-type={e("text")} />}
+      {bodyHtml && <p class={c("body")} set:html={bodyHtml} data-editable={e("text")} data-prop={e("body")} />}
       <div class={c("actions")}>
         <Button href="/get-a-quote" size="lg">Get a Quote</Button>
         {showPhone && (
-          <a class={`${c("phone")} display`} href={`tel:${SITE.phoneE164}`}>
-            or call <span class={c("phone-num")}>{SITE.phone}</span>
+          <a class={`${c("phone")} display`} href={`tel:${SITE.phoneE164}`}>{ed ? <><editable-text data-prop="@data[layouts].shared.callLead">{callLead}</editable-text>{" "}</> : `\n${callLead} `}<span class={c("phone-num")} data-editable={e("text")} data-prop={e(phoneProp)}>{SITE.phone}</span>
           </a>
         )}
       </div>

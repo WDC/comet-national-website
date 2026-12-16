@@ -28,6 +28,8 @@ value:
   breadcrumbs: false
   postCount: false
   facts: []
+  callLabel: Call dispatch
+  emailLead: or email
 _inputs:
   eyebrow:
     type: text
@@ -107,3 +109,11 @@ _inputs:
     label: Facts
     options:
       structures: _structures.facts
+  callLabel:
+    type: text
+    label: Call button text
+    comment: Used when Buttons is "Call dispatch and email". The phone number from Site settings follows it.
+  emailLead:
+    type: text
+    label: Email link lead-in
+    comment: Used when Buttons is "Call dispatch and email". The email address from Site settings follows it.

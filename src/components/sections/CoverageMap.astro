@@ -10,18 +10,24 @@ interface Props {
   stats?: Array<{ value?: string | null; label?: string | null }> | null;
 }
 const { eyebrow, heading, lede, stats } = Astro.props;
-const items = (stats ?? []).filter((s) => s.value || s.label);
+// Visual Editor regions (editor build only). Read inline, not imported from
+// src/cloudcannon/, so this styled block's imports — and with them the page's
+// stylesheet order — stay as they are (visual-editing.md D8-3).
+const ed = import.meta.env.PUBLIC_EDITOR_BUILD === "true";
+const e = <T,>(value: T) => (ed ? value : undefined);
+// The editor pairs the nth item with the nth entry, so it gets them all.
+const items = ed ? (stats ?? []) : (stats ?? []).filter((s) => s.value || s.label);
 ---
 <section class="coverage-section section">
   <div class="container-content coverage-section__inner">
     <div class="coverage-section__copy">
-      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
-      {heading && <h2 class="coverage-section__title display" set:html={smallCapsAcronyms(heading)} />}
-      {lede && <p class="coverage-section__lead" set:html={smallCapsAcronyms(lede)} />}
+      {eyebrow && <p class="eyebrow" data-editable={e("text")} data-prop={e("eyebrow")}>{eyebrow}</p>}
+      {heading && <h2 class="coverage-section__title display" set:html={smallCapsAcronyms(heading)} data-editable={e("text")} data-prop={e("heading")} />}
+      {lede && <p class="coverage-section__lead" set:html={smallCapsAcronyms(lede)} data-editable={e("text")} data-prop={e("lede")} />}
       {items.length > 0 && (
-        <ul class="coverage-section__stats mono reveal-stagger" data-reveal>
+        <ul class="coverage-section__stats mono reveal-stagger" data-reveal data-editable={e("array")} data-prop={e("stats")}>
           {items.map((s) => (
-            <li><span class="coverage-section__stat-num">{s.value}</span> <span>{s.label}</span></li>
+            <li data-editable={e("array-item")}><span class="coverage-section__stat-num" data-editable={e(s.value != null && "text")} data-prop={e(s.value != null ? "value" : undefined)}>{s.value}</span> <span data-editable={e(s.label != null && "text")} data-prop={e(s.label != null ? "label" : undefined)}>{s.label}</span></li>
           ))}
         </ul>
       )}

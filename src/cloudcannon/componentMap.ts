@@ -19,16 +19,21 @@
  * Chunk 8: the service-body blocks (`content_blocks` array items on service
  * pages) and the two lookup components placed with <EditableComponent> —
  * `service_related` (ServicePillarLayout, `relatedSlugs`) and
- * `industry_services` (IndustryLayout, `serviceSlugs`). Chunk 9 adds
- * `...pageBlockComponents`. The site renders only `.astro` components, so
- * there is no React/Vue/Svelte map.
+ * `industry_services` (IndustryLayout, `serviceSlugs`).
+ *
+ * Chunk 9: the 23 page-builder blocks (`content_blocks` array items on pages,
+ * PageBlocks.astro). Their `_type` names don't overlap the service blocks'.
+ * The site renders only `.astro` components, so there is no React/Vue/Svelte
+ * map.
  */
 import { serviceBlockComponents } from "@components/service-blocks/index";
 import ServiceRelated from "@components/service-blocks/ServiceRelated.astro";
 import IndustryServices from "@components/industry/IndustryServices.astro";
+import { pageBlockComponents } from "@components/sections/index";
 
 export const astroComponents: Record<string, unknown> = {
   ...serviceBlockComponents,
   service_related: ServiceRelated,
   industry_services: IndustryServices,
+  ...pageBlockComponents,
 };

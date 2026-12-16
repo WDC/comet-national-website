@@ -1,4 +1,7 @@
 {
+  "shared": {
+    "callLead": "or call"
+  },
   "service": {
     "facilityFacts": [
       { "value": "1995", "label": "On the dock since" },
@@ -30,12 +33,20 @@
   },
   "industry": {
     "eyebrow": "Industry · Built around how you buy",
+    "buyerLabel": "For:",
     "servicesHeading": "The modes this industry actually buys.",
+    "servicesCta": "Explore",
     "howEyebrow": "How it works",
     "howHeading": "Quote. Schedule. Rest easy.",
     "closer": {
       "title": "Tell us about the freight.",
       "body": "The quote form takes a minute. The right answer often takes less."
     }
+  },
+  "post": {
+    "ctaEyebrow": "Have a load like this?",
+    "ctaHeading": "Tell us about the freight.",
+    "ctaBody": "One call reaches a real dispatcher in Atlanta. We will quote it, route it, and own it end to end.",
+    "relatedEyebrow": "Keep reading"
   }
 }

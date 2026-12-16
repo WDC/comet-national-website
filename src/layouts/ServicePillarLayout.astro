@@ -99,7 +99,7 @@ const heroPhoto = photoForService(service.slug);
               <p class="pillar__blurb"><Caps text={service.blurb} prop={edit("blurb")} /></p>
               <div class="pillar__cta">
                 <Button href="/get-a-quote" size="lg">Get a Quote</Button>
-                <a class="pillar__phone mono" href={`tel:${SITE.phoneE164}`}>or call <EditableText prop={dataPath("site", "phone")}>{SITE.phone}</EditableText></a>
+                <a class="pillar__phone mono" href={`tel:${SITE.phoneE164}`}><EditableText prop={dataPath("layouts", "shared.callLead")}>{layouts.shared.callLead}</EditableText> <EditableText prop={dataPath("site", "phone")}>{SITE.phone}</EditableText></a>
               </div>
             </div>
             <aside class="pillar__art pillar__art--framed frame-ticks reveal-scale" data-reveal data-tilt="3" style="--reveal-delay: 200ms">
@@ -133,7 +133,7 @@ const heroPhoto = photoForService(service.slug);
               <p class="pillar__blurb"><Caps text={service.blurb} prop={edit("blurb")} /></p>
               <div class="pillar__cta">
                 <Button href="/get-a-quote" size="lg">Get a Quote</Button>
-                <a class="pillar__phone mono" href={`tel:${SITE.phoneE164}`}>or call <EditableText prop={dataPath("site", "phone")}>{SITE.phone}</EditableText></a>
+                <a class="pillar__phone mono" href={`tel:${SITE.phoneE164}`}><EditableText prop={dataPath("layouts", "shared.callLead")}>{layouts.shared.callLead}</EditableText> <EditableText prop={dataPath("site", "phone")}>{SITE.phone}</EditableText></a>
               </div>
             </div>
             <aside class="pillar__art reveal-right" data-reveal data-parallax="18" style="--reveal-delay: 200ms">
@@ -173,7 +173,7 @@ const heroPhoto = photoForService(service.slug);
             <p class="pillar__blurb"><Caps text={service.blurb} prop={edit("blurb")} /></p>
             <div class="pillar__cta pillar__cta--center">
               <Button href="/get-a-quote" size="lg">Get a Quote</Button>
-              <a class="pillar__phone mono" href={`tel:${SITE.phoneE164}`}>or call <EditableText prop={dataPath("site", "phone")}>{SITE.phone}</EditableText></a>
+              <a class="pillar__phone mono" href={`tel:${SITE.phoneE164}`}><EditableText prop={dataPath("layouts", "shared.callLead")}>{layouts.shared.callLead}</EditableText> <EditableText prop={dataPath("site", "phone")}>{SITE.phone}</EditableText></a>
             </div>
           </div>
 

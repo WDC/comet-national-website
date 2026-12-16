@@ -19,6 +19,8 @@ value:
   eyebrow:
   heading:
   sub:
+  cardCta: Explore
+  allLabel: See all {count} services in detail
 _inputs:
   eyebrow:
     type: text
@@ -31,3 +33,11 @@ _inputs:
   sub:
     type: textarea
     label: Intro
+  cardCta:
+    type: text
+    label: Card link text
+    comment: Shown at the foot of each service card, before the arrow.
+  allLabel:
+    type: text
+    label: All services link
+    comment: Link under the grid to the services page. {count} is replaced by the number of services. Leave empty to hide the link.

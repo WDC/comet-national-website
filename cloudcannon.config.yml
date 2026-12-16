@@ -633,10 +633,18 @@ file_config:
     _inputs:
       $:
         type: object
-        label: Service and industry page text
+        label: Page template text
+        comment: Fixed headings and labels on the service, industry and blog post templates.
         options:
           preview:
             icon: view_agenda
+      shared:
+        type: object
+        label: Shared labels
+        options:
+          structures: _structures.shared_page_text
+          preview:
+            icon: label
       service:
         type: object
         label: Service pages
@@ -651,6 +659,13 @@ file_config:
           structures: _structures.industry_page_text
           preview:
             icon: factory
+      post:
+        type: object
+        label: Blog posts
+        options:
+          structures: _structures.post_page_text
+          preview:
+            icon: post_add
 
   - glob: src/data/process.json
     _inputs:
@@ -1713,7 +1728,9 @@ _structures:
             - factory
         value:
           eyebrow:
+          buyerLabel:
           servicesHeading:
+          servicesCta:
           howEyebrow:
           howHeading:
           closer:
@@ -1723,10 +1740,18 @@ _structures:
           eyebrow:
             type: text
             label: Hero eyebrow
+          buyerLabel:
+            type: text
+            label: Buyer label
+            comment: Shown before each industry's "Who buys" line, e.g. "For:".
           servicesHeading:
             type: text
             label: Services heading
             comment: The eyebrow above it names the industry.
+          servicesCta:
+            type: text
+            label: Service card link text
+            comment: Shown at the foot of each service card, before the arrow.
           howEyebrow:
             type: text
             label: How it works eyebrow
@@ -1740,6 +1765,62 @@ _structures:
               structures: _structures.closer
               preview:
                 icon: campaign
+
+  shared_page_text:
+    values:
+      - label: Shared labels
+        icon: label
+        picker_preview:
+          text:
+            - Shared labels
+          icon:
+            - label
+        preview:
+          text:
+            - Shared labels
+          icon:
+            - label
+        value:
+          callLead:
+        _inputs:
+          callLead:
+            type: text
+            label: Phone link lead-in
+            comment: Shown before the phone number beside Get a Quote buttons, e.g. "or call". Used on service, industry and blog post pages and in quote sections.
+
+  post_page_text:
+    values:
+      - label: Blog post text
+        icon: post_add
+        picker_preview:
+          text:
+            - Blog post text
+          icon:
+            - post_add
+        preview:
+          text:
+            - Blog post text
+          icon:
+            - post_add
+        value:
+          ctaEyebrow:
+          ctaHeading:
+          ctaBody:
+          relatedEyebrow:
+        _inputs:
+          ctaEyebrow:
+            type: text
+            label: Call to action eyebrow
+            comment: The quote box after every post.
+          ctaHeading:
+            type: text
+            label: Call to action heading
+          ctaBody:
+            type: textarea
+            label: Call to action text
+          relatedEyebrow:
+            type: text
+            label: Related posts eyebrow
 
   testimonial_entries:
     style: modal

@@ -250,7 +250,7 @@ Treatments per [visual-editing.md § Section census](../../.claude/skills/cloudc
 | `/industries/*` | Challenges / cargo / why sections | text + array | `challengesSection.*`, `challenges` (`challenge`, `answer`), `cargoSection.*`, `cargoExamples` (`data-prop=""`), `whySection.*` | `headingWidth` from route | — |
 | `/industries/*` | How it works, closer | data-file | `@data[layouts].industry.*`, `@data[process].steps` | Complete | — |
 
-### Pages, posts — chunk 9 (proposed)
+### Pages, posts — chunk 9, implemented (final bindings: § Pages + posts (chunk 9))
 
 | Page | Section | Treatment | Binding plan | Data completeness | Justification |
 | --- | --- | --- | --- | --- | --- |
@@ -380,3 +380,156 @@ moving two sections into registered components (D8-2):
 3. **`componentMap` keys `service_text` … `cost_compare`** share the registration namespace with chunk 9's page blocks: chunk 9 must not reuse these `_type` names for different components.
 4. **Empty stub JS files** (2 × 1 B) from the editor-only registration graph. Default: accept. Alternative: a Vite alias that resolves `registerComponents` to an empty module on production builds (astro.config change).
 5. **`relatedSlugs` emptied in the editor** shows the eyebrow over an empty list until the next build removes the section. Default: accept.
+
+## Pages + posts (chunk 9)
+
+Scope: plan.md chunk 9 — the 23 page-builder blocks (`src/components/sections/`) and the
+`PageBlocks` dispatcher on the 11 `pages` entries and the `[...slug].astro` catch-all (via
+`PageView`), the default-schema text pages (`TextPage`), and the blog post layout
+(`BlogPostLayout`, `/blog/[slug]`). Plus the cross-phase labels "or call", "Explore" and "For:".
+Follows § Shared (chunk 7) and the chunk 8 rules: `edit()` or the inline flag, no attribute
+spreads on scoped-style elements, D8-3 (styled components read
+`import.meta.env.PUBLIC_EDITOR_BUILD` inline — no new component imports), `_type` names
+distinct from `service_text`/`cargo_grid`/`feature_grid`/`cost_compare`.
+
+### Files
+
+| File | Change |
+| --- | --- |
+| `PageBlocks.astro` | Editor build: `.page-blocks` `array` region (`content_blocks`, `data-component-key="_type"`), one `.page-blocks__item` array-item per block with `data-component`, `data-literal-look`, `data-literal-pagetitle` (heroes), `data-literal-posts` (`post_list`), `data-literal-posttotal` (hero with `postCount`), `data-alt` (listing parity). Hero with insets: D9-1. Production branch unchanged |
+| `PageHero.astro`, `Wrap.astro` | Regions: `eyebrow`, `title` (html, `data-type="text"`), `lede`, `facts` array (`value`, `label`), `callLabel`, `emailLead`, `@data[site].phone/.email`. `Wrap` takes an optional `item` (array-item attrs + literals) for the copy column (D9-1). New props `callLabel`, `emailLead`, `pagetitle`/`posttotal` (literal aliases), `editorItem` |
+| 21 other block components | Text regions on every rendered field; arrays `specs`, `clients`, `cards`, `stats`, `items`, `hours`, `bullets` with nested regions; `@data[site]` for phone/email/address/trust line/legal name; `@file[...]` for service/industry/post titles, blurbs, equity lines, ledes, summaries; `@data[testimonials].<index>.*` |
+| `StatCountUp.astro` (animations) | `stats` array on `.stat-band`; `label`, `suffix` regions (number = sidebar: `value`/`source`/`format`) |
+| `TextPage.astro` | `eyebrow`, `title`, `notice`; `@content` (`data-type="block"`) on an editor-only `.legal__content` div around `<Content />`, so the contact block stays outside; contact lines `@data[site].*` |
+| `BlogPostLayout.astro` | `title`, `summary` (Caps `prop`), `author`, `@content` on `.post-body`; CTA and "Keep reading" moved to `layouts.json → post` + `shared.callLead` and wired; related titles `@file[/src/content/posts/<id>.md].title` |
+| `ServicePillarLayout.astro` (×3), `IndustryLayout.astro`, `IndustryServices.astro`, `QuoteCTA.astro` | "or call" → `@data[layouts].shared.callLead`; "For:" → `industry.buyerLabel`; "Explore" → `industry.servicesCta` |
+| `src/data/layouts.json`, `cloudcannon.config.yml` | `shared.callLead`, `industry.buyerLabel`, `industry.servicesCta`, `post.{ctaEyebrow, ctaHeading, ctaBody, relatedEyebrow}`; `_structures.shared_page_text`, `_structures.post_page_text`; inputs for the new industry keys |
+| `content.config.ts`, 8 `*.cloudcannon.structure-value.yml`, 9 `src/content/pages/*.md` | New block label fields (D9-2): `page_hero.callLabel/.emailLead`, `mode_selector.cardCta/.allLabel`, `industries_band.cardCta`, `service_listing.cardCta`, `industry_listing.linkLabel`, `post_list.leadLabel`, `contact_details.directionsLabel/.facilityLinkLabel`, `location_details.directionsLabel`; defaults in the structure values, backfilled in the entries with today's text |
+| `componentMap.ts`, `registerComponents.ts` | `...pageBlockComponents` registered (23 keys; 29 in `cc_components` with chunk 8's 6). Wrappers: every renderer queues a static-scene repaint (D9-4); `page_hero` with `part: "copy"` returns only the copy column (D9-1) |
+| `src/lib/posts.ts` | `PostCard`, `toPostCard`, `fromPostCard` (D9-3) |
+| `src/lib/gsapMotion.ts`, `src/lib/networkCycle.ts` | `keepStatic()` registry + `window.__ccRepaintStatic` (D9-4); call sites behind `import.meta.env.PUBLIC_EDITOR_BUILD`, compiled out on production |
+| `editor.css` | Listing parity (D9-5); spacing for the editor-only `hours` array wrappers |
+
+### Census rows covered
+
+Every row of § Section census → Pages, posts:
+
+- **Block list** (all page-builder pages and editor-made pages through `[...slug]`): array region,
+  23 blocks registered, add/remove/reorder; `_type` = `data-component` on every item (checked).
+- **`home_hero`**: `eyebrow`, `title`/`lede` (html, `data-type="text"`), `specsLabel`, `specs`
+  (primitive array, `data-prop=""`), phone `@data[site].phone`. `showPhone` sidebar.
+- **`page_hero`**: as Files; `photo`/`tone`/`actions`/`visual`/`ticker`/`breadcrumbs`/`postCount`
+  sidebar, re-rendered live.
+- **`photo_band`**: `eyebrow`, `caption`; `photo` select (sidebar, re-render).
+- **The 17 combined blocks**: every text field rendered has a region, every array is an array
+  region with nested regions, site values `@data[site]`.
+- **`service_listing`, `industry_listing`, `post_list`**: headings, labels, `emptyMessage`;
+  listed items bound with `@file` to the source entries.
+- **Text pages**: `@content`, `eyebrow`, `title`, `notice`; contact block `@data[site]`.
+- **Posts**: header (`title`, `summary`, `author`), body (`@content`), CTA (`@data[layouts].post.*`
+  — the hardcoded copy now has a home), related posts (`@file` titles).
+
+Rows/strings **not wired** (justified):
+
+| What | Why |
+| --- | --- |
+| Multi-line headings (`textarea`, line breaks kept via `lineBreaks`): `comet_difference.heading`, `origin_story.heading`, `mission_vision.heading`, `numbered_cards.heading` | A `span` text region can't be trusted to keep the newlines (Enter = line break is the field's contract); a lost newline silently changes the heading. Edited in the sidebar; the block re-renders at once (Open question 1) |
+| Numbers (`01`…), the post-count dateline (C5-5), "N min read", dates, "Updated" | Index- or data-derived |
+| `stat_band` numbers | `value`/`source`/`format` drive a computed number (years in business, service count); sidebar |
+| `trust_strip` dot, mission quote marks, `·` separators, address commas | Punctuation in code |
+| "Get a Quote" buttons (C2-9), crumbs "Home"/"Blog"/derived crumb, "Industry · {name}" prefix, `SERVICE_CATEGORY_LABEL` ("By trailer"/"By facility"/"Managed" — shared with the mega-menu and OG cards) | Kept as code (chunk 7/8 decisions) |
+| Post `category` eyebrow, `tags` (header and cards) | `select`/`multiselect` of `post_categories`/`post_tags` keys; edited in the sidebar |
+| Quote form labels/options/button (`QuoteForm.astro`) | Developer-owned fields (block doc); options from `SERVICES` |
+| Hero-art SVG text (scenes, out of scope) | Listed below |
+
+Hero-art / scene strings (GSAP scene components, `aria-hidden`, not editable):
+`HeroNetwork` — hub label (`ATLANTA` server-side; city labels Atlanta, Chicago, … from
+`src/lib/usmap.ts` `CITIES`/`TOUR`); `TrailerMorph` — chips "Flatbed", "Dry Van",
+"Refrigerated", "Hotshot"; `CoverageReveal` — "ATLANTA", "LILBURN · I-85 · HUB",
+"CANADIAN BORDER", compass "N", "E", "S", "W"; `AnswerRelay` — "ONE CALL", "COMET NATIONAL",
+"ATLANTA · ONE TEAM", lane labels "FLATBED", "DRY VAN", "REEFER", "TRANSLOAD", "TRUCKLOAD",
+"WAREHOUSE"; `HowItWorksFlow` — no literal strings (steps from `process.json`, chunk 8).
+
+### Production output
+
+`diff -r` of `.vercel/output/static` against the pre-chunk build: **every HTML, CSS and JS file
+byte-identical**. Only difference: 3 new 1-byte JS files (`_slug_.127b0e2d/.377e065d/.53fafda2.l0sNRNKZ.js`),
+the same empty Rollup stubs as chunk 8 (§ chunk 8 Open question 4), from the 23 block components
+now in the editor-only registration graph; no page references them. Since no HTML page changed,
+the 1280/390 screenshot comparison is trivially 0.000 %. Production contains no `data-editable`,
+`editable-text`, `data-literal`, `registerAstroComponent`, `cc_components`,
+`__ccRepaintStatic`/`keepStatic` or `cms-editor-active` (grep, 0 hits).
+
+Getting there needed whitespace-exact templates: replacing literal text with an expression
+inside a nested expression drops adjacent spaces, so production branches write the whole run
+as a template literal (`` `\n${label} ` ``, `` `${callLead} ${SITE.phone}` ``) and editor
+branches add `{" "}`. Checked after every block.
+
+### Verification
+
+| Check | Result |
+| --- | --- |
+| `pnpm check` | 0 errors, 0 warnings (4 pre-existing hints) |
+| `pnpm prerender:verify` / `pnpm build` / `pnpm sitemap:verify` | 30/30 · pass · 67/67 |
+| `npx @cloudcannon/cli validate .` | pass |
+| Editor build regions in `<main>` (`data-editable` + `<editable-text>`) | `/` 161, `/why-comet` 72, `/carriers` 35, `/contact` 22, `/get-a-quote` 23, `/locations/atlanta` 29, `/services` 53, `/industries` 68, `/blog` 87, `/privacy` 11, `/terms` 4, each post 13. Plus header/footer (chunk 7) |
+| Path resolution (every region's `data-prop` walked from the entry file, `@data[…]`, `@file[…]`, `@content` against the Markdown body; array-items by index; `_type` = `data-component`) — 11 pages + 3 posts (oldest, middle, newest) | 0 missing paths, 0 `_type` mismatches, all values strings. 13 text-compare notes, all expected: html fields (`title`/`lede`/`heading` with accent spans/`<br>`) and the token labels `allLabel` (`{count}`) and `linkLabel` (`{industry}`) |
+| Playwright, editor build, `inEditorMode` + `cms-editor-active`, all 14 pages × 1280/390 | 0 console errors/warnings; 0 hidden regions; 29 keys in `cc_components` (23 blocks + 6 chunk 8) |
+| Re-render (each item's `cc_components[_type]` with the entry's block + its literals) | Same text and region count as the build for every block on the 9 page-builder pages, except: `home_hero` (scene label case, D9-4), `trust_strip`/`quote_form` (the built item also holds its inline `<script>`) |
+| Mount re-render simulation (the runtime's `updateTree`/`updateNode` applied to each item, screenshot before/after) | 0.000 % on every block except: `how_it_works` 0.128 % (anti-aliasing on the drawn line), and photo heroes/`photo_band` (28–89 %: same photo, D9-6). Before D9-4 the scenes lost their end state (e.g. How it works: unfilled nodes, no line) |
+| Hit test (centre of every text region is on top) and click test (6 regions inside links per page, runtime link guard stood in) | 0 covered regions on 12 pages × 2 widths; no navigation |
+| Visible text in `<main>` not in a text region | Only the "not wired" rows above, numbers, dates and scene text |
+| Editor vs production page heights (14 pages × 2 widths) | Identical except where the editor shows tickers as a static wrapped row (chunk 7 `editor.css`): `/services` hero ticker (+54 px at 1280, +381 at 390), home trust strip at 390 (+165) |
+| Listing shading (`/services`, `/industries`): computed group backgrounds | Same as production |
+| Preview (editor build, no `inEditorMode`) | 0 errors, no registration chunk |
+
+### Decisions and why
+
+- **D9-1 — A hero followed by insets is two kinds of array item.** The hero's copy column is the
+  hero's item (via `Wrap`'s `item`, `data-literal-part="copy"`); each inset is its own item
+  inside the hero's container. `registerComponents.ts` renders the whole hero for a `copy`
+  item and returns only the copy column. Restructuring the template instead (shell inside an
+  expression, `Fragment` vs `section` tags) changed production whitespace and attributes.
+  Costs: hero shell options (photo, tone, watermark, ticker, visual) on `/contact`,
+  `/get-a-quote`, `/locations/atlanta`, `/carriers` show after a build, and a block added
+  between a hero and its insets appears inside the hero until the build regroups it.
+- **D9-2 — Labels.** Labels shared by layouts live in `layouts.json` (`shared.callLead`,
+  `industry.buyerLabel`, `industry.servicesCta`, `post.*`); labels belonging to one block are
+  block fields with structure-value defaults, backfilled with today's text. Token labels
+  (`allLabel` `{count}`, `linkLabel` `{industry}`) show the token while their region is
+  being edited, the filled text after re-render.
+- **D9-3 — Collections in a browser re-render.** `post_list` and a `postCount` hero read the
+  posts collection, which `getCollection` can't do in the browser (the render threw, which the
+  runtime would show as an error card). `PageBlocks` passes the post cards (`PostCard`:
+  id, title, summary, category, heroAlt, date, minutes) as `data-literal-posts` and the total
+  as `data-literal-posttotal`; the blocks use them when given. Editor build only (~12 KB
+  attribute on `/blog`).
+- **D9-4 — GSAP scenes repaint after a re-render.** The runtime's `updateNode` resets every
+  non-editable element's attributes to the server render, which strips the inline styles the
+  scenes' static (editor) end state set. `scene()` and `runNetworkCycle` register their static
+  painters (`keepStatic`); every registered renderer queues `window.__ccRepaintStatic()`
+  just after the runtime applies the render. Call sites sit behind
+  `import.meta.env.PUBLIC_EDITOR_BUILD`, so production JS is byte-identical.
+- **D9-5 — Listing parity.** `.services-group`/`.industries-group` shade `:nth-child(even)` of
+  `<main>`; inside an item the count restarts, so `PageBlocks` computes each listing's
+  production parity (`data-alt`) and `editor.css` shades by it.
+- **D9-6 — Photos in a re-render** use the source image (`astro:assets` can't run the image
+  service in the browser): same picture, no `srcset`, until the next build.
+- **D9-7 — Editor-only wrappers** where an array would otherwise share a parent with other
+  regions: `hours` (`location_details`, `quote_form`, with `editor.css` gaps), the text-page
+  body (`@content`), `origin_story.body` (`data-type="block"` host). Editor build renders all
+  array entries (no null filtering) so index pairing holds; regions only on non-null values.
+
+### Open questions (default taken)
+
+1. **Multi-line headings** (4 blocks) are sidebar-only. Alternative: confirm in the Visual
+   Editor whether a `span` region keeps `\n`, and wire them if it does.
+2. **Hero shell options on pages with insets** show after a build (D9-1). Alternative:
+   render the inset blocks inside the hero's own item (one item, insets as a nested array) —
+   needs a content-model change.
+3. **Tickers** show as a wrapped static row in the editor (page taller). Default: accept (chunk 7).
+4. **Empty stub JS files** — now 5 in total (2 chunk 8 + 3 here). Same alternative as chunk 8.
+5. **`testimonials` block** is wired (`@data[testimonials].<index>`) but on no page, so only
+   re-render-tested indirectly (registered; paths not resolved against a page).
+6. **Scene label case** — the hero network's hub label flashes `ATLANTA` (server text) before
+   the repaint writes "Atlanta". Default: accept.

@@ -14,6 +14,7 @@ import {
   readingMinutes,
   getPublishedPosts,
 } from "@lib/posts";
+import layouts from "@/data/layouts.json";
 
 interface Props {
   post: Post;
@@ -30,6 +31,17 @@ const all = await getPublishedPosts();
 const others = all.filter((p) => p.id !== post.id);
 const tagged = others.filter((p) => p.data.tags.some((t) => data.tags.includes(t)));
 const related = [...tagged, ...others.filter((p) => !tagged.includes(p))].slice(0, 3);
+
+// Fixed post-page text (closing CTA, "Keep reading") lives in
+// src/data/layouts.json → post, editable in CloudCannon.
+const copy = layouts.post;
+const callLead = layouts.shared.callLead;
+// Visual Editor regions (editor build only). Read inline, not imported from
+// src/cloudcannon/, so this layout's imports — and with them the page's
+// stylesheet order — stay as they are (visual-editing.md D8-3).
+const ed = import.meta.env.PUBLIC_EDITOR_BUILD === "true";
+const e = <T,>(value: T) => (ed ? value : undefined);
+const postFile = (id: string, key: string) => `@file[/src/content/posts/${id}.md].${key}`;
 
 const schema = articleSchema({
   title: data.title,
@@ -69,11 +81,11 @@ const schema = articleSchema({
         </nav>
 
         <p class="eyebrow post__eyebrow">{eyebrow}</p>
-        <h1 class="post__title display"><Caps text={data.title} /></h1>
-        <p class="post__summary"><Caps text={data.summary} /></p>
+        <h1 class="post__title display"><Caps text={data.title} prop={e("title")} /></h1>
+        <p class="post__summary"><Caps text={data.summary} prop={e("summary")} /></p>
 
         <div class="post__meta mono">
-          <span>{data.author}</span>
+          <span data-editable={e("text")} data-prop={e("author")}>{data.author}</span>
           <span aria-hidden="true">·</span>
           <time datetime={isoDate(data.publishedDate)}>{formatDate(data.publishedDate)}</time>
           <span aria-hidden="true">·</span>
@@ -97,32 +109,30 @@ const schema = articleSchema({
     </header>
 
     <div class="container-content post__body-wrap">
-      <div class="prose post-body" data-reveal>
+      <div class="prose post-body" data-reveal data-editable={e("text")} data-prop={e("@content")} data-type={e("block")}>
         <slot />
       </div>
 
       <aside class="post__cta section-tight on-dark" data-reveal>
-        <p class="eyebrow">Have a load like this?</p>
-        <h2 class="post__cta-title display">Tell us about the freight.</h2>
-        <p class="post__cta-body">
-          One call reaches a real dispatcher in Atlanta. We will quote it, route it, and own it end to end.
-        </p>
+        <p class="eyebrow" data-editable={e("text")} data-prop={e("@data[layouts].post.ctaEyebrow")}>{copy.ctaEyebrow}</p>
+        <h2 class="post__cta-title display" data-editable={e("text")} data-prop={e("@data[layouts].post.ctaHeading")}>{copy.ctaHeading}</h2>
+        <p class="post__cta-body" data-editable={e("text")} data-prop={e("@data[layouts].post.ctaBody")}>{ed ? copy.ctaBody : `\n${copy.ctaBody}\n`}</p>
         <div class="post__cta-actions">
           <Button href="/get-a-quote" size="lg">Get a Quote</Button>
-          <a class="post__cta-phone mono" href={`tel:${SITE.phoneE164}`}>or call {SITE.phone}</a>
+          <a class="post__cta-phone mono" href={`tel:${SITE.phoneE164}`}>{ed ? <><editable-text data-prop="@data[layouts].shared.callLead">{callLead}</editable-text> <editable-text data-prop="@data[site].phone">{SITE.phone}</editable-text></> : `${callLead} ${SITE.phone}`}</a>
         </div>
       </aside>
     </div>
 
     {related.length > 0 && (
       <section class="post__related container-content" data-reveal>
-        <p class="eyebrow">Keep reading</p>
+        <p class="eyebrow" data-editable={e("text")} data-prop={e("@data[layouts].post.relatedEyebrow")}>{copy.relatedEyebrow}</p>
         <ul class="post__related-list reveal-stagger" data-reveal>
           {related.map((p) => (
             <li>
               <a href={postPath(p)} class="post__related-item">
                 <span class="post__related-eyebrow mono">{p.data.category ?? "Blog"}</span>
-                <span class="post__related-title display"><Caps text={p.data.title} /></span>
+                <span class="post__related-title display"><Caps text={p.data.title} prop={e(postFile(p.id, "title"))} /></span>
                 <span class="post__related-date mono">{formatDate(p.data.publishedDate)}</span>
               </a>
             </li>

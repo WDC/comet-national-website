@@ -16,11 +16,14 @@ content_blocks:
     breadcrumbs: false
     postCount: false
     facts: []
+    callLabel: Call dispatch
+    emailLead: or email
   - _type: location_details
     facilityEyebrow: Facility
     hours:
       - Mon–Fri · 8a–5p ET
       - 24/7 for distressed-load recovery
+    directionsLabel: Get directions
     servicesEyebrow: Run from this dock
     servicesNote: Dock & transload work by appointment.
     ctaEyebrow: From the dock to your door

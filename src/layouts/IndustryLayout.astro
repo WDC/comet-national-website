@@ -67,8 +67,8 @@ const listSchema = itemListSchema({
               <p class="ind__buyer mono reveal" data-reveal>
                 <span class="ind__buyer-tick" aria-hidden="true">▸</span> {editorBuild ? (
                   /* Editor build: one flex item, as the plain text is, so the region doesn't change the wrap. */
-                  <span>For: <EditableText prop="buyer">{industry.buyer}</EditableText></span>
-                ) : <Fragment>For: {industry.buyer}</Fragment>}
+                  <span><EditableText prop={dataPath("layouts", "industry.buyerLabel")}>{copy.buyerLabel}</EditableText> <EditableText prop="buyer">{industry.buyer}</EditableText></span>
+                ) : <Fragment>{`${copy.buyerLabel} ${industry.buyer}`}</Fragment>}
               </p>
             )}
             <p class="eyebrow reveal" data-reveal style="--reveal-delay: 60ms" data-editable={edit("text")} data-prop={edit(dataPath("layouts", "industry.eyebrow"))}>{copy.eyebrow}</p>
@@ -85,7 +85,7 @@ const listSchema = itemListSchema({
             )}
             <div class="ind__cta reveal" data-reveal style="--reveal-delay: 360ms">
               <Button href="/get-a-quote" size="lg">Get a Quote</Button>
-              <a class="ind__phone mono" href={`tel:${SITE.phoneE164}`}>or call <EditableText prop={dataPath("site", "phone")}>{SITE.phone}</EditableText></a>
+              <a class="ind__phone mono" href={`tel:${SITE.phoneE164}`}><EditableText prop={dataPath("layouts", "shared.callLead")}>{layouts.shared.callLead}</EditableText> <EditableText prop={dataPath("site", "phone")}>{SITE.phone}</EditableText></a>
             </div>
           </div>
         </div>
