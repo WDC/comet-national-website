@@ -437,6 +437,7 @@ Rows/strings **not wired** (justified):
 | Numbers (`01`…), the post-count dateline (C5-5), "N min read", dates, "Updated" | Index- or data-derived |
 | `stat_band` numbers | `value`/`source`/`format` drive a computed number (years in business, service count); sidebar |
 | `trust_strip` dot, mission quote marks, `·` separators, address commas | Punctuation in code |
+| `page_hero.watermark` — the outlined background word/number ("1995" on `/why-comet`, "48" `/carriers`, "ATL" `/contact`, "01" `/get-a-quote`, "12" `/services`, "Buyers" `/industries`) | Decorative and `aria-hidden`; it sits behind the copy column, so there is nothing to click on in the preview. Edited in the sidebar (`watermark` input); the hero re-renders at once, except on the inset pages (`/contact`, `/get-a-quote`, `/carriers`), where it shows after a build (D9-1) |
 | "Get a Quote" buttons (C2-9), crumbs "Home"/"Blog"/derived crumb, "Industry · {name}" prefix, `SERVICE_CATEGORY_LABEL` ("By trailer"/"By facility"/"Managed" — shared with the mega-menu and OG cards) | Kept as code (chunk 7/8 decisions) |
 | Post `category` eyebrow, `tags` (header and cards) | `select`/`multiselect` of `post_categories`/`post_tags` keys; edited in the sidebar |
 | Quote form labels/options/button (`QuoteForm.astro`) | Developer-owned fields (block doc); options from `SERVICES` |
