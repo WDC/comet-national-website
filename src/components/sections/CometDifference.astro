@@ -28,22 +28,29 @@ const { eyebrow, heading, cards, look } = Astro.props;
 const items = cards ?? [];
 const why = look === "why-comet";
 const num = (i: number) => String(i + 1).padStart(2, "0");
+// Visual Editor regions (editor build only). Read inline, not imported from
+// src/cloudcannon/, so this styled block's imports — and with them the page's
+// stylesheet order — stay as they are (visual-editing.md D8-3).
+const ed = import.meta.env.PUBLIC_EDITOR_BUILD === "true";
+const e = <T,>(value: T) => (ed ? value : undefined);
+// Multi-line headings (textarea, Enter = line break) stay sidebar-only: a
+// span region can't be trusted to keep the newlines (visual-editing.md, chunk 9).
 ---
 {why ? (
   <section class="why-diff section section-inverse section-bar" data-reveal>
     <div class="container-content">
-      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      {eyebrow && <p class="eyebrow" data-editable={e("text")} data-prop={e("eyebrow")}>{eyebrow}</p>}
       {heading && <h2 class="why-diff__heading display" set:html={lineBreaks(heading)} />}
 
-      <ul class="why-diff__cards reveal-stagger" data-reveal>
+      <ul class="why-diff__cards reveal-stagger" data-reveal data-editable={e("array")} data-prop={e("cards")}>
         {items.map((c, i) => (
-          <li class="why-diff__card">
+          <li class="why-diff__card" data-editable={e("array-item")}>
             <span class="mono why-diff__num">{num(i)}</span>
-            {c.eyebrow && <p class="why-diff__eyebrow">{c.eyebrow}</p>}
-            {c.title && <h3 class="why-diff__title display">{c.title}</h3>}
-            {c.body && <p class="why-diff__body" set:html={escapeHtml(c.body)} />}
+            {c.eyebrow && <p class="why-diff__eyebrow" data-editable={e("text")} data-prop={e("eyebrow")}>{c.eyebrow}</p>}
+            {c.title && <h3 class="why-diff__title display" data-editable={e("text")} data-prop={e("title")}>{c.title}</h3>}
+            {c.body && <p class="why-diff__body" set:html={escapeHtml(c.body)} data-editable={e("text")} data-prop={e("body")} />}
             {c.linkLabel && c.linkHref && (
-              <a href={c.linkHref} class="why-diff__cta link-arrow">{`${c.linkLabel} `}<span class="arrow" aria-hidden="true">→</span></a>
+              <a href={c.linkHref} class="why-diff__cta link-arrow">{ed ? <><editable-text data-prop="linkLabel">{c.linkLabel}</editable-text>{" "}</> : `${c.linkLabel} `}<span class="arrow" aria-hidden="true">→</span></a>
             )}
           </li>
         ))}
@@ -53,18 +60,18 @@ const num = (i: number) => String(i + 1).padStart(2, "0");
 ) : (
   <section class="diff section section-inverse">
     <div class="container-content">
-      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      {eyebrow && <p class="eyebrow" data-editable={e("text")} data-prop={e("eyebrow")}>{eyebrow}</p>}
       {heading && <h2 class="diff__heading display" set:html={lineBreaks(heading)} />}
 
-      <ul class="diff__cards">
+      <ul class="diff__cards" data-editable={e("array")} data-prop={e("cards")}>
         {items.map((c, i) => (
-          <li class="diff__card reveal" data-reveal style={`--reveal-delay: ${i * 100}ms`}>
+          <li class="diff__card reveal" data-reveal style={`--reveal-delay: ${i * 100}ms`} data-editable={e("array-item")}>
             <span class="mono diff__num">{num(i)}</span>
-            {c.eyebrow && <p class="diff__eyebrow">{c.eyebrow}</p>}
-            {c.title && <h3 class="diff__title">{c.title}</h3>}
-            {c.body && <p class="diff__body"><span set:html={smallCapsAcronyms(c.body)} /></p>}
+            {c.eyebrow && <p class="diff__eyebrow" data-editable={e("text")} data-prop={e("eyebrow")}>{c.eyebrow}</p>}
+            {c.title && <h3 class="diff__title" data-editable={e("text")} data-prop={e("title")}>{c.title}</h3>}
+            {c.body && <p class="diff__body"><span set:html={smallCapsAcronyms(c.body)} data-editable={e("text")} data-prop={e("body")} /></p>}
             {c.linkLabel && c.linkHref && (
-              <a href={c.linkHref} class="diff__cta link-arrow">{`${c.linkLabel} `}<span class="arrow" aria-hidden="true">→</span></a>
+              <a href={c.linkHref} class="diff__cta link-arrow">{ed ? <><editable-text data-prop="linkLabel">{c.linkLabel}</editable-text>{" "}</> : `${c.linkLabel} `}<span class="arrow" aria-hidden="true">→</span></a>
             )}
           </li>
         ))}

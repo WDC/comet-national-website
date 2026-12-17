@@ -2,19 +2,40 @@
 /**
  * Renders a service entry's `content_blocks` in order — the sections between
  * the hero and the shared How it works / FAQ / related tail of
- * ServicePillarLayout. Thin dispatcher: no markup of its own.
+ * ServicePillarLayout. Thin dispatcher: no markup of its own on production.
+ *
+ * Editor build (CloudCannon): the blocks sit in a `content_blocks` array region
+ * and each in an array-item wrapper whose `data-component` is its `_type`, so
+ * the Visual Editor can add, remove, reorder and re-render them (every type is
+ * registered via src/cloudcannon/componentMap.ts). The route's `look` reaches
+ * a re-rendered block as `data-literal-look`. editor.css lays the wrappers out
+ * like the blocks themselves.
  */
 import type { CollectionEntry } from "astro:content";
 import { serviceBlockComponents } from "./index";
 import type { ServiceLook } from "./look";
+import { editorBuild } from "@lib/editor-build";
 
 interface Props {
   blocks: CollectionEntry<"services">["data"]["content_blocks"];
   look?: ServiceLook;
 }
 const { blocks, look } = Astro.props;
+const lookLiteral = look ? JSON.stringify(look) : undefined;
 ---
-{(blocks ?? []).map((block) => {
+{editorBuild ? (
+  <div class="svc-blocks" data-editable="array" data-prop="content_blocks" data-component-key="_type">
+    {(blocks ?? []).map((block) => {
+      const { _type, ...props } = block;
+      const Component = serviceBlockComponents[_type];
+      return (
+        <div class="svc-blocks__item" data-editable="array-item" data-component={_type} data-literal-look={lookLiteral}>
+          {Component && <Component {...(props as Record<string, unknown>)} look={look} />}
+        </div>
+      );
+    })}
+  </div>
+) : (blocks ?? []).map((block) => {
   const { _type, ...props } = block;
   const Component = serviceBlockComponents[_type];
   return Component ? <Component {...(props as Record<string, unknown>)} look={look} /> : null;

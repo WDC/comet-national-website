@@ -19,6 +19,7 @@ value:
   eyebrow:
   heading:
   sub:
+  cardCta: See how
 _inputs:
   eyebrow:
     type: text
@@ -31,3 +32,7 @@ _inputs:
   sub:
     type: textarea
     label: Intro
+  cardCta:
+    type: text
+    label: Card link text
+    comment: Shown at the foot of each industry card, before the arrow.

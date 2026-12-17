@@ -16,6 +16,9 @@ content_blocks:
     breadcrumbs: true
     postCount: true
     facts: []
+    callLabel: Call dispatch
+    emailLead: or email
   - _type: post_list
+    leadLabel: Latest
     emptyMessage: No posts yet. Check back soon.
 ---

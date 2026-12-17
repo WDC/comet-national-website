@@ -4,6 +4,7 @@ import Header from "@components/layout/Header.astro";
 import Footer from "@components/layout/Footer.astro";
 import StickyMobileCallBar from "@components/layout/StickyMobileCallBar.astro";
 import GoogleTag from "@components/seo/GoogleTag.astro";
+import EditorHead from "@/cloudcannon/EditorHead.astro";
 import type { PageSeo } from "@lib/seo";
 
 interface Props extends PageSeo {
@@ -27,6 +28,7 @@ const bodyClass2 = [bodyClass, showCallBar ? "has-call-bar" : null]
   <head>
     <BaseHead {...rest} />
     <GoogleTag />
+    <EditorHead />
   </head>
   <body class={bodyClass2}>
     <a href="#main" class="skip-link">Skip to content</a>
@@ -39,7 +41,16 @@ const bodyClass2 = [bodyClass, showCallBar ? "has-call-bar" : null]
 
     <script>
       import { bootMotion } from "@lib/motion";
+      import { editorBuild } from "@lib/editor-build";
       bootMotion();
+      // CloudCannon Visual Editor only: register re-renderable components.
+      // `editorBuild` is a build-time constant, so production drops this
+      // branch and never emits the registration chunk.
+      if (editorBuild && (window as { inEditorMode?: boolean }).inEditorMode) {
+        import("../cloudcannon/registerComponents").catch((error) => {
+          console.warn("Failed to load CloudCannon component registration:", error);
+        });
+      }
     </script>
 
     <style is:global>

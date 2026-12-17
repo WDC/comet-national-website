@@ -24,7 +24,10 @@ content_blocks:
         label: Atlanta team
       - value: "1995"
         label: Doing it since
+    callLabel: Call dispatch
+    emailLead: or email
   - _type: industry_listing
+    linkLabel: See the full {industry} page
   - _type: quote_cta
     variant: compact
     eyebrow:

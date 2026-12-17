@@ -4,29 +4,40 @@
  * post as a card (posts collection). `emptyMessage` shows when there are none.
  */
 import Caps from "@components/ui/Caps.astro";
-import { getPublishedPosts, postPath, formatDate, isoDate, readingMinutes } from "@lib/posts";
+import { getPublishedPosts, postPath, formatDate, isoDate, readingMinutes, fromPostCard, type PostCard } from "@lib/posts";
 
 interface Props {
   emptyMessage?: string | null;
+  /** Eyebrow before the lead post's category ("Latest"). */
+  leadLabel?: string | null;
+  /** Visual Editor re-render only (`data-literal-posts`, PageBlocks): the browser can't read the collection. */
+  posts?: PostCard[];
 }
-const { emptyMessage } = Astro.props;
-const posts = await getPublishedPosts();
+const { emptyMessage, leadLabel } = Astro.props;
+const posts = Astro.props.posts ? Astro.props.posts.map(fromPostCard) : await getPublishedPosts();
+const minutesOf = (p: (typeof posts)[number]) => ("minutes" in p ? (p.minutes as number) : readingMinutes(p));
 const [lead, ...rest] = posts;
+// Visual Editor regions (editor build only). Read inline, not imported from
+// src/cloudcannon/, so this styled block's imports — and with them the page's
+// stylesheet order — stay as they are (visual-editing.md D8-3).
+const ed = import.meta.env.PUBLIC_EDITOR_BUILD === "true";
+const e = <T,>(value: T) => (ed ? value : undefined);
+const postFile = (id: string, key: string) => `@file[/src/content/posts/${id}.md].${key}`;
 ---
 <div class="container-content blog-body">
   {posts.length === 0 && emptyMessage && (
-    <p class="blog-empty">{emptyMessage}</p>
+    <p class="blog-empty" data-editable={e("text")} data-prop={e("emptyMessage")}>{emptyMessage}</p>
   )}
 
   {lead && (
     <a href={postPath(lead)} class="blog-lead" data-reveal>
       <div class="blog-lead__text">
-        <span class="blog-lead__eyebrow mono">Latest · {lead.data.category ?? "Blog"}</span>
-        <h2 class="blog-lead__title display"><Caps text={lead.data.title} /></h2>
-        <p class="blog-lead__summary"><Caps text={lead.data.summary} /></p>
+        <span class="blog-lead__eyebrow mono">{ed ? <editable-text data-prop="leadLabel">{leadLabel}</editable-text> : leadLabel ?? "Latest"} · {lead.data.category ?? "Blog"}</span>
+        <h2 class="blog-lead__title display"><Caps text={lead.data.title} prop={e(postFile(lead.id, "title"))} /></h2>
+        <p class="blog-lead__summary"><Caps text={lead.data.summary} prop={e(postFile(lead.id, "summary"))} /></p>
         <span class="blog-lead__meta mono">
           <time datetime={isoDate(lead.data.publishedDate)}>{formatDate(lead.data.publishedDate)}</time>
-          <span aria-hidden="true"> · </span>{readingMinutes(lead)} min read
+          <span aria-hidden="true"> · </span>{minutesOf(lead)} min read
         </span>
       </div>
       <div class="blog-lead__art">
@@ -47,11 +58,11 @@ const [lead, ...rest] = posts;
         <li>
           <a href={postPath(p)} class="blog-card card-sweep">
             <span class="blog-card__eyebrow mono">{p.data.category ?? "Blog"}</span>
-            <h3 class="blog-card__title display"><Caps text={p.data.title} /></h3>
-            <p class="blog-card__summary"><Caps text={p.data.summary} /></p>
+            <h3 class="blog-card__title display"><Caps text={p.data.title} prop={e(postFile(p.id, "title"))} /></h3>
+            <p class="blog-card__summary"><Caps text={p.data.summary} prop={e(postFile(p.id, "summary"))} /></p>
             <span class="blog-card__meta mono">
               <time datetime={isoDate(p.data.publishedDate)}>{formatDate(p.data.publishedDate)}</time>
-              <span aria-hidden="true"> · </span>{readingMinutes(p)} min read
+              <span aria-hidden="true"> · </span>{minutesOf(p)} min read
             </span>
           </a>
         </li>

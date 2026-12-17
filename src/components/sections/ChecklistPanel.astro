@@ -20,24 +20,34 @@ interface Props {
   look?: PageLook;
 }
 const { eyebrow, heading, textBeforeEmail, textAfterEmail, items, inset, look } = Astro.props;
-const list = (items ?? []).filter((i): i is string => !!i);
+// Visual Editor regions (editor build only). Read inline, not imported from
+// src/cloudcannon/, so this styled block's imports — and with them the page's
+// stylesheet order — stay as they are (visual-editing.md D8-3).
+const ed = import.meta.env.PUBLIC_EDITOR_BUILD === "true";
+const e = <T,>(value: T) => (ed ? value : undefined);
+// The editor pairs the nth item with the nth entry, so it gets them all.
+const list = ed ? (items ?? []) : (items ?? []).filter((i): i is string => !!i);
 const emailLine = !!(textBeforeEmail || textAfterEmail);
 ---
 <Wrap when={!inset} as="section" class="section" reveal>
   <Wrap when={!inset} class="container-content">
     <div class="car__setup frame-ticks reveal-stagger on-dark" data-reveal>
       <div class="car__setup-copy">
-        {eyebrow && <p class="eyebrow">{eyebrow}</p>}
-        {heading && <h2 class="car__setup-title display" set:html={smallCapsAcronyms(heading)} />}
+        {eyebrow && <p class="eyebrow" data-editable={e("text")} data-prop={e("eyebrow")}>{eyebrow}</p>}
+        {heading && <h2 class="car__setup-title display" set:html={smallCapsAcronyms(heading)} data-editable={e("text")} data-prop={e("heading")} />}
         {emailLine && (
           <p class="car__setup-body">
-            {textBeforeEmail && <Fragment set:html={escapeHtml(textBeforeEmail) + " "} />}<a href={mailHref(SITE.email, look)}>{SITE.email}</a>{textAfterEmail && <Fragment set:html={" " + escapeHtml(textAfterEmail)} />}
+            {ed ? (
+              <>{textBeforeEmail && <><editable-text data-prop="textBeforeEmail">{textBeforeEmail}</editable-text>{" "}</>}<a href={mailHref(SITE.email, look)} data-editable="text" data-prop="@data[site].email">{SITE.email}</a>{textAfterEmail && <>{" "}<editable-text data-prop="textAfterEmail">{textAfterEmail}</editable-text></>}</>
+            ) : (
+              <>{textBeforeEmail && <Fragment set:html={escapeHtml(textBeforeEmail) + " "} />}<a href={mailHref(SITE.email, look)}>{SITE.email}</a>{textAfterEmail && <Fragment set:html={" " + escapeHtml(textAfterEmail)} />}</>
+            )}
           </p>
         )}
       </div>
       {list.length > 0 && (
-        <ul class="car__reqs">
-          {list.map((req) => <li>{req}</li>)}
+        <ul class="car__reqs" data-editable={e("array")} data-prop={e("items")}>
+          {list.map((req) => <li data-editable={e("array-item")}>{ed && req != null ? <editable-text data-prop="">{req}</editable-text> : req}</li>)}
         </ul>
       )}
     </div>

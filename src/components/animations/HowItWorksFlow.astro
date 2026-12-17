@@ -13,12 +13,19 @@
 import processData from "@/data/process.json";
 
 // Copy lives in src/data/process.json; ids (and so the icons) follow position.
+// Visual Editor: the steps are an array region on `@data[process].steps` with
+// text regions on each title and body (editor build only). The scene's nodes
+// and connectors stay presentational. The flag is read inline rather than via
+// edit() from src/cloudcannon/: Astro orders a page's stylesheets by import
+// position, and an extra import here moves the global stylesheet ahead of this
+// scene's CSS on the service pages (production must not change).
+const ed = import.meta.env.PUBLIC_EDITOR_BUILD === "true";
 const steps = processData.steps.map((s, i) => ({ id: i + 1, title: s.title, body: s.body }));
 ---
 <div class="how-flow" data-how-flow>
-  <ol class="how-flow__steps">
+  <ol class="how-flow__steps" data-editable={ed ? "array" : undefined} data-prop={ed ? "@data[process].steps" : undefined}>
     {steps.map((s, i) => (
-      <li class="how-flow__step" style={`--i: ${i}`}>
+      <li class="how-flow__step" style={`--i: ${i}`} data-editable={ed ? "array-item" : undefined}>
         <div class="how-flow__node" data-node>
           <span class="how-flow__num mono">0{s.id}</span>
           <svg class="how-flow__icon" viewBox="0 0 32 32" aria-hidden="true">
@@ -28,8 +35,8 @@ const steps = processData.steps.map((s, i) => ({ id: i + 1, title: s.title, body
           </svg>
         </div>
         <div class="how-flow__body">
-          <h3 class="how-flow__title">{s.title}</h3>
-          <p class="how-flow__desc">{s.body}</p>
+          <h3 class="how-flow__title" data-editable={ed ? "text" : undefined} data-prop={ed ? "title" : undefined}>{s.title}</h3>
+          <p class="how-flow__desc" data-editable={ed ? "text" : undefined} data-prop={ed ? "body" : undefined}>{s.body}</p>
         </div>
         {i < steps.length - 1 && (
           <span class="how-flow__connector" data-connector aria-hidden="true"></span>

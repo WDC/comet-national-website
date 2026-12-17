@@ -12,6 +12,13 @@
  *
  * `look` picks the page's hand-tuned proportions; class names keep each
  * page's original prefix so its CSS carries over unchanged.
+ *
+ * Visual Editor (editor build): a hero followed by inset blocks gets
+ * `editorItem` from PageBlocks — its copy column becomes the hero's
+ * `content_blocks` array item, beside the insets' own items, since one item
+ * can't hold the others. That item re-renders through the `page_hero`
+ * renderer registered in src/cloudcannon/registerComponents.ts, which renders
+ * this component and keeps the copy column's contents (`data-literal-part`).
  */
 import Button from "@components/ui/Button.astro";
 import HeroPhoto from "@components/ui/HeroPhoto.astro";
@@ -40,11 +47,25 @@ interface Props {
   breadcrumbs?: boolean | null;
   postCount?: boolean | null;
   facts?: Fact[] | null;
+  callLabel?: string | null;
+  emailLead?: string | null;
   look?: PageLook;
   /** The page's title, for the last breadcrumb. */
   pageTitle?: string;
+  /** Visual Editor re-render: `data-literal-pagetitle` (literal keys arrive lower case). */
+  pagetitle?: string;
+  /** Visual Editor re-render: `data-literal-posttotal`, the number of published posts. */
+  posttotal?: number;
+  /** Editor build: the copy column is this hero's array item (PageBlocks). */
+  editorItem?: boolean;
 }
 const p = Astro.props;
+// Visual Editor regions (editor build only). Read inline, not imported from
+// src/cloudcannon/, so this styled block's imports — and with them the page's
+// stylesheet order — stay as they are (visual-editing.md D8-3).
+const ed = import.meta.env.PUBLIC_EDITOR_BUILD === "true";
+const e = <T,>(value: T) => (ed ? value : undefined);
+const pageTitle = p.pageTitle ?? p.pagetitle;
 
 /**
  * How each page laid out its hero copy:
@@ -86,10 +107,12 @@ const markClass = ["watermark", c("mark"), watermark && /^\d+$/.test(watermark) 
   .join(" ");
 const titleHtml = accentHtml(p.title, c("accent"));
 const ledeHtml = p.lede ? (L.ledeCaps ? smallCapsAcronyms(p.lede) : escapeHtml(p.lede)) : "";
-const facts = (p.facts ?? []).filter((f) => f.value || f.label);
+// The editor pairs the nth item with the nth entry, so it gets them all.
+const facts = ed ? (p.facts ?? []) : (p.facts ?? []).filter((f) => f.value || f.label);
 const actions = p.actions ?? "none";
-const crumb = (p.pageTitle ?? "").split(" | ")[0];
-const postTotal = p.postCount ? (await getPublishedPosts()).length : 0;
+const crumb = (pageTitle ?? "").split(" | ")[0];
+// `posttotal`: Visual Editor re-render only (`data-literal-posttotal`, PageBlocks) — the browser can't read the collection.
+const postTotal = p.postCount ? (p.posttotal ?? (await getPublishedPosts()).length) : 0;
 
 // `each` gives every line its own reveal and delay; the other modes reveal
 // the copy as a block (or not at all).
@@ -99,12 +122,15 @@ const innerStagger = L.copy === "inner";
 const innerClass = ["container-content", c("inner"), innerStagger ? "reveal-stagger" : null]
   .filter(Boolean)
   .join(" ");
+const copyItem = ed && p.editorItem
+  ? { component: "page_hero", literals: { look: p.look, pagetitle: pageTitle, part: "copy" } }
+  : undefined;
 ---
 <section class={sectionClass} data-reveal>
   {p.photo && <HeroPhoto photo={p.photo} tone={dark ? "dark" : "light"} grid={dark} />}
   {watermark && <span class={markClass} aria-hidden="true">{watermark}</span>}
   <div class={innerClass} data-reveal={innerStagger ? "" : undefined}>
-    <Wrap when={copyWrap} class={["reveal-stagger", L.copyClass].filter(Boolean).join(" ")} reveal>
+    <Wrap when={copyWrap || !!copyItem} class={copyWrap ? ["reveal-stagger", L.copyClass].filter(Boolean).join(" ") : undefined} reveal={copyWrap} item={copyItem}>
       {p.breadcrumbs && (
         <nav aria-label="Breadcrumb" class={`${c("crumbs")} mono`}>
           <a href="/">Home</a>
@@ -113,18 +139,18 @@ const innerClass = ["container-content", c("inner"), innerStagger ? "reveal-stag
         </nav>
       )}
       {p.eyebrow && (each
-        ? <p class="eyebrow reveal" data-reveal>{p.eyebrow}</p>
-        : <p class="eyebrow">{p.eyebrow}</p>)}
+        ? <p class="eyebrow reveal" data-reveal data-editable={e("text")} data-prop={e("eyebrow")}>{p.eyebrow}</p>
+        : <p class="eyebrow" data-editable={e("text")} data-prop={e("eyebrow")}>{p.eyebrow}</p>)}
       {titleHtml && (each
-        ? <h1 class={`${c("title")} display reveal`} data-reveal style="--reveal-delay: 80ms" set:html={titleHtml} />
-        : <h1 class={`${c("title")} display`} set:html={titleHtml} />)}
+        ? <h1 class={`${c("title")} display reveal`} data-reveal style="--reveal-delay: 80ms" set:html={titleHtml} data-editable={e("text")} data-prop={e("title")} data-type={e("text")} />
+        : <h1 class={`${c("title")} display`} set:html={titleHtml} data-editable={e("text")} data-prop={e("title")} data-type={e("text")} />)}
       {ledeHtml && (each
-        ? <p class={`${c("lede")} reveal`} data-reveal style="--reveal-delay: 180ms" set:html={ledeHtml} />
-        : <p class={c("lede")} set:html={ledeHtml} />)}
+        ? <p class={`${c("lede")} reveal`} data-reveal style="--reveal-delay: 180ms" set:html={ledeHtml} data-editable={e("text")} data-prop={e("lede")} />
+        : <p class={c("lede")} set:html={ledeHtml} data-editable={e("text")} data-prop={e("lede")} />)}
       {facts.length > 0 && (
-        <ul class={`spec-strip ${c("facts")} reveal-stagger`} data-reveal>
+        <ul class={`spec-strip ${c("facts")} reveal-stagger`} data-reveal data-editable={e("array")} data-prop={e("facts")}>
           {facts.map((f) => (
-            <li><span class={f.value && /^[\d.,+]+$/.test(f.value) ? "spec-strip__num tnum" : "spec-strip__num"}>{f.value}</span><span class="spec-strip__label">{f.label}</span></li>
+            <li data-editable={e("array-item")}><span class={f.value && /^[\d.,+]+$/.test(f.value) ? "spec-strip__num tnum" : "spec-strip__num"} data-editable={e(f.value != null && "text")} data-prop={e(f.value != null ? "value" : undefined)}>{f.value}</span><span class="spec-strip__label" data-editable={e(f.label != null && "text")} data-prop={e(f.label != null ? "label" : undefined)}>{f.label}</span></li>
           ))}
         </ul>
       )}
@@ -140,14 +166,17 @@ const innerClass = ["container-content", c("inner"), innerStagger ? "reveal-stag
       {actions === "quote_phone" && (
         <div class={c("actions")}>
           <Button href="/get-a-quote" size="lg">Get a Quote</Button>
-          <Button href={`tel:${SITE.phoneE164}`} variant="ghost" size="lg">{SITE.phone}</Button>
+          <Button href={`tel:${SITE.phoneE164}`} variant="ghost" size="lg">{ed ? <editable-text data-prop="@data[site].phone">{SITE.phone}</editable-text> : SITE.phone}</Button>
         </div>
       )}
       {actions === "call_email" && (
         <div class={c("actions")}>
-          <Button href={`tel:${SITE.phoneE164}`} size="lg">Call dispatch · {SITE.phone}</Button>
-          <a class={`${c("email")} display`} href={mailHref(SITE.email, p.look)}>
-            or email <span class={c("email-addr")}>{SITE.email}</span>
+          {ed ? (
+            <Button href={`tel:${SITE.phoneE164}`} size="lg">{p.callLabel && <editable-text data-prop="callLabel">{p.callLabel}</editable-text>}{p.callLabel && " · "}<editable-text data-prop="@data[site].phone">{SITE.phone}</editable-text></Button>
+          ) : (
+            <Button href={`tel:${SITE.phoneE164}`} size="lg">{p.callLabel ? `${p.callLabel} · ` : ""}{SITE.phone}</Button>
+          )}
+          <a class={`${c("email")} display`} href={mailHref(SITE.email, p.look)}>{ed ? (p.emailLead && <editable-text data-prop="emailLead">{p.emailLead}</editable-text>) : `\n${p.emailLead ?? ""}`} <span class={c("email-addr")} data-editable={e("text")} data-prop={e("@data[site].email")}>{SITE.email}</span>
           </a>
         </div>
       )}

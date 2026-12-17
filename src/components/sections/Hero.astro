@@ -20,14 +20,20 @@ interface Props {
 const { eyebrow, title, lede, showPhone, specsLabel, specs } = Astro.props;
 const titleHtml = accentHtml(title, "hero__accent");
 const ledeHtml = accentHtml(lede, "hero__lede-accent");
-const specItems = (specs ?? []).filter((s): s is string => !!s);
+// Visual Editor regions (editor build only). Read inline, not imported from
+// src/cloudcannon/, so this styled block's imports — and with them the page's
+// stylesheet order — stay as they are (visual-editing.md D8-3).
+const ed = import.meta.env.PUBLIC_EDITOR_BUILD === "true";
+const e = <T,>(value: T) => (ed ? value : undefined);
+// The editor pairs the nth item with the nth entry, so it gets them all.
+const specItems = ed ? (specs ?? []) : (specs ?? []).filter((s): s is string => !!s);
 ---
 <section class="hero" aria-labelledby="hero-headline">
   <div class="container-content hero__inner">
     <div class="hero__copy">
-      {eyebrow && <p class="eyebrow hero__eyebrow reveal" data-reveal>{eyebrow}</p>}
-      <h1 id="hero-headline" class="hero__headline display reveal" data-reveal style="--reveal-delay: 80ms" set:html={titleHtml} />
-      {ledeHtml && <p class="hero__lede reveal" data-reveal style="--reveal-delay: 200ms" set:html={ledeHtml} />}
+      {eyebrow && <p class="eyebrow hero__eyebrow reveal" data-reveal data-editable={e("text")} data-prop={e("eyebrow")}>{eyebrow}</p>}
+      <h1 id="hero-headline" class="hero__headline display reveal" data-reveal style="--reveal-delay: 80ms" set:html={titleHtml} data-editable={e(title != null && "text")} data-prop={e(title != null ? "title" : undefined)} data-type={e(title != null ? "text" : undefined)} />
+      {ledeHtml && <p class="hero__lede reveal" data-reveal style="--reveal-delay: 200ms" set:html={ledeHtml} data-editable={e("text")} data-prop={e("lede")} data-type={e("text")} />}
       <div class="hero__actions reveal" data-reveal style="--reveal-delay: 320ms">
         <Button href="/get-a-quote" size="lg">Get a Quote</Button>
         {showPhone && (
@@ -35,7 +41,7 @@ const specItems = (specs ?? []).filter((s): s is string => !!s);
             <svg class="phone-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
               <path d="M3.654 1.328a.678.678 0 00-1.015-.063L1.605 2.3c-.483.484-.661 1.169-.45 1.77a17.6 17.6 0 004.168 6.608 17.6 17.6 0 006.608 4.168c.601.211 1.286.033 1.77-.45l1.034-1.034a.678.678 0 00-.063-1.015l-2.307-1.794a.678.678 0 00-.58-.122l-2.19.547a1.745 1.745 0 01-1.657-.459L5.482 8.157a1.745 1.745 0 01-.46-1.657l.548-2.19a.678.678 0 00-.122-.58L3.654 1.328z" fill="currentColor"/>
             </svg>
-            <span>{SITE.phone}</span>
+            <span data-editable={e("text")} data-prop={e("@data[site].phone")}>{SITE.phone}</span>
           </Button>
         )}
       </div>
@@ -48,10 +54,10 @@ const specItems = (specs ?? []).filter((s): s is string => !!s);
 
   {(specsLabel || specItems.length > 0) && (
     <div class="hero__specs container-content section-bar" data-reveal>
-      {specsLabel && <span class="hero__specs-label mono">{specsLabel}</span>}
+      {specsLabel && <span class="hero__specs-label mono" data-editable={e("text")} data-prop={e("specsLabel")}>{specsLabel}</span>}
       {specItems.length > 0 && (
-        <ul class="hero__spec-list reveal-stagger" data-reveal>
-          {specItems.map((item) => <li>{item}</li>)}
+        <ul class="hero__spec-list reveal-stagger" data-reveal data-editable={e("array")} data-prop={e("specs")}>
+          {specItems.map((item) => <li data-editable={e("array-item")}>{ed && item != null ? <editable-text data-prop="">{item}</editable-text> : item}</li>)}
         </ul>
       )}
     </div>

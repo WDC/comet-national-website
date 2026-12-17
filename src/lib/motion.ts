@@ -11,7 +11,12 @@
  * `scene()` foundation in lib/gsapMotion.ts — not by this module.
  *
  * Honors `prefers-reduced-motion` via CSS (see the catch-all in tokens.css).
+ *
+ * Inside CloudCannon's Visual Editor (editor build only) nothing here runs:
+ * reveals are marked visible and tickers, tilt, parallax and the progress bar
+ * stay static, so the editor never fights scripted DOM changes.
  */
+import { inEditor } from "./editor-build";
 
 const prefersReducedMotion = () =>
   typeof window !== "undefined" &&
@@ -145,6 +150,10 @@ export function enhanceReadingProgress(root: ParentNode = document) {
 
 export function bootMotion() {
   if (typeof window === "undefined") return;
+  if (inEditor()) {
+    document.querySelectorAll("[data-reveal]").forEach((el) => el.classList.add("is-visible"));
+    return;
+  }
   const run = () => {
     observeReveals();
     enhanceMarquees();

@@ -6,6 +6,7 @@
  */
 import { smallCapsAcronyms } from "@lib/typography";
 import { headingClass, type ServiceLook } from "./look";
+import { edit, type TextType } from "@/cloudcannon/editable";
 
 interface Props {
   eyebrow?: string | null;
@@ -14,12 +15,18 @@ interface Props {
   /** Extra space under the paragraph, for blocks whose next element sits close. */
   spaced?: boolean;
   look?: ServiceLook;
+  /**
+   * Visual Editor: `data-type` of the paragraph's text region — `span` for a
+   * plain textarea (default), `text` for an inline-Markdown field. The three
+   * regions bind the block's own `eyebrow`, `heading` and `lede` keys.
+   */
+  ledeType?: TextType;
 }
-const { eyebrow, heading, ledeHtml, spaced, look } = Astro.props;
+const { eyebrow, heading, ledeHtml, spaced, look, ledeType } = Astro.props;
 ---
-{eyebrow && <p class="eyebrow">{eyebrow}</p>}
-{heading && <h2 class={headingClass(look)} set:html={smallCapsAcronyms(heading)} />}
-{ledeHtml && <p class={spaced ? "svc-lede svc-lede--spaced" : "svc-lede"} set:html={ledeHtml} />}
+{eyebrow && <p class="eyebrow" data-editable={edit("text")} data-prop={edit("eyebrow")}>{eyebrow}</p>}
+{heading && <h2 class={headingClass(look)} set:html={smallCapsAcronyms(heading)} data-editable={edit("text")} data-prop={edit("heading")} />}
+{ledeHtml && <p class={spaced ? "svc-lede svc-lede--spaced" : "svc-lede"} set:html={ledeHtml} data-editable={edit("text")} data-prop={edit("lede")} data-type={edit(ledeType)} />}
 
 <style>
   .svc-h2 {

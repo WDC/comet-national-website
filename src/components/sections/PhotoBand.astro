@@ -18,6 +18,11 @@ interface Props {
 }
 const { photo, eyebrow, caption, priority } = Astro.props;
 const p = getPhoto(photo);
+// Visual Editor regions (editor build only). Read inline, not imported from
+// src/cloudcannon/, so this styled block's imports — and with them the page's
+// stylesheet order — stay as they are (visual-editing.md D8-3).
+const ed = import.meta.env.PUBLIC_EDITOR_BUILD === "true";
+const e = <T,>(value: T) => (ed ? value : undefined);
 ---
 <figure class="photo-band" data-reveal>
   <Image
@@ -34,8 +39,8 @@ const p = getPhoto(photo);
   />
   <span class="photo-band__grain" aria-hidden="true"></span>
   <figcaption class="photo-band__caption container-content">
-    {eyebrow && <span class="photo-band__eyebrow mono">{eyebrow}</span>}
-    <span class="photo-band__text display">{caption}</span>
+    {eyebrow && <span class="photo-band__eyebrow mono" data-editable={e("text")} data-prop={e("eyebrow")}>{eyebrow}</span>}
+    <span class="photo-band__text display" data-editable={e(caption != null && "text")} data-prop={e(caption != null ? "caption" : undefined)}>{caption}</span>
   </figcaption>
 </figure>
 

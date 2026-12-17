@@ -12,23 +12,31 @@ interface Props {
   stats?: Array<{ value?: string | null; label?: string | null }> | null;
 }
 const { eyebrow, heading, body, stats } = Astro.props;
-const items = (stats ?? []).filter((s) => s.value || s.label);
+// Visual Editor regions (editor build only). Read inline, not imported from
+// src/cloudcannon/, so this styled block's imports — and with them the page's
+// stylesheet order — stay as they are (visual-editing.md D8-3).
+const ed = import.meta.env.PUBLIC_EDITOR_BUILD === "true";
+const e = <T,>(value: T) => (ed ? value : undefined);
+// Multi-line headings (textarea, Enter = line break) stay sidebar-only: a
+// span region can't be trusted to keep the newlines (visual-editing.md, chunk 9).
+// The editor pairs the nth item with the nth entry, so it gets them all.
+const items = ed ? (stats ?? []) : (stats ?? []).filter((s) => s.value || s.label);
 ---
 <section class="origin section" data-reveal>
   <div class="container-content origin__inner">
     <div class="origin__copy reveal-stagger" data-reveal>
-      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      {eyebrow && <p class="eyebrow" data-editable={e("text")} data-prop={e("eyebrow")}>{eyebrow}</p>}
       {heading && <h2 class="origin__title display" set:html={lineBreaks(heading)} />}
-      <Fragment set:html={blockMarkdown(body, "origin__body")} />
+      {ed ? <div data-editable="text" data-prop="body" data-type="block" set:html={blockMarkdown(body, "origin__body")} /> : <Fragment set:html={blockMarkdown(body, "origin__body")} />}
     </div>
     {items.length > 0 && (
-      <div class="origin__aside frame-ticks reveal-right" data-reveal style="--reveal-delay: 200ms">
+      <div class="origin__aside frame-ticks reveal-right" data-reveal style="--reveal-delay: 200ms" data-editable={e("array")} data-prop={e("stats")}>
         {items.map((s, i) => (
           <Fragment>
             {i > 0 && <div class="origin__divider"></div>}
-            <div class="origin__stat-block">
-              <span class="origin__year display">{s.value}</span>
-              <p class="origin__stat-label mono">{s.label}</p>
+            <div class="origin__stat-block" data-editable={e("array-item")}>
+              <span class="origin__year display" data-editable={e(s.value != null && "text")} data-prop={e(s.value != null ? "value" : undefined)}>{s.value}</span>
+              <p class="origin__stat-label mono" data-editable={e(s.label != null && "text")} data-prop={e(s.label != null ? "label" : undefined)}>{s.label}</p>
             </div>
           </Fragment>
         ))}

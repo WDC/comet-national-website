@@ -69,6 +69,33 @@ export function isoDate(d: Date): string {
   return d.toISOString().slice(0, 10);
 }
 
+/**
+ * Visual Editor (editor build only): the fields a post card shows, as JSON. A
+ * page-builder block re-rendered in the browser can't read the collection, so
+ * PageBlocks hands the post list to the `post_list` block as a literal prop
+ * and `fromPostCard` turns it back into the shape the block reads.
+ */
+export interface PostCard {
+  id: string;
+  title: string;
+  summary: string;
+  category?: string | null;
+  heroAlt?: string | null;
+  publishedDate: string;
+  minutes: number;
+}
+
+export function toPostCard(post: Post): PostCard {
+  const { title, summary, category, heroAlt, publishedDate } = post.data;
+  return { id: post.id, title, summary, category, heroAlt, publishedDate: publishedDate.toISOString(), minutes: readingMinutes(post) };
+}
+
+/** A post card as a Post: enough for postPath, the dates and `data` fields; `minutes` replaces the body count. */
+export function fromPostCard(card: PostCard): Post & { minutes: number } {
+  const { id, minutes, publishedDate, ...data } = card;
+  return { id, minutes, collection: "posts", data: { ...data, publishedDate: new Date(publishedDate) } } as unknown as Post & { minutes: number };
+}
+
 /** "June 14, 2026 · 6 min read" — the line the OG card and post meta share. */
 export function postMetaLine(post: Post): string {
   return `${formatDate(post.data.publishedDate)} · ${readingMinutes(post)} min read`;

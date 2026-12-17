@@ -4,6 +4,7 @@ import vercel from "@astrojs/vercel";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
+import editableRegions from "@cloudcannon/editable-regions/astro-integration";
 import remarkSmartypants from "remark-smartypants";
 import { rehypeSmallCaps } from "./src/lib/rehype-smallcaps";
 import { sitemapAlias } from "./src/lib/sitemap-alias";
@@ -48,6 +49,11 @@ export default defineConfig({
     }),
     // Serves the generated index at /sitemap.xml too — must stay after sitemap().
     sitemapAlias(),
+    // CloudCannon Visual Editor: lets registered components re-render in the
+    // browser (Vite shims for astro:content/astro:assets, ENV_CLIENT). Adds no
+    // page script; the editor-only code is gated on PUBLIC_EDITOR_BUILD — see
+    // src/lib/editor-build.ts and src/cloudcannon/.
+    editableRegions(),
   ],
   vite: {
     plugins: [tailwindcss()],

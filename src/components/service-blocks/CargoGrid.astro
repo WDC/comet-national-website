@@ -3,6 +3,8 @@
 import { smallCapsAcronyms } from "@lib/typography";
 import SectionHead from "./SectionHead.astro";
 import type { ServiceLook } from "./look";
+import { edit } from "@/cloudcannon/editable";
+import EditableText from "@/cloudcannon/EditableText.astro";
 
 interface Props {
   eyebrow?: string | null;
@@ -17,8 +19,8 @@ const cargo = (items ?? []).filter((i): i is string => !!i);
 <section data-reveal>
   <SectionHead eyebrow={eyebrow} heading={heading} ledeHtml={lede ? smallCapsAcronyms(lede) : null} spaced look={look} />
   {cargo.length > 0 && (
-    <ul class="cargo-grid reveal-stagger" data-reveal>
-      {cargo.map((item) => <li><span class="cargo-grid__tick">·</span>{item}</li>)}
+    <ul class="cargo-grid reveal-stagger" data-reveal data-editable={edit("array")} data-prop={edit("items")}>
+      {cargo.map((item) => <li data-editable={edit("array-item")}><span class="cargo-grid__tick">·</span><EditableText prop="">{item}</EditableText></li>)}
     </ul>
   )}
 </section>

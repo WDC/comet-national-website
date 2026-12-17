@@ -16,12 +16,18 @@ const items = (bullets ?? []).filter((b): b is string => !!b);
 // "numbered" uses the global .svc-bullets manifest (flourish.css counters,
 // motion.css hover); "plain" is the same left-rule list without numbers.
 const listClass = look?.bullets === "plain" ? "svc-list" : "svc-bullets";
+// Visual Editor regions (editor build only). This file reads the flag inline
+// instead of importing edit()/EditableText from src/cloudcannon/: Astro orders
+// a page's stylesheets by import position, and one more import here moves the
+// global stylesheet ahead of the service-page CSS on all 12 service pages
+// (production must not change). Same semantics as edit() and <EditableText>.
+const ed = import.meta.env.PUBLIC_EDITOR_BUILD === "true";
 ---
 <section data-reveal>
   <SectionHead eyebrow={eyebrow} heading={heading} ledeHtml={lede ? smallCapsAcronyms(lede) : null} look={look} />
   {items.length > 0 && (
-    <ul class={`${listClass} reveal-stagger`} data-reveal>
-      {items.map((item) => <li>{item}</li>)}
+    <ul class={`${listClass} reveal-stagger`} data-reveal data-editable={ed ? "array" : undefined} data-prop={ed ? "bullets" : undefined}>
+      {items.map((item) => <li data-editable={ed ? "array-item" : undefined}>{ed ? <editable-text data-prop="">{item}</editable-text> : item}</li>)}
     </ul>
   )}
 </section>

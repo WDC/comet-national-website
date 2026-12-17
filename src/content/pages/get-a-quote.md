@@ -16,6 +16,8 @@ content_blocks:
     breadcrumbs: false
     postCount: false
     facts: []
+    callLabel: Call dispatch
+    emailLead: or email
   - _type: quote_form
     phoneEyebrow: Or call dispatch
     hours:

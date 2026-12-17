@@ -8,10 +8,15 @@ interface Props {
   stats?: StatInput[] | null;
 }
 const { eyebrow, stats } = Astro.props;
+// Visual Editor regions (editor build only). Read inline, not imported from
+// src/cloudcannon/, so this styled block's imports — and with them the page's
+// stylesheet order — stay as they are (visual-editing.md D8-3).
+const ed = import.meta.env.PUBLIC_EDITOR_BUILD === "true";
+const e = <T,>(value: T) => (ed ? value : undefined);
 ---
 <section class="stat-section section-tight">
   <div class="container-content">
-    {eyebrow && <p class="eyebrow stat-section__eyebrow">{eyebrow}</p>}
+    {eyebrow && <p class="eyebrow stat-section__eyebrow" data-editable={e("text")} data-prop={e("eyebrow")}>{eyebrow}</p>}
     <StatCountUp stats={stats} />
   </div>
 </section>

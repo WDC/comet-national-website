@@ -18,18 +18,25 @@ interface Props {
   items?: Item[] | null;
 }
 const { eyebrow, heading, items } = Astro.props;
+// Visual Editor regions (editor build only). Read inline, not imported from
+// src/cloudcannon/, so this styled block's imports — and with them the page's
+// stylesheet order — stay as they are (visual-editing.md D8-3).
+const ed = import.meta.env.PUBLIC_EDITOR_BUILD === "true";
+const e = <T,>(value: T) => (ed ? value : undefined);
+// Multi-line headings (textarea, Enter = line break) stay sidebar-only: a
+// span region can't be trusted to keep the newlines (visual-editing.md, chunk 9).
 ---
 <section class="mv section section-inverse" data-reveal>
   <div class="container-content">
-    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    {eyebrow && <p class="eyebrow" data-editable={e("text")} data-prop={e("eyebrow")}>{eyebrow}</p>}
     {heading && <h2 class="mv__heading display" set:html={lineBreaks(heading)} />}
 
-    <div class="mv__grid reveal-stagger" data-reveal>
+    <div class="mv__grid reveal-stagger" data-reveal data-editable={e("array")} data-prop={e("items")}>
       {(items ?? []).map((item) => (
-        <div class={item.accent ? "mv__card mv__card--accent" : "mv__card"}>
-          {item.label && <span class="mv__label mono">{item.label}</span>}
-          {item.statement && <blockquote class="mv__statement display">“{item.statement}”</blockquote>}
-          {item.subtext && <p class="mv__subtext">{item.subtext}</p>}
+        <div class={item.accent ? "mv__card mv__card--accent" : "mv__card"} data-editable={e("array-item")}>
+          {item.label && <span class="mv__label mono" data-editable={e("text")} data-prop={e("label")}>{item.label}</span>}
+          {item.statement && <blockquote class="mv__statement display">“{ed ? <editable-text data-prop="statement">{item.statement}</editable-text> : item.statement}”</blockquote>}
+          {item.subtext && <p class="mv__subtext" data-editable={e("text")} data-prop={e("subtext")}>{item.subtext}</p>}
         </div>
       ))}
     </div>

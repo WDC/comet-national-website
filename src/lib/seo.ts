@@ -1,3 +1,4 @@
+import { editorBuild } from "./editor-build";
 import { SITE } from "./site";
 
 /**
@@ -50,8 +51,15 @@ export function resolveSeo(input: SeoInput): ResolvedSeo {
         : `${SITE.url}${input.ogImage}`
       : `${SITE.url}${SITE.defaultOgImage}`,
     ogType: input.ogType ?? "website",
+    // The CloudCannon editor build is served on CloudCannon's preview domain,
+    // which vercel.json's X-Robots-Tag never reaches: keep every page of it out
+    // of search. Production (no flag) is unchanged.
     // noindex still follows: the 404 page's recovery links stay crawlable.
-    robots: input.noindex ? "noindex,follow" : "index,follow,max-image-preview:large",
+    robots: editorBuild
+      ? "noindex,nofollow"
+      : input.noindex
+        ? "noindex,follow"
+        : "index,follow,max-image-preview:large",
   };
 }
 

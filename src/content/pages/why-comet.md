@@ -16,6 +16,8 @@ content_blocks:
     breadcrumbs: false
     postCount: false
     facts: []
+    callLabel: Call dispatch
+    emailLead: or email
   - _type: origin_story
     eyebrow: 01 · How it all started
     heading: |-

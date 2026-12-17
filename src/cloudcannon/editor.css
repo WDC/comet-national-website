@@ -1,0 +1,100 @@
+/*
+ * CloudCannon Visual Editor overrides — inlined on the editor build only (see
+ * EditorHead.astro); production never loads this file.
+ *
+ * In the Visual Editor every element must sit in its final, static state:
+ * the editor shows sections before any script runs and re-renders markup on
+ * every edit, which drops classes scripts added. The inline head script
+ * already skips the `html.js` flag in the editor, which disables every
+ * `html.js`-gated hidden start state (reveals, watermarks, tilt, parallax,
+ * the marquee loop); these rules cover what isn't gated on it, and win even if
+ * `html.js` is present. `html body.cms-editor-active` outranks `html.js …`.
+ */
+
+/* Scroll reveals (motion.css, flourish.css). */
+html body.cms-editor-active :is(.reveal, .reveal-left, .reveal-right, .reveal-scale, .reveal-stagger > *, .watermark) {
+  opacity: 1;
+  transform: none;
+  transition: none;
+  animation: none;
+}
+
+/* Section accent bar: drawn at full width without waiting for .is-visible. */
+html body.cms-editor-active .section-bar::before {
+  width: clamp(48px, 6vw, 80px);
+  transition: none;
+}
+
+/* Tickers: a static wrapped row (motion.ts doesn't clone the track in the editor). */
+html body.cms-editor-active .marquee {
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+html body.cms-editor-active .marquee__track {
+  animation: none;
+}
+
+/* Looping decorations that change on their own. */
+html body.cms-editor-active .trust__accent {
+  animation: none;
+  opacity: 1;
+}
+html body.cms-editor-active .route-rule::after {
+  animation: none;
+}
+
+/* GSAP scenes paint their reduced-motion end state in the editor (gsapMotion.ts);
+   hide the travelling pieces the reduced-motion media query would hide. */
+html body.cms-editor-active :is(.hn-ship, .relay-call, .relay-ship) {
+  display: none;
+}
+
+/* Quote form notice on the editor build (QuoteForm.astro). */
+.quote-form__status.is-preview {
+  border-color: var(--c-accent);
+  color: var(--c-ink);
+}
+
+/* Service-body blocks (ServiceBlocks.astro): on the editor build the blocks sit
+   in a `content_blocks` array region, one array-item wrapper each, inside the
+   page's .pillar__body grid — space them as the blocks themselves are spaced. */
+.svc-blocks {
+  display: grid;
+  gap: var(--s-20);
+}
+.svc-blocks__item {
+  min-width: 0;
+}
+
+/* An array region emptied in the Visual Editor keeps a clickable target, so
+   its "Add" control can bring items back (lists here have no padding of
+   their own). Only arrays with no item children match. */
+html body.cms-editor-active main [data-editable="array"]:not(:has(> [data-editable="array-item"])) {
+  min-height: 3rem;
+}
+
+/* Page-builder pages (PageBlocks.astro): on the editor build each block sits in
+   a `content_blocks` array-item wrapper inside .page-blocks. The services and
+   industries listings shade every other group with a scoped
+   `:nth-child(even)` counted among <main>'s children; inside the wrapper the
+   count restarts, so the wrapper's `data-alt` says which of its groups
+   production shades. These selectors outrank the scoped rule (0,3,0). */
+html body .page-blocks__item[data-alt] > :is(.services-group, .industries-group):nth-child(n) {
+  background: transparent;
+}
+html body .page-blocks__item[data-alt="even"] > :is(.services-group, .industries-group):nth-child(even),
+html body .page-blocks__item[data-alt="odd"] > :is(.services-group, .industries-group):nth-child(odd) {
+  background: var(--c-bg-elevated);
+}
+
+/* Panel lines (`hours`) in the location and quote-form blocks: on the editor
+   build they sit in an array wrapper inside the card's grid; space them as the
+   card spaces its children. */
+.loc__hours-list {
+  display: grid;
+  gap: var(--s-3);
+}
+.quote-page__hours {
+  display: grid;
+  gap: var(--s-2);
+}

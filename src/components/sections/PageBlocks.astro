@@ -3,11 +3,25 @@
  * Renders a page's `content_blocks` in order. Thin dispatcher: the only markup
  * decision it makes is grouping — inset card blocks that directly follow a
  * `page_hero` render inside the hero (see `isInset`).
+ *
+ * Editor build (CloudCannon): the blocks sit in a `content_blocks` array
+ * region and each in an array-item whose `data-component` is its `_type`, so
+ * the Visual Editor can add, remove, reorder and re-render them (every type is
+ * registered via src/cloudcannon/componentMap.ts). The route's `look`, the
+ * hero's page title and an inset block's `inset` reach a re-render as
+ * `data-literal-*`. A hero with insets can't be one item around them all —
+ * each inset is an item of the same array, and re-rendering the hero would
+ * drop its slot — so its copy column is the hero's item (PageHero
+ * `editorItem`) and each inset gets an item of its own inside the hero's
+ * container. Production renders the original markup below.
  */
 import type { PageBlock } from "../../content.config";
 import { pageBlockComponents, isInset } from "./index";
 import PageHero from "./PageHero.astro";
 import type { PageLook } from "./looks";
+import { INDUSTRIES } from "@lib/services";
+import { editorBuild } from "@lib/editor-build";
+import { getPublishedPosts, toPostCard } from "@lib/posts";
 
 interface Props {
   blocks: PageBlock[] | null | undefined;
@@ -38,8 +52,58 @@ const propsOf = (block: PageBlock) => {
 // spread from a PageBlock, which Zod has already validated.
 type AnyBlock = (props: Record<string, unknown>) => unknown;
 const componentFor = (block: PageBlock) => pageBlockComponents[block._type] as unknown as AnyBlock;
+
+// Editor build only. Literal props are JSON-parsed by the runtime. Blocks that
+// read the posts collection get it as a literal too: a re-render in the
+// browser can't read collections.
+const needsPosts = editorBuild && groups.some(({ block }) => block._type === "post_list" || (block._type === "page_hero" && block.postCount));
+const postCards = needsPosts ? (await getPublishedPosts()).map(toPostCard) : [];
+const postsLiteral = (block: PageBlock) => (block._type === "post_list" ? JSON.stringify(postCards) : undefined);
+const postTotalLiteral = (block: PageBlock) => (block._type === "page_hero" && block.postCount ? String(postCards.length) : undefined);
+const lookLiteral = look ? JSON.stringify(look) : undefined;
+const titleLiteral = pageTitle ? JSON.stringify(pageTitle) : undefined;
+// The services and industries listings shade every other group with
+// `:nth-child(even)`, counted among <main>'s children on production. Inside an
+// array item the count restarts, so the item says which of its children
+// production shades (editor.css): `data-alt` is the parity of the group's
+// position in <main>, from the elements each earlier block renders there.
+const mainElements = (block: PageBlock) =>
+  block._type === "service_listing" ? 3 : block._type === "industry_listing" ? INDUSTRIES.length : block._type === "trust_strip" ? 2 : 1;
+const altOf: string[] = [];
+let position = 1;
+for (const { block } of groups) {
+  altOf.push(position % 2 === 0 ? "odd" : "even");
+  position += mainElements(block);
+}
 ---
-{groups.map(({ block, insets }) => {
+{editorBuild ? (
+  <div class="page-blocks" data-editable="array" data-prop="content_blocks" data-component-key="_type">
+    {groups.map(({ block, insets }, gi) => {
+      if (block._type === "page_hero" && insets.length > 0) {
+        return (
+          <PageHero {...propsOf(block)} look={look} pageTitle={pageTitle} editorItem>
+            {insets.map((inset) => {
+              const Inset = componentFor(inset);
+              return (
+                <div class="page-blocks__item" data-editable="array-item" data-component={inset._type} data-literal-look={lookLiteral} data-literal-inset="true">
+                  <Inset {...propsOf(inset)} look={look} inset />
+                </div>
+              );
+            })}
+          </PageHero>
+        );
+      }
+      const Component = componentFor(block);
+      const hero = block._type === "page_hero";
+      const listing = block._type === "service_listing" || block._type === "industry_listing";
+      return (
+        <div class="page-blocks__item" data-editable="array-item" data-component={block._type} data-literal-look={lookLiteral} data-literal-pagetitle={hero ? titleLiteral : undefined} data-literal-posts={postsLiteral(block)} data-literal-posttotal={postTotalLiteral(block)} data-alt={listing ? altOf[gi] : undefined}>
+          {Component && (hero ? <Component {...propsOf(block)} look={look} pageTitle={pageTitle} /> : <Component {...propsOf(block)} look={look} />)}
+        </div>
+      );
+    })}
+  </div>
+) : groups.map(({ block, insets }) => {
   if (block._type === "page_hero") {
     return (
       <PageHero {...propsOf(block)} look={look} pageTitle={pageTitle}>

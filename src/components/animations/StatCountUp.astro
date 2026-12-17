@@ -53,6 +53,12 @@ function resolve(s: StatInput): Stat {
   return { label: s.label ?? "", value, format, suffix };
 }
 const stats: Stat[] = (Astro.props.stats ?? []).map(resolve);
+// Visual Editor regions (editor build only; the `stat_band` block's `stats`
+// array). Read inline so this component's imports stay as they are (D8-3).
+// The number itself (value / source / format) is edited in the sidebar.
+const ed = import.meta.env.PUBLIC_EDITOR_BUILD === "true";
+const e = <T,>(value: T) => (ed ? value : undefined);
+const raw = Astro.props.stats ?? [];
 
 // Server-render the final formatted value (mirrors the client formatNumber in
 // the script below) so no-JS visitors and crawlers read the real number instead
@@ -63,13 +69,13 @@ function formatStat(value: number, format?: Stat["format"]): string {
   return value.toLocaleString("en-US");
 }
 ---
-<div class="stat-band" data-stat-band>
-  {stats.map((s) => (
-    <div class="stat-band__stat">
+<div class="stat-band" data-stat-band data-editable={e("array")} data-prop={e("stats")}>
+  {stats.map((s, i) => (
+    <div class="stat-band__stat" data-editable={e("array-item")}>
       <span class="stat-band__num display" data-num data-count={s.value} data-format={s.format ?? ""}>{formatStat(s.value, s.format)}</span>
-      {s.suffix && <span class="stat-band__suffix mono">{s.suffix}</span>}
+      {s.suffix && <span class="stat-band__suffix mono">{ed ? <>{" "}<editable-text data-prop="suffix">{raw[i]?.suffix}</editable-text></> : s.suffix}</span>}
       <span class="stat-band__underline" data-underline aria-hidden="true"></span>
-      <span class="stat-band__label">{s.label}</span>
+      <span class="stat-band__label" data-editable={e(raw[i]?.label != null && "text")} data-prop={e(raw[i]?.label != null ? "label" : undefined)}>{s.label}</span>
     </div>
   ))}
 </div>

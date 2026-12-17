@@ -9,6 +9,11 @@ import Caps from "@components/ui/Caps.astro";
 import HeroPhoto from "@components/ui/HeroPhoto.astro";
 import { photoForIndustry } from "@lib/photos";
 import layouts from "@/data/layouts.json";
+import { editorBuild } from "@lib/editor-build";
+import { edit, dataPath } from "@/cloudcannon/editable";
+import EditableText from "@/cloudcannon/EditableText.astro";
+import EditableComponent from "@/cloudcannon/EditableComponent.astro";
+import IndustryServices from "@components/industry/IndustryServices.astro";
 
 interface Props {
   industry: IndustryItem;
@@ -60,24 +65,27 @@ const listSchema = itemListSchema({
           <div class="ind__copy">
             {industry.buyer && (
               <p class="ind__buyer mono reveal" data-reveal>
-                <span class="ind__buyer-tick" aria-hidden="true">▸</span> For: {industry.buyer}
+                <span class="ind__buyer-tick" aria-hidden="true">▸</span> {editorBuild ? (
+                  /* Editor build: one flex item, as the plain text is, so the region doesn't change the wrap. */
+                  <span><EditableText prop={dataPath("layouts", "industry.buyerLabel")}>{copy.buyerLabel}</EditableText> <EditableText prop="buyer">{industry.buyer}</EditableText></span>
+                ) : <Fragment>{`${copy.buyerLabel} ${industry.buyer}`}</Fragment>}
               </p>
             )}
-            <p class="eyebrow reveal" data-reveal style="--reveal-delay: 60ms">{copy.eyebrow}</p>
-            <h1 class="ind__headline display reveal" data-reveal style="--reveal-delay: 120ms"><Caps text={industry.title} /></h1>
+            <p class="eyebrow reveal" data-reveal style="--reveal-delay: 60ms" data-editable={edit("text")} data-prop={edit(dataPath("layouts", "industry.eyebrow"))}>{copy.eyebrow}</p>
+            <h1 class="ind__headline display reveal" data-reveal style="--reveal-delay: 120ms"><Caps text={industry.title} prop={edit("title")} /></h1>
             {industry.equityLine && (
               <p class="ind__equity display reveal" data-reveal style="--reveal-delay: 200ms">
-                <Caps text={industry.equityLine} />
+                <Caps text={industry.equityLine} prop={edit("equityLine")} />
               </p>
             )}
             {industry.heroLede && (
               <p class="ind__lede reveal" data-reveal style="--reveal-delay: 280ms">
-                <Caps text={industry.heroLede} />
+                <Caps text={industry.heroLede} prop={edit("heroLede")} />
               </p>
             )}
             <div class="ind__cta reveal" data-reveal style="--reveal-delay: 360ms">
               <Button href="/get-a-quote" size="lg">Get a Quote</Button>
-              <a class="ind__phone mono" href={`tel:${SITE.phoneE164}`}>or call {SITE.phone}</a>
+              <a class="ind__phone mono" href={`tel:${SITE.phoneE164}`}><EditableText prop={dataPath("layouts", "shared.callLead")}>{layouts.shared.callLead}</EditableText> <EditableText prop={dataPath("site", "phone")}>{SITE.phone}</EditableText></a>
             </div>
           </div>
         </div>
@@ -88,42 +96,19 @@ const listSchema = itemListSchema({
       <slot />
 
       <!-- Route card: the services this industry actually buys, as a manifest -->
-      <section class="ind__services" data-reveal>
-        <div class="ind__services-head">
-          <div>
-            <p class="eyebrow">Services we recombine for {industry.title.toLowerCase()}</p>
-            <h2 class="ind__h2 display">{copy.servicesHeading}</h2>
-          </div>
-          <span class="ind__services-count mono tnum" aria-hidden="true">
-            {String(industryServices.length).padStart(2, "0")} modes
-          </span>
-        </div>
-        <ol class="manifest ind__manifest reveal-stagger" data-reveal>
-          {industryServices.map((s) => (
-            <li>
-              <a href={`/services/${s.slug}`} class="ind__manifest-link link-arrow">
-                <span class="ind__manifest-main">
-                  <span class="ind__manifest-title display"><Caps text={s.title} /></span>
-                  <span class="ind__manifest-blurb"><Caps text={s.blurb} /></span>
-                </span>
-                <span class="ind__manifest-cta mono">Explore <span class="arrow" aria-hidden="true">→</span></span>
-              </a>
-            </li>
-          ))}
-        </ol>
-      </section>
+      <EditableComponent name="industry_services" prop="serviceSlugs" literals={{ industry: industry.title }}><IndustryServices {...industry.serviceSlugs} industry={industry.title} /></EditableComponent>
 
       <section class="ind__how" data-reveal>
-        <p class="eyebrow">{copy.howEyebrow}</p>
-        <h2 class="ind__h2 display">{copy.howHeading}</h2>
+        <p class="eyebrow" data-editable={edit("text")} data-prop={edit(dataPath("layouts", "industry.howEyebrow"))}>{copy.howEyebrow}</p>
+        <h2 class="ind__h2 display" data-editable={edit("text")} data-prop={edit(dataPath("layouts", "industry.howHeading"))}>{copy.howHeading}</h2>
         <HowItWorksFlow />
       </section>
 
       <hr class="route-rule" data-reveal />
 
       <section class="ind__final-cta section-tight on-dark" data-reveal>
-        <h2 class="ind__h2 display">{copy.closer.title}</h2>
-        <p class="ind__final-body">{copy.closer.body}</p>
+        <h2 class="ind__h2 display" data-editable={edit("text")} data-prop={edit(dataPath("layouts", "industry.closer.title"))}>{copy.closer.title}</h2>
+        <p class="ind__final-body" data-editable={edit("text")} data-prop={edit(dataPath("layouts", "industry.closer.body"))}>{copy.closer.body}</p>
         <Button href="/get-a-quote" size="lg">Get a Quote</Button>
       </section>
     </div>
@@ -233,47 +218,6 @@ const listSchema = itemListSchema({
     max-width: 24ch;
   }
 
-  .ind__services-head {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--s-6);
-  }
-  .ind__services-head .ind__h2 { margin-bottom: var(--s-6); }
-  .ind__services-count {
-    flex: none;
-    margin-bottom: var(--s-6);
-    font-size: var(--t-small);
-    letter-spacing: var(--ls-wider);
-    text-transform: uppercase;
-    color: var(--c-accent-deep);
-  }
-  .ind__manifest-link {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--s-6);
-    color: var(--c-ink);
-  }
-  .ind__manifest-main {
-    display: grid;
-    gap: var(--s-1);
-  }
-  .ind__manifest-title {
-    font-size: 1.375rem;
-    line-height: 1.1;
-    transition: color var(--d-fast) var(--ease-out);
-  }
-  .ind__manifest-link:hover .ind__manifest-title { color: var(--c-accent-deep); }
-  .ind__manifest-blurb { font-size: var(--t-small); color: var(--c-ink-muted); line-height: 1.5; }
-  .ind__manifest-cta {
-    flex: none;
-    font-size: var(--t-small);
-    letter-spacing: var(--ls-wide);
-    text-transform: uppercase;
-    color: var(--c-accent-deep);
-  }
-
   .ind__final-cta {
     position: relative;
     overflow: hidden;
@@ -304,7 +248,5 @@ const listSchema = itemListSchema({
     /* Stacked: copy first, plate art after — reading order beats plate order. */
     .ind__art { order: 2; max-width: 480px; }
     .ind__watermark { display: none; }
-    .ind__services-head { flex-direction: column; align-items: flex-start; gap: 0; }
-    .ind__manifest-link { flex-direction: column; gap: var(--s-2); }
   }
 </style>

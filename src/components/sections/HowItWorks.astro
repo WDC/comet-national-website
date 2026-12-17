@@ -13,13 +13,18 @@ interface Props {
 }
 const { eyebrow, heading, sub } = Astro.props;
 const headingHtml = accentHtml(heading, "how__accent");
+// Visual Editor regions (editor build only). Read inline, not imported from
+// src/cloudcannon/, so this styled block's imports — and with them the page's
+// stylesheet order — stay as they are (visual-editing.md D8-3).
+const ed = import.meta.env.PUBLIC_EDITOR_BUILD === "true";
+const e = <T,>(value: T) => (ed ? value : undefined);
 ---
 <section class="how section section-progress" data-reveal>
   <div class="container-content">
     <header class="how__head reveal" data-reveal>
-      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
-      {headingHtml && <h2 class="how__title display" set:html={headingHtml} />}
-      {sub && <p class="how__sub" set:html={smallCapsAcronyms(sub)} />}
+      {eyebrow && <p class="eyebrow" data-editable={e("text")} data-prop={e("eyebrow")}>{eyebrow}</p>}
+      {headingHtml && <h2 class="how__title display" set:html={headingHtml} data-editable={e("text")} data-prop={e("heading")} data-type={e("text")} />}
+      {sub && <p class="how__sub" set:html={smallCapsAcronyms(sub)} data-editable={e("text")} data-prop={e("sub")} />}
     </header>
 
     <HowItWorksFlow />

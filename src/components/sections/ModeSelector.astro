@@ -12,17 +12,28 @@ interface Props {
   eyebrow?: string | null;
   heading?: string | null;
   sub?: string | null;
+  /** Card call to action ("Explore"). */
+  cardCta?: string | null;
+  /** Footer link; `{count}` becomes the number of services. */
+  allLabel?: string | null;
 }
-const { eyebrow, heading, sub } = Astro.props;
+const { eyebrow, heading, sub, cardCta, allLabel } = Astro.props;
 const featured = SERVICES;
+const allText = (allLabel ?? "See all {count} services in detail").replace("{count}", String(featured.length));
+// Visual Editor regions (editor build only). Read inline, not imported from
+// src/cloudcannon/, so this styled block's imports — and with them the page's
+// stylesheet order — stay as they are (visual-editing.md D8-3).
+const ed = import.meta.env.PUBLIC_EDITOR_BUILD === "true";
+const e = <T,>(value: T) => (ed ? value : undefined);
+const serviceFile = (slug: string, key: string) => `@file[/src/content/services/${slug}.md].${key}`;
 ---
 <section class="modes section">
   <div class="container-content">
     <header class="modes__head">
       <div>
-        {eyebrow && <p class="eyebrow">{eyebrow}</p>}
-        {heading && <h2 class="modes__title display" set:html={smallCapsAcronyms(heading)} />}
-        {sub && <p class="modes__sub" set:html={smallCapsAcronyms(sub)} />}
+        {eyebrow && <p class="eyebrow" data-editable={e("text")} data-prop={e("eyebrow")}>{eyebrow}</p>}
+        {heading && <h2 class="modes__title display" set:html={smallCapsAcronyms(heading)} data-editable={e("text")} data-prop={e("heading")} />}
+        {sub && <p class="modes__sub" set:html={smallCapsAcronyms(sub)} data-editable={e("text")} data-prop={e("sub")} />}
       </div>
       <div class="modes__visual">
         <TrailerMorph />
@@ -34,17 +45,16 @@ const featured = SERVICES;
         <li class="modes__cell card-sweep reveal" style={`--reveal-delay: ${i * 60}ms;`} data-reveal>
           <a href={`/services/${s.slug}`} class="modes__cell-link link-arrow">
             <span class="mono modes__cell-num">{String(i + 1).padStart(2, "0")}</span>
-            <span class="modes__cell-title"><Caps text={s.title} /></span>
-            <span class="modes__cell-blurb"><Caps text={s.blurb} /></span>
-            <span class="modes__cell-cta">Explore <span class="arrow" aria-hidden="true">→</span></span>
+            <span class="modes__cell-title"><Caps text={s.title} prop={e(serviceFile(s.slug, "title"))} /></span>
+            <span class="modes__cell-blurb"><Caps text={s.blurb} prop={e(serviceFile(s.slug, "blurb"))} /></span>
+            <span class="modes__cell-cta">{ed ? <editable-text data-prop="cardCta">{cardCta}</editable-text> : cardCta ?? "Explore"} <span class="arrow" aria-hidden="true">→</span></span>
           </a>
         </li>
       ))}
     </ul>
 
     <div class="modes__footer" data-reveal>
-      <a href="/services" class="modes__all link-arrow">
-        See all {featured.length} services in detail <span class="arrow" aria-hidden="true">→</span>
+      <a href="/services" class="modes__all link-arrow">{ed ? <editable-text data-prop="allLabel">{allText}</editable-text> : `\n${allText}`} <span class="arrow" aria-hidden="true">→</span>
       </a>
     </div>
   </div>

@@ -17,6 +17,7 @@ value:
   _type: location_details
   facilityEyebrow:
   hours: []
+  directionsLabel: Get directions
   servicesEyebrow:
   servicesNote:
   ctaEyebrow:
@@ -32,6 +33,10 @@ _inputs:
   hours[*]:
     type: text
     label: Line
+  directionsLabel:
+    type: text
+    label: Directions link text
+    comment: Opens the address from Site settings in Google Maps.
   servicesEyebrow:
     type: text
     label: Services card label

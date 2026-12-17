@@ -16,10 +16,13 @@ content_blocks:
     breadcrumbs: false
     postCount: false
     facts: []
+    callLabel: Call dispatch
+    emailLead: or email
   - _type: service_listing
     trailerHeading: Pick the right trailer.
     facilityHeading: Solve it at the dock.
     managedHeading: Hand us the whole problem.
+    cardCta: Explore service
   - _type: quote_cta
     variant: compact
     eyebrow:

@@ -10,22 +10,30 @@ interface Props {
   trailerHeading?: string | null;
   facilityHeading?: string | null;
   managedHeading?: string | null;
+  /** Card call to action ("Explore service"). */
+  cardCta?: string | null;
 }
 const p = Astro.props;
-const groups: Array<{ category: ServiceCategory; heading?: string | null }> = [
-  { category: "trailer", heading: p.trailerHeading },
-  { category: "facility", heading: p.facilityHeading },
-  { category: "managed", heading: p.managedHeading },
+const groups: Array<{ category: ServiceCategory; heading?: string | null; key: string }> = [
+  { category: "trailer", heading: p.trailerHeading, key: "trailerHeading" },
+  { category: "facility", heading: p.facilityHeading, key: "facilityHeading" },
+  { category: "managed", heading: p.managedHeading, key: "managedHeading" },
 ];
+// Visual Editor regions (editor build only). Read inline, not imported from
+// src/cloudcannon/, so this styled block's imports — and with them the page's
+// stylesheet order — stay as they are (visual-editing.md D8-3).
+const ed = import.meta.env.PUBLIC_EDITOR_BUILD === "true";
+const e = <T,>(value: T) => (ed ? value : undefined);
+const serviceFile = (slug: string, key: string) => `@file[/src/content/services/${slug}.md].${key}`;
 ---
-{groups.map(({ category: g, heading }, gi) => (
+{groups.map(({ category: g, heading, key }, gi) => (
   <section class="services-group section">
     <div class="container-content">
       <header class="services-group__head">
         <span class="mono services-group__num">{String(gi + 1).padStart(2, "0")}</span>
         <div>
           <p class="eyebrow">{SERVICE_CATEGORY_LABEL[g]}</p>
-          {heading && <h2 class="services-group__title display">{heading}</h2>}
+          {heading && <h2 class="services-group__title display" data-editable={e("text")} data-prop={e(key)}>{heading}</h2>}
         </div>
       </header>
 
@@ -35,11 +43,11 @@ const groups: Array<{ category: ServiceCategory; heading?: string | null }> = [
             <a href={`/services/${s.slug}`} class="link-arrow">
               <div class="services-group__cell-head">
                 <span class="mono services-group__cell-idx">{(i + 1).toString().padStart(2, "0")}</span>
-                <h3 class="services-group__cell-title display">{s.title}</h3>
+                <h3 class="services-group__cell-title display" data-editable={e("text")} data-prop={e(serviceFile(s.slug, "title"))}>{s.title}</h3>
               </div>
-              {s.equityLine && <p class="services-group__cell-equity">{s.equityLine}</p>}
-              <p class="services-group__cell-blurb">{s.blurb}</p>
-              <span class="services-group__cell-cta">Explore service <span class="arrow" aria-hidden="true">→</span></span>
+              {s.equityLine && <p class="services-group__cell-equity" data-editable={e("text")} data-prop={e(serviceFile(s.slug, "equityLine"))}>{s.equityLine}</p>}
+              <p class="services-group__cell-blurb" data-editable={e("text")} data-prop={e(serviceFile(s.slug, "blurb"))}>{s.blurb}</p>
+              <span class="services-group__cell-cta">{ed ? <><editable-text data-prop="cardCta">{p.cardCta}</editable-text>{" "}</> : `${p.cardCta ?? "Explore service"} `}<span class="arrow" aria-hidden="true">→</span></span>
             </a>
           </li>
         ))}

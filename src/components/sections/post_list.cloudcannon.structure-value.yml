@@ -15,8 +15,13 @@ preview:
     - newspaper
 value:
   _type: post_list
+  leadLabel: Latest
   emptyMessage:
 _inputs:
+  leadLabel:
+    type: text
+    label: Latest post label
+    comment: Shown before the category above the newest post.
   emptyMessage:
     type: text
     label: Message when there are no posts

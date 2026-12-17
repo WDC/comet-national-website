@@ -12,12 +12,17 @@ interface Props {
 }
 const { eyebrow, heading, body } = Astro.props;
 const bodyHtml = blockMarkdown(body);
+// Visual Editor regions (editor build only). Read inline, not imported from
+// src/cloudcannon/, so this styled block's imports — and with them the page's
+// stylesheet order — stay as they are (visual-editing.md D8-3).
+const ed = import.meta.env.PUBLIC_EDITOR_BUILD === "true";
+const e = <T,>(value: T) => (ed ? value : undefined);
 ---
 <section class="rich-text section" data-reveal>
   <div class="container-content rich-text__inner reveal-stagger" data-reveal>
-    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
-    {heading && <h2 class="rich-text__heading display" set:html={smallCapsAcronyms(heading)} />}
-    {bodyHtml && <div class="prose rich-text__body" set:html={bodyHtml} />}
+    {eyebrow && <p class="eyebrow" data-editable={e("text")} data-prop={e("eyebrow")}>{eyebrow}</p>}
+    {heading && <h2 class="rich-text__heading display" set:html={smallCapsAcronyms(heading)} data-editable={e("text")} data-prop={e("heading")} />}
+    {bodyHtml && <div class="prose rich-text__body" set:html={bodyHtml} data-editable={e("text")} data-prop={e("body")} data-type={e("block")} />}
   </div>
 </section>
 

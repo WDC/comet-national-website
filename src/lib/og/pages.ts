@@ -62,23 +62,23 @@ function headlineFor(data: PageFrontmatter): string | undefined {
 }
 
 /** The marketing pages with their own routes: key, path and kicker are fixed; the headline is read from the page. */
-const STATIC_CARDS: Array<OgPage> = [
-  { key: "home", path: "/", title: "We ship anything to anywhere.", eyebrow: "Atlanta · since 1995" },
-  { key: "services", path: "/services", title: "Every mode. One team.", eyebrow: "Services" },
-  { key: "industries", path: "/industries", title: "Built around how you buy freight.", eyebrow: "Industries" },
-  { key: "why-comet", path: "/why-comet", title: "Not a marketplace. A team that answers.", eyebrow: "Why Comet" },
-  { key: "contact", path: "/contact", title: "Pick up the phone or pick up the form.", eyebrow: "Contact" },
-  { key: "get-a-quote", path: "/get-a-quote", title: "Get a quote.", eyebrow: "Quote" },
-  { key: "carriers", path: "/carriers", title: "Run with a broker that picks up the phone.", eyebrow: "Carriers" },
-  { key: "blog", path: "/blog", title: "Freight, plain-spoken.", eyebrow: "Blog" },
-  { key: "locations-atlanta", path: "/locations/atlanta", title: "Our metro-Atlanta dock, just off I-85.", eyebrow: "Atlanta" },
-  { key: "privacy", path: "/privacy", title: "Privacy Policy", eyebrow: "Legal" },
-  { key: "terms", path: "/terms", title: "Terms of Use", eyebrow: "Legal" },
+const STATIC_CARDS: Array<Omit<OgPage, "title">> = [
+  { key: "home", path: "/", eyebrow: "Atlanta · since 1995" },
+  { key: "services", path: "/services", eyebrow: "Services" },
+  { key: "industries", path: "/industries", eyebrow: "Industries" },
+  { key: "why-comet", path: "/why-comet", eyebrow: "Why Comet" },
+  { key: "contact", path: "/contact", eyebrow: "Contact" },
+  { key: "get-a-quote", path: "/get-a-quote", eyebrow: "Quote" },
+  { key: "carriers", path: "/carriers", eyebrow: "Carriers" },
+  { key: "blog", path: "/blog", eyebrow: "Blog" },
+  { key: "locations-atlanta", path: "/locations/atlanta", eyebrow: "Atlanta" },
+  { key: "privacy", path: "/privacy", eyebrow: "Legal" },
+  { key: "terms", path: "/terms", eyebrow: "Legal" },
 ];
 
 const STATIC_PAGES: OgPage[] = STATIC_CARDS.map((card) => {
   const entry = ENTRY_BY_PATH.get(card.path);
-  return { ...card, title: (entry && headlineFor(entry.data)) || card.title };
+  return { ...card, title: (entry && headlineFor(entry.data)) ?? "Comet National" };
 });
 
 /**

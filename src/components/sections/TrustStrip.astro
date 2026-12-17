@@ -8,16 +8,22 @@ import { SITE } from "@lib/site";
 interface Props {
   clients?: Array<string | null> | null;
 }
-const clients = (Astro.props.clients ?? []).filter((c): c is string => !!c);
+// Visual Editor regions (editor build only). Read inline, not imported from
+// src/cloudcannon/, so this styled block's imports — and with them the page's
+// stylesheet order — stay as they are (visual-editing.md D8-3).
+const ed = import.meta.env.PUBLIC_EDITOR_BUILD === "true";
+const e = <T,>(value: T) => (ed ? value : undefined);
+// The editor pairs the nth item with the nth entry, so it gets them all.
+const clients = ed ? (Astro.props.clients ?? []) : (Astro.props.clients ?? []).filter((c): c is string => !!c);
 ---
 <section class="trust" aria-label="Trusted by industrial buyers" data-trust>
   <div class="container-content trust__inner">
-    <p class="trust__line"><span class="trust__accent" data-trust-dot>·</span> {SITE.trustLine}</p>
+    <p class="trust__line"><span class="trust__accent" data-trust-dot>·</span> {ed ? <editable-text data-prop="@data[site].trustLine">{SITE.trustLine}</editable-text> : SITE.trustLine}</p>
     {clients.length > 0 && (
       <div class="trust__ticker marquee" data-marquee aria-label="Selected clients">
-        <div class="marquee__track">
+        <div class="marquee__track" data-editable={e("array")} data-prop={e("clients")}>
           {clients.map((c) => (
-            <span class="trust__logo display">{c} <span class="trust__logo-dot" aria-hidden="true">·</span></span>
+            <span class="trust__logo display" data-editable={e("array-item")}>{ed && c != null ? <editable-text data-prop="">{c}</editable-text> : c} <span class="trust__logo-dot" aria-hidden="true">·</span></span>
           ))}
         </div>
       </div>

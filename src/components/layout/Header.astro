@@ -4,7 +4,9 @@ import MegaMenu from "./MegaMenu.astro";
 import Button from "@components/ui/Button.astro";
 import Caps from "@components/ui/Caps.astro";
 import { SITE } from "@lib/site";
-import { NAV_ITEMS, isSectionActive, isNavSection } from "@lib/nav";
+import { NAV_ITEMS, isSectionActive, isNavSection, navItemProp } from "@lib/nav";
+import EditableText from "@/cloudcannon/EditableText.astro";
+import { edit, dataPath } from "@/cloudcannon/editable";
 
 const pathname = Astro.url.pathname;
 
@@ -39,7 +41,7 @@ const items = NAV_ITEMS.map((item) =>
                 aria-current={isCurrent(s.href) ? "page" : undefined}
                 data-active={s.active}
               >
-                {s.label}
+                <EditableText prop={`${s.source}.label`}>{s.label}</EditableText>
                 <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true">
                   <path d="M1 1 L5 5 L9 1" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="square" />
                 </svg>
@@ -54,7 +56,7 @@ const items = NAV_ITEMS.map((item) =>
                 aria-current={isCurrent(s.href) ? "page" : undefined}
                 data-active={s.active}
               >
-                {s.label}
+                <EditableText prop={`${s.source}.label`}>{s.label}</EditableText>
               </a>
             </li>
           ),
@@ -67,7 +69,7 @@ const items = NAV_ITEMS.map((item) =>
         <svg class="phone-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
           <path d="M3.654 1.328a.678.678 0 00-1.015-.063L1.605 2.3c-.483.484-.661 1.169-.45 1.77a17.6 17.6 0 004.168 6.608 17.6 17.6 0 006.608 4.168c.601.211 1.286.033 1.77-.45l1.034-1.034a.678.678 0 00-.063-1.015l-2.307-1.794a.678.678 0 00-.58-.122l-2.19.547a1.745 1.745 0 01-1.657-.459L5.482 8.157a1.745 1.745 0 01-.46-1.657l.548-2.19a.678.678 0 00-.122-.58L3.654 1.328z" fill="currentColor"/>
         </svg>
-        <span>{SITE.phone}</span>
+        <span data-editable={edit("text")} data-prop={edit(dataPath("site", "phone"))}>{SITE.phone}</span>
       </a>
       <Button href="/get-a-quote" size="md">Get a Quote</Button>
     </div>
@@ -97,7 +99,7 @@ const items = NAV_ITEMS.map((item) =>
               data-active={s.active}
               data-accordion-toggle
             >
-              <span>{s.label}</span>
+              <span data-editable={edit("text")} data-prop={edit(`${s.source}.label`)}>{s.label}</span>
               <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true">
                 <path d="M1 1.5 L6 6.5 L11 1.5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="square" />
               </svg>
@@ -105,18 +107,18 @@ const items = NAV_ITEMS.map((item) =>
             <div id={`m-panel-${s.id}`} class="m-nav__panel" hidden={!s.active} data-accordion-panel>
               {s.groups.map((g) => (
                 <div class="m-nav__group">
-                  <div class="eyebrow m-nav__group-label">{g.label}</div>
-                  <ul class="m-nav__list">
+                  <div class="eyebrow m-nav__group-label" data-editable={edit(g.labelSource && "text")} data-prop={edit(g.labelSource)}>{g.label}</div>
+                  <ul class="m-nav__list" data-editable={edit(g.itemsSource && "array")} data-prop={edit(g.itemsSource)}>
                     {g.items.map((item) => (
-                      <li>
+                      <li data-editable={edit(g.itemsSource && "array-item")}>
                         <a
                           href={item.href}
                           class="m-nav__item"
                           aria-current={isCurrent(item.href) ? "page" : undefined}
                         >
-                          <span class="m-nav__item-title"><Caps text={item.title} /></span>
+                          <span class="m-nav__item-title"><Caps text={item.title} prop={navItemProp(g, item, "title")} /></span>
                           {item.blurb && (
-                            <span class="m-nav__item-blurb"><Caps text={item.blurb} /></span>
+                            <span class="m-nav__item-blurb"><Caps text={item.blurb} prop={navItemProp(g, item, "blurb")} /></span>
                           )}
                         </a>
                       </li>
@@ -125,7 +127,7 @@ const items = NAV_ITEMS.map((item) =>
                 </div>
               ))}
               <a href={s.href} class="m-nav__overview">
-                {s.overviewLabel} <span aria-hidden="true">→</span>
+                <EditableText prop={`${s.source}.overviewLabel`}>{s.overviewLabel}</EditableText> <span aria-hidden="true">→</span>
               </a>
             </div>
           </li>
@@ -137,7 +139,7 @@ const items = NAV_ITEMS.map((item) =>
               aria-current={isCurrent(s.href) ? "page" : undefined}
               data-active={s.active}
             >
-              <span>{s.label}</span>
+              <span data-editable={edit("text")} data-prop={edit(`${s.source}.label`)}>{s.label}</span>
             </a>
           </li>
         ),
@@ -147,7 +149,7 @@ const items = NAV_ITEMS.map((item) =>
           <svg class="phone-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
             <path d="M3.654 1.328a.678.678 0 00-1.015-.063L1.605 2.3c-.483.484-.661 1.169-.45 1.77a17.6 17.6 0 004.168 6.608 17.6 17.6 0 006.608 4.168c.601.211 1.286.033 1.77-.45l1.034-1.034a.678.678 0 00-.063-1.015l-2.307-1.794a.678.678 0 00-.58-.122l-2.19.547a1.745 1.745 0 01-1.657-.459L5.482 8.157a1.745 1.745 0 01-.46-1.657l.548-2.19a.678.678 0 00-.122-.58L3.654 1.328z" fill="currentColor"/>
           </svg>
-          <span>{SITE.phone}</span>
+          <span data-editable={edit("text")} data-prop={edit(dataPath("site", "phone"))}>{SITE.phone}</span>
         </a>
         <a href="/get-a-quote" class="mobile-cta">Get a Quote</a>
       </li>
@@ -156,6 +158,27 @@ const items = NAV_ITEMS.map((item) =>
 </header>
 
 <script>
+  import { editorBuild } from "@lib/editor-build";
+
+  // CloudCannon Visual Editor (editor build only — folded away on production):
+  // a click into a text region is an edit, not navigation, so it must not
+  // toggle an accordion, open a menu or close the drawer. A capture listener
+  // flags such clicks before the handlers below run; each handler bails out
+  // on `editorBuild && editClick`. (A flag, not an `(e)` parameter, keeps the
+  // production bundle byte-identical.)
+  let editClick = false;
+  if (editorBuild) {
+    document.addEventListener(
+      "click",
+      (e) => {
+        editClick =
+          (window as { inEditorMode?: boolean }).inEditorMode === true &&
+          !!(e.target as Element | null)?.closest?.('[data-editable="text"], editable-text');
+      },
+      true,
+    );
+  }
+
   // Touch/coarse pointers can't hover — on those the mega-menu opens on the
   // first tap of its trigger (second tap navigates), fixing the 900–960px
   // "desktop nav visible but hover-only menu" dead zone on touch tablets.
@@ -212,6 +235,7 @@ const items = NAV_ITEMS.map((item) =>
       item.addEventListener("mouseleave", close);
     } else {
       link.addEventListener("click", (e) => {
+        if (editorBuild && editClick) return;
         if (!menu.classList.contains("is-open")) {
           e.preventDefault();
           closers.forEach((c) => c());
@@ -266,6 +290,7 @@ const items = NAV_ITEMS.map((item) =>
       const panel = document.getElementById(btn.getAttribute("aria-controls") || "");
       if (!panel) return;
       btn.addEventListener("click", () => {
+        if (editorBuild && editClick) return;
         const expanded = btn.getAttribute("aria-expanded") === "true";
         accordions.forEach((other) => {
           other.setAttribute("aria-expanded", "false");
@@ -280,6 +305,7 @@ const items = NAV_ITEMS.map((item) =>
 
     // Close after choosing a destination.
     mnav.addEventListener("click", (e) => {
+      if (editorBuild && editClick) return;
       if ((e.target as Element)?.closest("a[href]")) closeNav(false);
     });
 

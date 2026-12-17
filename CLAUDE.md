@@ -1,8 +1,9 @@
 # Comet National — working notes for Claude
 
 Marketing site for Comet National (freight brokerage, Atlanta, since 1995).
-Astro 5 + Tailwind 4, deployed on Vercel. `PLAN.md` and `BUILD_PLAN.md` hold the
-original strategy and phase plan; this file is the operating manual.
+Astro 5 + Tailwind 4, deployed on Vercel; content is edited in CloudCannon, which
+commits to this repo. `PLAN.md` and `BUILD_PLAN.md` hold the original strategy
+and phase plan; this file is the operating manual.
 
 ## Commands
 
@@ -14,41 +15,98 @@ pnpm prerender:verify   # every .astro route opts into static prerendering
 pnpm sitemap:verify     # run AFTER a build: /sitemap.xml exists and lists every page
 pnpm redirects:build    # migration/redirects.csv → vercel.json redirects block
 pnpm redirects:verify   # legacy-host redirect coverage
+PUBLIC_EDITOR_BUILD=true pnpm build   # the CloudCannon editor build (see § CloudCannon)
+npx @cloudcannon/cli validate .       # cloudcannon.config.yml + schemas
 ```
 
 There is no CI workflow. Before pushing anything that touches routes, run:
 `pnpm check && pnpm prerender:verify && pnpm build && pnpm sitemap:verify`.
+Touching content, schemas or `cloudcannon.config.yml`? Add
+`npx @cloudcannon/cli validate .`. End on a plain `pnpm build` so the tree holds
+a production build, not an editor one.
 
 ## Layout
 
 ```
 src/pages/          file-based routes; every .astro page sets `prerender = true`
 src/layouts/        BaseLayout, BlogPostLayout, ServicePillarLayout, IndustryLayout
-src/components/     layout/ sections/ ui/ seo/ animations/
-src/content/posts/  blog posts as Markdown (schema in src/content.config.ts)
+src/components/     layout/ ui/ seo/ animations/, plus the content renderers:
+                    sections/ (page-builder blocks), service-blocks/, industry/, page/
+src/content/        collections (Zod schemas in src/content.config.ts):
+                    pages/ services/ industries/ posts/
+src/data/           site, navigation, footer, layouts, process, testimonials,
+                    photos, post-tags, post-categories — JSON, editable in CloudCannon
 src/lib/            data + logic singletons (see below)
+src/cloudcannon/    Visual Editor plumbing — editor build only (see § CloudCannon)
 src/styles/         tokens.css, base.css, fonts.css, motion.css, flourish.css
 public/             fonts, logos, icons, robots.txt — copied verbatim
 scripts/            build + verification scripts (tsx)
-sanity/             Phase 2 CMS studio, not yet wired to the site
+sanity/             unused CMS studio scaffold (CloudCannon edits the site)
 migration/          legacy-host redirect source data
+cloudcannon.config.yml, .cloudcannon/   CMS config, schemas, editor README,
+                    migration notes (.cloudcannon/migration/*.md)
 ```
 
 Path aliases (tsconfig): `@/*`, `@components/*`, `@layouts/*`, `@lib/*`,
 `@styles/*`, `@content/*`. Use them; relative `../../` imports are the exception.
 
-### Data singletons — change these, not the pages
+### Data singletons — change the data, not the pages
 
-- `src/lib/site.ts` — NAP, phone, brand strings, `SITE.url`. One source of truth.
-  `SITE.url` is `https://www.cometnational.com` — **www is the canonical host**;
-  the apex 301s to it. `astro.config.mjs` mirrors the same string (config can't
-  import the TS singleton); `scripts/*` and `vercel.json` derive from `SITE.url`.
-- `src/lib/services.ts` — the service taxonomy. Feeds the service pages, the
-  mega-menu (`src/lib/nav.ts`), and the OG card registry. Add a mode here first.
+The singletons in `src/lib` are the **import surface**; the values behind them
+live in editable files (`src/data/*.json`, `src/content/*`), which editors change
+in CloudCannon. Change copy there; change a singleton only for shape or logic.
+They stay synchronous (JSON imports and eager `import.meta.glob`), so module-scope
+consumers — nav, footer, OG registry, JSON-LD — never go async.
+
+- `src/lib/site.ts` — `SITE` = `url` + `src/data/site.json` (NAP, phone, brand
+  strings, hours, socials). One source of truth. `SITE.url` stays in code:
+  `https://www.cometnational.com` — **www is the canonical host**; the apex 301s
+  to it. `astro.config.mjs` mirrors the same string (config can't import the TS
+  singleton); `scripts/*` and `vercel.json` derive from `SITE.url`. `site.ts`
+  imports the JSON by relative path because the tsx scripts import it.
+- `src/lib/services.ts` — `SERVICES` / `INDUSTRIES` built from the
+  `src/content/services/*.md` and `src/content/industries/*.md` front matter
+  (sorted by `order`). Feeds the service and industry pages, the mega-menu
+  (`src/lib/nav.ts`, labels from `navigation.json`), footer, and the OG card
+  registry. Editors can edit services and industries but not create them; a new
+  mode is a developer task: a content entry, a route file
+  (`src/pages/services/<slug>.astro`, which slots the hero-art scene), and a
+  `photos.json` entry whose `id` is the slug.
+- `src/data/layouts.json` — shared chrome of the service/industry/post layouts
+  (fixed headings, category closers, spec strip, "or call"); `process.json` —
+  the three How it works steps everywhere they appear.
 - `src/lib/og/pages.ts` — per-page OG card registry rendered at `/og/<key>.png`.
+  Static cards read their headline from the page entry.
 - `src/lib/seo.ts` / `src/lib/schema.ts` — canonical URLs, robots, JSON-LD.
 
-Duplicating a phone number, service blurb, or nav label into a page is a bug.
+Duplicating a phone number, service blurb, or nav label into a page is a bug —
+including into a page's content file. Blocks that show phone/email/address read
+`site.json`; a page `description` can use `{phone}` / `{email}` tokens.
+
+### Pages and the page builder
+
+Every marketing and legal page is an entry in `src/content/pages/` (`index.md`
+is `/`, `locations/atlanta.md` is `/locations/atlanta`). `_schema: page_builder`
+entries hold a `content_blocks` list; `default` entries (privacy, terms) are a
+Markdown body. Each block is one component in `src/components/sections/`, keyed
+by `_type` in `sections/index.ts`, with its CloudCannon structure co-located as
+`<Name>.cloudcannon.structure-value.yml`; `PageBlocks.astro` dispatches.
+Service bodies work the same way with their own four blocks in
+`src/components/service-blocks/`. A new block type needs all four: component,
+structure-value file, a member of the `_type` union in `content.config.ts`, and
+the map entry (which also registers it with the Visual Editor). Components read
+optional fields with `??` / `||` in the body — never destructuring defaults;
+CloudCannon writes empty fields as `null`.
+
+The existing route files are thin readers — `<PageView id look />`,
+`<ServicePage slug>`, `<IndustryPage slug>` — that keep the URL, the hero-art
+scene and the page's `look` (per-page presentation, in code, invisible to
+editors). Pages editors add in CloudCannon have no route file: the catch-all
+`src/pages/[...slug].astro` builds them. It is prerendered like every other
+route, so new pages ship as static HTML, land in the sitemap, and get an OG card
+at `/og/page-<id>.png` (slashes become `-`) automatically. It skips any id that
+has a route file of its own (read from `src/pages` at build time) and fails the
+build on ids under `blog/`, `og/`, `api/`.
 
 ## Rendering model — read before touching routes
 
@@ -95,6 +153,10 @@ have to move with it.
 
 **When you add, rename, or remove a page — every time:**
 
+A page added in CloudCannon goes through the catch-all and needs none of steps
+1 and 4. Renaming or deleting an existing page's file in CloudCannon still needs
+step 3.
+
 1. Give the new `.astro` route `export const prerender = true` on line 1.
 2. `pnpm build && pnpm sitemap:verify`. The guard fails if a built page is
    missing from the sitemap, if a sitemap URL has no page behind it, or if
@@ -117,10 +179,12 @@ indexable pages.
 
 ## Photography
 
-Photos live in `src/assets/photos/` and are registered in `src/lib/photos.ts`
-(key → import, alt, credit, focus). Every image today is Unsplash stock
-(free for commercial use, credited in the registry) standing in for real fleet
-and dock photography — swap the file, update the entry, done. Two components
+Photos live in `src/assets/photos/` and are registered in `src/data/photos.json`
+(`id`, `name`, `src`, `alt`, `credit`, `focus`); `src/lib/photos.ts` resolves
+`src` to the import and `getPhoto()` fails the build on an unknown id. Blocks
+select a photo by `id`. Every image today is Unsplash stock (free for commercial
+use, credited in the registry) standing in for real fleet and dock photography —
+swap the file, update the entry (in CloudCannon or the JSON), done. Two components
 render them through `astro:assets` so the Vercel image service serves
 responsive AVIF/WebP:
 
@@ -147,6 +211,12 @@ so the date prefix is part of the public URL — renaming a published post needs
 redirect. Posts get an auto-generated OG card at `/blog/<slug>/og.png` and feed
 `/blog/rss.xml`. Body Markdown runs through smartypants and the small-caps
 rehype plugin, so write plain `LTL` and let the build style it.
+
+The frontmatter field names are also the contract of the external blog-autogen
+pipeline that writes into the same folder: don't rename them. The CloudCannon
+post schema lists only the seven keys every post uses (`heroImage`,
+`updatedDate` and co. stay out of it — an editor save would write them as
+`null`, which `image()` rejects and `coerce.date()` turns into 1970).
 
 ## Content and voice
 
@@ -179,7 +249,54 @@ service and analytics in `astro.config.mjs`, because `/_vercel/*` URLs 404
 outside Vercel; never set it on Vercel. Keep the pnpm pin in the install
 command in step with `packageManager` in `package.json`. The quote form's
 `/api/quote` is SSR and does not run in CloudCannon's preview — SES secrets
-stay on Vercel only.
+stay on Vercel only; on the editor build the form never submits.
+
+The editor build is served on CloudCannon's own preview domain, which
+`vercel.json`'s noindex header doesn't reach, so `src/lib/seo.ts` emits
+`noindex,nofollow` on every page of it. `robots.txt` stays crawlable on purpose:
+a crawler has to fetch a page to see the noindex.
+
+### Editor build rules — production must stay byte-identical
+
+Everything the Visual Editor needs is gated on one build-time constant,
+`editorBuild` (`src/lib/editor-build.ts`, from `PUBLIC_EDITOR_BUILD`), so the
+production HTML, CSS and JS on Vercel are byte-for-byte what they would be
+without CloudCannon. Prove it after any template change: build production
+before and after and `diff -r .vercel/output/static` — the diff must be empty
+(or explained). Count regions on the editor build, never on production.
+
+- **Region attributes** go through `edit()` (`src/cloudcannon/editable.ts`):
+  `<h2 data-editable={edit("text")} data-prop={edit("heading")}>`. `edit()` is
+  `undefined` on production, and Astro drops the attribute. Paths:
+  relative keys, `@data[<file>].path` (`dataPath()`), `@file[/src/content/…].path`
+  (`filePath()`), `@content`.
+- **No attribute spreads** (`{...attrs}`) on elements of a component with a
+  scoped `<style>` — Astro then adds an `astro-<hash>` class in every build.
+- **Wrapper hosts** for text without its own element: `<EditableText>`,
+  `<EditableComponent>`, or `<Caps prop>`; all render just their content on
+  production. `<template>` blueprints sit inside `{editorBuild && (…)}`.
+- **Styled components that are the first module of their CSS chunk**
+  (`ServiceText`, `HowItWorksFlow`, `IndustryPage`) read
+  `import.meta.env.PUBLIC_EDITOR_BUILD` inline instead of importing the
+  helpers — one extra import reorders production stylesheets.
+- **Re-rendered components** are listed in `src/cloudcannon/componentMap.ts`
+  (it spreads the page- and service-block maps, keys = `_type`);
+  `registerComponents.ts` registers them and loads only in the Visual Editor,
+  behind `editorBuild && window.inEditorMode` in `BaseLayout`. A registered
+  component may read nothing from `Astro.*` beyond props/slots/request — no
+  `getCollection()` in the browser (pass data as `data-literal-*` instead).
+- **Click guards.** Header accordions/drawer links and FAQ `<summary>`s ignore
+  clicks that land on a text region in the editor (`editClick` flag in
+  `Header.astro`, an editor-only inline script for FAQs). Any new handler
+  around editable text needs the same guard.
+- **Load-time motion** is already static in the editor: no `html.js` flag,
+  `bootMotion()` reveals everything, GSAP scenes paint their reduced-motion end
+  state and repaint after a re-render. `src/cloudcannon/editor.css` is the
+  backstop.
+
+Why each rule exists, the region census and every open decision are in
+`.cloudcannon/migration/` (`audit`, `configuration`, `content`,
+`visual-editing`, `build`). Editor-facing help is `.cloudcannon/README.md`.
 
 ## Deploy notes
 
@@ -194,5 +311,5 @@ stay on Vercel only.
 - The quote form posts to `POST /api/quote` and sends via AWS SES. Credentials
   use `SES_*` names because Vercel reserves `AWS_*`. See `README.md` and
   `.env.example`.
-- Sanity is scaffolded but not driving the site yet; `src/lib/services.ts` and
-  `site.ts` are written to be swapped for GROQ queries returning the same shape.
+- Sanity is scaffolded but not driving the site; CloudCannon took over editing
+  (the singletons now read repo files). `sanity/` is left untouched.

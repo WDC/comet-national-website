@@ -22,6 +22,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
+import { inEditor } from './editor-build';
 
 let registered = false;
 
@@ -34,9 +35,38 @@ export function ensureGsap(): typeof gsap {
   return gsap;
 }
 
+/**
+ * Reduced motion — also true inside CloudCannon's Visual Editor (editor build
+ * only), so every scene paints its static end state there instead of animating
+ * over content an editor is changing.
+ */
 export const reducedMotion = (): boolean =>
-  typeof window !== 'undefined' &&
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  inEditor() ||
+  (typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+/**
+ * Visual Editor (editor build only): remember a scene's static end-state
+ * painter. A block the editor re-renders gets its markup's attributes reset
+ * to the server render, which drops the inline styles a painter set;
+ * src/cloudcannon/registerComponents.ts calls
+ * `window.__ccRepaintStatic()` after each re-render to paint them again.
+ * On production the call sites are compiled out (`PUBLIC_EDITOR_BUILD`).
+ */
+export function keepStatic(root: Element, paint: () => void): void {
+  const w = window as Window & { __ccStaticPainters?: Array<[Element, () => void]>; __ccRepaintStatic?: () => void };
+  (w.__ccStaticPainters ??= []).push([root, paint]);
+  w.__ccRepaintStatic ??= () => {
+    for (const [el, fn] of w.__ccStaticPainters ?? []) {
+      if (!el.isConnected) continue;
+      try {
+        fn();
+      } catch {
+        // A painter that can't run on changed markup leaves the scene as rendered.
+      }
+    }
+  };
+}
 
 /**
  * Shared easing vocabulary. Mirrors the CSS custom eases in tokens.css and the
@@ -95,6 +125,10 @@ export function scene(
   g.context(() => {
     if (reduce && opts.reduced) {
       opts.reduced(g);
+      if (import.meta.env.PUBLIC_EDITOR_BUILD === 'true' && inEditor()) {
+        const paint = opts.reduced;
+        keepStatic(root, () => g.context(() => paint(g), root));
+      }
       return;
     }
 
@@ -109,6 +143,7 @@ export function scene(
 
     if (reduce) {
       tl.progress(1).pause();
+      if (import.meta.env.PUBLIC_EDITOR_BUILD === 'true' && inEditor()) keepStatic(root, () => tl.progress(0).progress(1).pause());
       return;
     }
 

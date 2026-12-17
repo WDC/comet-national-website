@@ -1,0 +1,25 @@
+---
+/**
+ * `<editable-text>` host around text that has no element of its own (a label
+ * beside an icon inside a link, one part of an address line). Editor build
+ * only: on production it renders just its slot, so the HTML is unchanged.
+ *
+ *   <a href={href}><EditableText prop="@data[navigation].services.label">{label}</EditableText> <svg …/></a>
+ *
+ * Skip the region (render the slot alone) by leaving `prop` undefined.
+ */
+import { editorBuild } from "@lib/editor-build";
+import type { TextType } from "./editable";
+
+interface Props {
+  /** `data-prop` path. Undefined renders the slot without a region. */
+  prop?: string;
+  type?: TextType;
+}
+const { prop, type } = Astro.props;
+---
+{editorBuild && prop !== undefined ? (
+  <editable-text data-prop={prop} data-type={type}><slot /></editable-text>
+) : (
+  <slot />
+)}

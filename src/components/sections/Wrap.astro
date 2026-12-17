@@ -5,19 +5,28 @@
  * the page look or on where the block sits. `reveal` adds `data-reveal`. The
  * children keep the calling component's scoped styles, but the wrapper itself
  * is outside them: give it global classes only.
+ *
+ * `item` (editor build only — PageHero sets it there) makes the <div> a Visual
+ * Editor array item re-rendered as `component`, with `data-literal-*` props
+ * (JSON-encoded; the runtime parses them).
  */
 export interface Props {
   when: boolean;
   as?: "div" | "section";
   class?: string;
   reveal?: boolean;
+  item?: { component: string; literals: Record<string, unknown> };
 }
-const { when, as, class: className, reveal } = Astro.props;
+const { when, as, class: className, reveal, item } = Astro.props;
+const literal = (key: string) => {
+  const value = item?.literals[key];
+  return value === undefined ? undefined : JSON.stringify(value);
+};
 ---
 {when ? (
   as === "section"
     ? <section class={className} data-reveal={reveal ? "" : undefined}><slot /></section>
-    : <div class={className} data-reveal={reveal ? "" : undefined}><slot /></div>
+    : <div class={className} data-reveal={reveal ? "" : undefined} data-editable={item && "array-item"} data-component={item?.component} data-literal-look={literal("look")} data-literal-pagetitle={literal("pagetitle")} data-literal-part={literal("part")}><slot /></div>
 ) : (
   <slot />
 )}

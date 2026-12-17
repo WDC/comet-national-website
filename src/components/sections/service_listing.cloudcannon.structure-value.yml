@@ -18,6 +18,7 @@ value:
   trailerHeading:
   facilityHeading:
   managedHeading:
+  cardCta: Explore service
 _inputs:
   trailerHeading:
     type: text
@@ -28,3 +29,7 @@ _inputs:
   managedHeading:
     type: text
     label: Managed group heading
+  cardCta:
+    type: text
+    label: Card link text
+    comment: Shown at the foot of each service card, before the arrow.

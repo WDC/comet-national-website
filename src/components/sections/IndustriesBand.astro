@@ -7,17 +7,25 @@ interface Props {
   eyebrow?: string | null;
   heading?: string | null;
   sub?: string | null;
+  /** Card call to action ("See how"). */
+  cardCta?: string | null;
 }
-const { eyebrow, heading, sub } = Astro.props;
+const { eyebrow, heading, sub, cardCta } = Astro.props;
+// Visual Editor regions (editor build only). Read inline, not imported from
+// src/cloudcannon/, so this styled block's imports — and with them the page's
+// stylesheet order — stay as they are (visual-editing.md D8-3).
+const ed = import.meta.env.PUBLIC_EDITOR_BUILD === "true";
+const e = <T,>(value: T) => (ed ? value : undefined);
+const industryFile = (slug: string, key: string) => `@file[/src/content/industries/${slug}.md].${key}`;
 ---
 <section class="industries section">
   <div class="container-content">
     <header class="industries__head">
       <div>
-        {eyebrow && <p class="eyebrow">{eyebrow}</p>}
-        {heading && <h2 class="industries__title display" set:html={smallCapsAcronyms(heading)} />}
+        {eyebrow && <p class="eyebrow" data-editable={e("text")} data-prop={e("eyebrow")}>{eyebrow}</p>}
+        {heading && <h2 class="industries__title display" set:html={smallCapsAcronyms(heading)} data-editable={e("text")} data-prop={e("heading")} />}
       </div>
-      {sub && <p class="industries__sub" set:html={smallCapsAcronyms(sub)} />}
+      {sub && <p class="industries__sub" set:html={smallCapsAcronyms(sub)} data-editable={e("text")} data-prop={e("sub")} />}
     </header>
 
     <ul class="industries__grid">
@@ -74,9 +82,9 @@ const { eyebrow, heading, sub } = Astro.props;
               </svg>
             </div>
             <div class="industries__cell-body">
-              <h3 class="industries__cell-title">{ind.title}</h3>
-              <p class="industries__cell-blurb">{ind.blurb}</p>
-              <span class="industries__cell-cta">See how <span class="arrow" aria-hidden="true">→</span></span>
+              <h3 class="industries__cell-title" data-editable={e("text")} data-prop={e(industryFile(ind.slug, "title"))}>{ind.title}</h3>
+              <p class="industries__cell-blurb" data-editable={e("text")} data-prop={e(industryFile(ind.slug, "blurb"))}>{ind.blurb}</p>
+              <span class="industries__cell-cta">{ed ? <editable-text data-prop="cardCta">{cardCta}</editable-text> : cardCta ?? "See how"} <span class="arrow" aria-hidden="true">→</span></span>
             </div>
           </a>
         </li>

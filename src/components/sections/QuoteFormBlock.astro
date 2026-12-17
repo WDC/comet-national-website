@@ -18,8 +18,14 @@ interface Props {
   inset?: boolean;
 }
 const p = Astro.props;
-const hours = (p.hours ?? []).filter((h): h is string => !!h);
-const bullets = (p.bullets ?? []).filter((b): b is string => !!b);
+// Visual Editor regions (editor build only). Read inline, not imported from
+// src/cloudcannon/, so this styled block's imports — and with them the page's
+// stylesheet order — stay as they are (visual-editing.md D8-3).
+const ed = import.meta.env.PUBLIC_EDITOR_BUILD === "true";
+const e = <T,>(value: T) => (ed ? value : undefined);
+// The editor pairs the nth item with the nth entry, so it gets them all.
+const hours = ed ? (p.hours ?? []) : (p.hours ?? []).filter((h): h is string => !!h);
+const bullets = ed ? (p.bullets ?? []) : (p.bullets ?? []).filter((b): b is string => !!b);
 ---
 <Wrap when={!p.inset} as="section" class="section" reveal>
   <Wrap when={!p.inset} class="container-content">
@@ -28,17 +34,19 @@ const bullets = (p.bullets ?? []).filter((b): b is string => !!b);
 
       <aside class="quote-page__aside reveal" data-reveal style="--reveal-delay: 200ms">
         <div class="quote-page__panel frame-ticks">
-          {p.phoneEyebrow && <p class="eyebrow">{p.phoneEyebrow}</p>}
-          <a class="quote-page__phone display" href={`tel:${SITE.phoneE164}`}>{SITE.phone}</a>
-          {hours.map((line) => <p class="mono quote-page__small">{line}</p>)}
+          {p.phoneEyebrow && <p class="eyebrow" data-editable={e("text")} data-prop={e("phoneEyebrow")}>{p.phoneEyebrow}</p>}
+          <a class="quote-page__phone display" href={`tel:${SITE.phoneE164}`} data-editable={e("text")} data-prop={e("@data[site].phone")}>{SITE.phone}</a>
+          {ed ? (
+            <div class="quote-page__hours" data-editable="array" data-prop="hours">{hours.map((h) => <p class="mono quote-page__small" data-editable="array-item">{h != null ? <editable-text data-prop="">{h}</editable-text> : h}</p>)}</div>
+          ) : hours.map((line) => <p class="mono quote-page__small">{line}</p>)}
         </div>
 
         {(p.bulletsEyebrow || bullets.length > 0) && (
           <div class="quote-page__panel quote-page__panel--alt on-dark">
-            {p.bulletsEyebrow && <p class="eyebrow">{p.bulletsEyebrow}</p>}
+            {p.bulletsEyebrow && <p class="eyebrow" data-editable={e("text")} data-prop={e("bulletsEyebrow")}>{p.bulletsEyebrow}</p>}
             {bullets.length > 0 && (
-              <ul class="quote-page__bullets">
-                {bullets.map((b) => <li>{b}</li>)}
+              <ul class="quote-page__bullets" data-editable={e("array")} data-prop={e("bullets")}>
+                {bullets.map((b) => <li data-editable={e("array-item")}>{ed && b != null ? <editable-text data-prop="">{b}</editable-text> : b}</li>)}
               </ul>
             )}
           </div>

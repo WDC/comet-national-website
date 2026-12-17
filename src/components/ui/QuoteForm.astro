@@ -1,6 +1,7 @@
 ---
 import Button from "./Button.astro";
 import { SERVICES } from "@lib/services";
+import { editorBuild } from "@lib/editor-build";
 
 const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "";
 
@@ -21,8 +22,15 @@ const freightOptions = [
   ...SERVICES.map((s) => freightLabelOverrides[s.slug] ?? s.title),
   "Not sure — recommend",
 ];
+
+// CloudCannon's editor build serves static files only: /api/quote (SSR, SES)
+// runs on Vercel alone. There the form has no action or method — even without
+// JavaScript it can't POST anywhere — and the script below shows a notice
+// instead of sending.
+const formAction = editorBuild ? undefined : "/api/quote";
+const formMethod = editorBuild ? undefined : "POST";
 ---
-<form class="quote-form reveal-stagger" data-reveal action="/api/quote" method="POST" novalidate data-quote-form data-ads-send-to={adsSendTo || undefined}>
+<form class="quote-form reveal-stagger" data-reveal action={formAction} method={formMethod} novalidate data-quote-form data-ads-send-to={adsSendTo || undefined}>
   <fieldset class="quote-form__group">
     <legend class="eyebrow">Company &amp; contact</legend>
     <div class="quote-form__row">
@@ -108,6 +116,8 @@ const freightOptions = [
 )}
 
 <script>
+  import { editorBuild } from "@lib/editor-build";
+
   type Gtag = (...args: unknown[]) => void;
   declare global {
     interface Window { dataLayer?: unknown[]; gtag?: Gtag }
@@ -132,6 +142,13 @@ const freightOptions = [
   if (form && status) {
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      // CloudCannon editor build (Visual Editor and preview): never send.
+      if (editorBuild) {
+        status.removeAttribute("hidden");
+        status.textContent = "Preview only: quote requests are sent from the live site, not from CloudCannon. Nothing was sent.";
+        status.className = "quote-form__status is-preview";
+        return;
+      }
       // novalidate suppresses validation on submit; surface the native
       // per-field messages ourselves before sending anything.
       if (!form.reportValidity()) return;

@@ -14,23 +14,29 @@ const { entry } = Astro.props;
 if ("content_blocks" in entry.data) throw new Error(`${entry.id} is a page-builder page`);
 const { title, eyebrow, notice, showContact } = entry.data;
 const { Content } = await render(entry);
+// Visual Editor regions (editor build only). Read inline, not imported from
+// src/cloudcannon/, so this component's imports — and with them the page's
+// stylesheet order — stay as they are (visual-editing.md D8-3). The Markdown
+// body gets an editor-only host so the contact block below stays outside it.
+const ed = import.meta.env.PUBLIC_EDITOR_BUILD === "true";
+const e = <T,>(value: T) => (ed ? value : undefined);
 ---
 <section class="legal section section-bar" data-reveal>
   <div class="container-content legal__inner reveal-stagger" data-reveal>
-    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
-    <h1 class="legal__title display">{title}</h1>
+    {eyebrow && <p class="eyebrow" data-editable={e("text")} data-prop={e("eyebrow")}>{eyebrow}</p>}
+    <h1 class="legal__title display" data-editable={e("text")} data-prop={e("title")}>{title}</h1>
 
-    {notice && <p class="legal__notice mono" role="note">{notice}</p>}
+    {notice && <p class="legal__notice mono" role="note" data-editable={e("text")} data-prop={e("notice")}>{notice}</p>}
 
     <div class="prose legal__body">
-      <Content />
+      {ed ? <div class="legal__content" data-editable="text" data-prop="@content" data-type="block"><Content /></div> : <Content />}
       {showContact && (
         <Fragment>
           <h2>Contact</h2>
           <p>
-            {SITE.legalName}<br/>
-            {SITE.address.street}, {SITE.address.locality}, {SITE.address.region} {SITE.address.postal}<br/>
-            <a href={`mailto:${SITE.email}`}>{SITE.email}</a> · <a href={`tel:${SITE.phoneE164}`}>{SITE.phone}</a>
+            {ed ? <editable-text data-prop="@data[site].legalName">{SITE.legalName}</editable-text> : SITE.legalName}<br/>
+            {ed ? <editable-text data-prop="@data[site].address.street">{SITE.address.street}</editable-text> : SITE.address.street}, {ed ? <editable-text data-prop="@data[site].address.locality">{SITE.address.locality}</editable-text> : SITE.address.locality}, {ed ? <editable-text data-prop="@data[site].address.region">{SITE.address.region}</editable-text> : SITE.address.region} {ed ? <editable-text data-prop="@data[site].address.postal">{SITE.address.postal}</editable-text> : SITE.address.postal}<br/>
+            <a href={`mailto:${SITE.email}`} data-editable={e("text")} data-prop={e("@data[site].email")}>{SITE.email}</a> · <a href={`tel:${SITE.phoneE164}`} data-editable={e("text")} data-prop={e("@data[site].phone")}>{SITE.phone}</a>
           </p>
         </Fragment>
       )}

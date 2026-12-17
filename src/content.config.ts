@@ -188,7 +188,15 @@ const pageBlock = z.discriminatedUnion("_type", [
     priority: z.boolean().nullish(),
   }),
   z.object({ _type: z.literal("trust_strip"), clients: z.array(z.string()).nullish() }),
-  z.object({ _type: z.literal("mode_selector"), eyebrow: text, heading: z.string(), sub: text }),
+  z.object({
+    _type: z.literal("mode_selector"),
+    eyebrow: text,
+    heading: z.string(),
+    sub: text,
+    cardCta: text,
+    /** `{count}` is replaced by the number of services. */
+    allLabel: text,
+  }),
   z.object({
     _type: z.literal("comet_difference"),
     eyebrow: text,
@@ -197,7 +205,7 @@ const pageBlock = z.discriminatedUnion("_type", [
       .array(z.object({ eyebrow: text, title: text, body: text, linkLabel: text, linkHref: text }))
       .nullish(),
   }),
-  z.object({ _type: z.literal("industries_band"), eyebrow: text, heading: z.string(), sub: text }),
+  z.object({ _type: z.literal("industries_band"), eyebrow: text, heading: z.string(), sub: text, cardCta: text }),
   z.object({ _type: z.literal("how_it_works"), eyebrow: text, heading: z.string(), sub: text }),
   z.object({
     _type: z.literal("coverage_map"),
@@ -249,6 +257,9 @@ const pageBlock = z.discriminatedUnion("_type", [
     breadcrumbs: z.boolean().nullish(),
     postCount: z.boolean().nullish(),
     facts: z.array(fact).nullish(),
+    /** Button texts for `actions: call_email`. */
+    callLabel: text,
+    emailLead: text,
   }),
   z.object({
     _type: z.literal("origin_story"),
@@ -289,6 +300,8 @@ const pageBlock = z.discriminatedUnion("_type", [
     emailNote: text,
     facilityEyebrow: text,
     facilityNote: text,
+    directionsLabel: text,
+    facilityLinkLabel: text,
     ctaEyebrow: text,
     ctaHeading: text,
   }),
@@ -303,6 +316,7 @@ const pageBlock = z.discriminatedUnion("_type", [
     _type: z.literal("location_details"),
     facilityEyebrow: text,
     hours: z.array(z.string()).nullish(),
+    directionsLabel: text,
     servicesEyebrow: text,
     servicesNote: text,
     ctaEyebrow: text,
@@ -314,9 +328,14 @@ const pageBlock = z.discriminatedUnion("_type", [
     trailerHeading: text,
     facilityHeading: text,
     managedHeading: text,
+    cardCta: text,
   }),
-  z.object({ _type: z.literal("industry_listing") }),
-  z.object({ _type: z.literal("post_list"), emptyMessage: text }),
+  z.object({
+    _type: z.literal("industry_listing"),
+    /** `{industry}` is replaced by the industry name, lower case. */
+    linkLabel: text,
+  }),
+  z.object({ _type: z.literal("post_list"), leadLabel: text, emptyMessage: text }),
   z.object({
     _type: z.literal("rich_text"),
     eyebrow: text,

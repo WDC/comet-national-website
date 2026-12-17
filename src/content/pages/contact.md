@@ -16,6 +16,8 @@ content_blocks:
     breadcrumbs: false
     postCount: false
     facts: []
+    callLabel: Call dispatch
+    emailLead: or email
   - _type: contact_details
     callEyebrow: Call
     callNote: Mon–Fri · 8a–5p ET · 24/7 for distressed loads
@@ -23,6 +25,8 @@ content_blocks:
     emailNote: Replies usually within one business hour
     facilityEyebrow: Atlanta facility
     facilityNote: By appointment for transload & cross-dock
+    directionsLabel: Get directions
+    facilityLinkLabel: About the facility
     ctaEyebrow: Or skip ahead
     ctaHeading: Send a quote request.
 ---
